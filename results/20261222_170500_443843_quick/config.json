@@ -1,0 +1,35 @@
+{
+  "args": {
+    "task": "quick",
+    "out": "E:\\20261222FLtask\\FedVerify\\results",
+    "dataset": "both",
+    "split": "iid",
+    "seeds": [
+      11
+    ],
+    "scenario": "clean",
+    "rounds": 5,
+    "full_pool": false,
+    "no_plot": false
+  },
+  "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "cryptography": "50.0.0",
+    "py-ecc": "8.0.0"
+  },
+  "clients": 5,
+  "t": 3,
+  "f": 2,
+  "min_contributors": 4,
+  "scale": 512,
+  "limit": 31,
+  "reference": "previous_committed_integer_sum",
+  "first_round": "no_direction_test",
+  "min_projection": 1,
+  "dirichlet_alpha": 0.5
+}

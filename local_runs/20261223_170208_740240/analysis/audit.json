@@ -1,0 +1,13 @@
+{
+  "sources": {
+    "compare": "20261223_170212_448113_compare",
+    "robust": "20261223_170318_059941_robust",
+    "blocks": "20261223_170458_620443_blocks",
+    "crypto": "20261223_170643_900327_crypto"
+  },
+  "direction_verification": false,
+  "checked_round_records": 30000,
+  "matched_clean_pairs": 3000,
+  "crypto_coordinates": 32,
+  "verified_block_trials": 9
+}

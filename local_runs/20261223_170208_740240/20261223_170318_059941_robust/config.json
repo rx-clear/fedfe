@@ -1,0 +1,93 @@
+{
+  "args": {
+    "task": "robust",
+    "out": "E:\\20261222FLtask\\FedVerify\\local_runs\\20261223_170208_740240",
+    "dataset": "both",
+    "rounds": 50,
+    "seeds": [
+      101,
+      102,
+      103,
+      104,
+      105,
+      106,
+      107,
+      108,
+      109,
+      110,
+      111,
+      112,
+      113,
+      114,
+      115,
+      116,
+      117,
+      118,
+      119,
+      120,
+      121,
+      122,
+      123,
+      124,
+      125,
+      126,
+      127,
+      128,
+      129,
+      130
+    ],
+    "epochs": 3,
+    "batch_size": 0,
+    "lr": 0.1,
+    "mu": 0.1,
+    "split": "non_iid",
+    "alpha": 0.5,
+    "bad_clients": [
+      5
+    ],
+    "attacks": [
+      "overflow"
+    ],
+    "full_pool": false,
+    "no_plot": false
+  },
+  "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "cryptography": "50.0.0",
+    "py-ecc": "8.0.0"
+  },
+  "clients": 5,
+  "min_contributors": 4,
+  "scale": 512,
+  "limit": 31,
+  "profile": "range_only_v1",
+  "direction_verification": false,
+  "dirichlet_alpha": 0.5,
+  "plaintext_simulation": true,
+  "methods": [
+    "fedavg",
+    "fedprox",
+    "global_q",
+    "personal_unchecked",
+    "personal_q"
+  ],
+  "sgd_only": [
+    "fedavg",
+    "fedprox"
+  ],
+  "quantized_methods": [
+    "global_q",
+    "personal_unchecked",
+    "personal_q"
+  ],
+  "range_checked_methods": [
+    "global_q",
+    "personal_q"
+  ],
+  "matched_optimizer": "3 x 0.15 for H,b then 1 x 0.10 for A,a"
+}

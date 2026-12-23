@@ -1,0 +1,4 @@
+﻿dataset,round,client,seed,mode,block_width,dimensions,blocks,ciphertext_bytes,proof_bytes,saving_vs_coord_pct,verified,median_generation_cpu_s,median_generation_wall_s,median_verification_cpu_s,median_verification_wall_s,repeats
+WDBC,2,1,11,coord,1,16,16,768,19456,0.0,True,5.40625,5.44593789999999,6.78125,6.811053500001435,3
+WDBC,2,1,11,linear,16,16,1,768,18016,7.401315789473683,True,4.9375,4.956359700001485,5.90625,5.953975799999171,3
+WDBC,2,1,11,joint,16,16,1,768,14944,23.190789473684216,True,4.828125,4.902026600000681,5.953125,6.002778699999908,3

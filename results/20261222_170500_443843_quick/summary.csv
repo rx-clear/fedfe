@@ -1,0 +1,5 @@
+﻿dataset,split,model,scenario,seeds,shadow_honest_checked,shadow_honest_rejected,shadow_reject_pct,shadow_flip_checked,shadow_flip_passed,shadow_flip_pass_pct,shadow_insufficient,gated_honest_checked,gated_honest_rejected,gated_reject_pct,gated_flip_checked,gated_flip_passed,gated_flip_pass_pct,gated_completed,gated_completion_pct,gated_median_rounds,paired_completed,paired_accuracy_observe,paired_accuracy_enforce,paired_macro_f1_enforce
+WDBC,iid,global,clean,1,20,0,0.0,0,0,,0,20,0,0.0,0,0,,1,100.0,5,1,0.9385964912280702,0.9385964912280702,0.933693394266722
+WDBC,iid,personal,clean,1,20,0,0.0,0,0,,0,20,0,0.0,0,0,,1,100.0,5,1,0.9385964912280702,0.9385964912280702,0.933693394266722
+Digits,iid,global,clean,1,20,0,0.0,0,0,,0,20,0,0.0,0,0,,1,100.0,5,1,0.16666666666666666,0.16666666666666666,0.15315342762076842
+Digits,iid,personal,clean,1,20,0,0.0,0,0,,0,20,0,0.0,0,0,,1,100.0,5,1,0.16944444444444445,0.16944444444444445,0.15235719410150272

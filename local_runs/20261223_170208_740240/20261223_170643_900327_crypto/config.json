@@ -1,0 +1,31 @@
+{
+  "args": {
+    "task": "crypto",
+    "out": "E:\\20261222FLtask\\FedVerify\\local_runs\\20261223_170208_740240",
+    "case": "fault",
+    "dataset": "WDBC",
+    "split": "iid",
+    "seed": 11,
+    "rounds": 2,
+    "full_pool": false
+  },
+  "python": "3.12.16 | packaged by Anaconda, Inc. | (main, Oct 26 2026, 20:13:05) [MSC v.1942 64 bit (AMD64)]",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "matplotlib": "3.10.8",
+    "cryptography": "50.0.0",
+    "py-ecc": "8.0.0"
+  },
+  "clients": 5,
+  "t": 3,
+  "f": 2,
+  "min_contributors": 4,
+  "scale": 512,
+  "limit": 31,
+  "profile": "range_only_v1",
+  "direction_verification": false,
+  "dirichlet_alpha": null
+}

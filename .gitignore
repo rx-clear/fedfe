@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# 数据集
+data/
+datasets/
+
+# 模型文件
+*.pth
+*.pt
+*.ckpt
+
+# 临时文件
+*.log
+*.tmp
+
+# 敏感配置
+.env

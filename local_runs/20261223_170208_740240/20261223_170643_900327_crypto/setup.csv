@@ -1,0 +1,2 @@
+﻿dataset,seed,split,dimension,setup_and_registration_seconds
+WDBC,11,iid,16,0.5569156000019575

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>联邦学习实验报告 · 范围验证版</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#173449;background:#f3f6f8;font:15px/1.7 system-ui,"Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;padding:30px 28px 48px;margin:auto}
+header{background:#123048;color:#fff;padding:30px 34px;border-radius:19px}
+header p{color:#d2e2e9;margin:6px 0 0}header .eyebrow{color:#8ce0c9}
+h1,h2,h3{line-height:1.4;margin:9px 0;color:inherit}h1{font-size:clamp(24px,3.1vw,35px);letter-spacing:.01em}h2{font-size:22px}h3{font-size:16px;margin-top:24px}
+.eyebrow{font-weight:700;color:#126e63;font-size:14px;letter-spacing:.04em}
+.grid{margin:17px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.grid>div,article{border:1px solid #dde5e8;padding:19px 23px;background:white;border-radius:15px}
+.grid>div{font-size:14px}
+.big{color:#095f59;font-size:33px;font-weight:740;line-height:1.6;display:block}hr{border:0;border-top:1px solid #e4ebef;margin:10px 0}
+article{margin:15px 0;padding:21px 25px;break-inside:avoid}
+article p,footer{color:#4a6272;margin:9px 0}
+.scroll{overflow-x:auto;margin-top:15px}
+table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{padding:11px 12px;text-align:right;border-bottom:1px solid #e3ebee}
+td:first-child,th:first-child{text-align:left}
+th{background:#eff4f7;color:#415d70;font-size:13px}
+tr.major{background:#ebf8f4;color:#00635d;font-weight:680}
+details{margin:19px 0 4px}
+summary{cursor:pointer;color:#07685e;font-weight:bold}
+.call{background:#fff5e4;color:#745020;border-left:4px solid #dda03d;padding:12px 15px;margin:15px 0 4px}
+footer{padding:9px;font-size:14px}span{color:#486378}
+@media(max-width:790px){main{padding:11px}.grid{grid-template-columns:1fr;gap:8px;margin:10px 0}.grid>div{padding:12px 16px}.big{float:right;font-size:25px;line-height:1}.eyebrow{font-size:13px}header,article{padding:15px}h2{font-size:19px}summary{font-size:14px}th,td{padding:8px 10px}}
+@media print{main{padding:0}body,article,.grid>div{font-size:11px}table,th,td{font-size:10px;padding:6px}.grid{grid-template-columns:repeat(3,1fr)}header{background:white;color:#153449}header p,header .eyebrow{color:#25445a}.big{font-size:19px;float:none}article{padding:12px}h2{font-size:17px}.scroll{overflow:visible}*{print-color-adjust:exact}}
+</style></head><body><main>
+<header><div class="eyebrow">联邦学习实验报告　 /　分块范围验证</div>
+<h1>剔除越界提交后，剩下的客户端能完成训练吗？</h1>
+<p>每轮 5 家参与，至少 4 家合格。每个数据集按相同的 30 组种子重复实验，每次 50 轮。共享分类矩阵 H，保留本地特征层与偏置。本轮不做方向验证。</p></header>
+<div class="grid"><div><div class="eyebrow">WDBC　全员正常</div><b class="big">96.55%</b><span>末轮平均测试准确率</span><hr>正常和单家越界各完成 <strong>30/30</strong> 次</div><div><div class="eyebrow">Digits　全员正常</div><b class="big">83.72%</b><span>末轮平均测试准确率</span><hr>正常和单家越界各完成 <strong>30/30</strong> 次</div><div><div class="eyebrow">实际加密 · WDBC</div><b class="big">32 / 32</b><span>解密坐标与明文加权和一致</span><hr>两轮最大绝对误差为 <strong>0</strong></div></div>
+<article><div class="eyebrow">01　明文训练模拟</div><h2>正常提交是否受到影响？</h2>
+<p>固定模型、数据划分和训练流程，只改变接收端是否检查每个整数坐标都位于 [−31, 31]。量化系数为 512。为与越界组对齐，拒绝率从第 2 轮开始统计，首轮也执行范围检查。</p>
+<div class='scroll'><table><thead><tr><th>数据集</th><th>正常完成</th><th>只量化</th><th>增加范围检查</th><th>宏平均 F1</th><th>正常误拒 / 检查</th></tr></thead><tbody><tr><td>WDBC</td><td>30/30</td><td>96.55%</td><td>96.55%</td><td>96.28%</td><td>0 / 7,350</td></tr><tr><td>Digits</td><td>30/30</td><td>83.72%</td><td>83.72%</td><td>83.60%</td><td>0 / 7,350</td></tr></tbody></table></div><p>30 组种子中，两套数据的两种设置每轮准确率与宏平均 F1 都相同。诚实客户端先把量化值裁剪到合法区间，所以这个结果检验的是实现的一致性。</p><details><summary>展开 8 种方法的正常训练结果</summary><div class='scroll'><table><thead><tr><th>模型</th><th>WDBC 准确率 ± 标准差</th><th>WDBC 宏 F1</th><th>Digits 准确率 ± 标准差</th><th>Digits 宏 F1</th></tr></thead><tbody><tr><td>FedAvg</td><td>80.38% ± 7.37%</td><td>77.84%</td><td>88.69% ± 1.77%</td><td>88.47%</td></tr><tr><td>FedProx</td><td>80.35% ± 7.39%</td><td>77.80%</td><td>88.66% ± 1.79%</td><td>88.43%</td></tr><tr><td>各自训练</td><td>97.02% ± 1.32%</td><td>96.79%</td><td>88.02% ± 1.79%</td><td>88.00%</td></tr><tr><td>全局模型 · 同步长浮点</td><td>79.44% ± 7.20%</td><td>76.96%</td><td>83.56% ± 2.26%</td><td>82.95%</td></tr><tr><td>全局模型 · 量化与范围检查</td><td>79.53% ± 7.64%</td><td>76.59%</td><td>82.77% ± 2.43%</td><td>82.04%</td></tr><tr><td>个性化 · 浮点</td><td>96.67% ± 1.65%</td><td>96.41%</td><td>83.74% ± 2.55%</td><td>83.62%</td></tr><tr><td>个性化 · 只量化</td><td>96.55% ± 1.64%</td><td>96.28%</td><td>83.72% ± 2.56%</td><td>83.60%</td></tr><tr class='major'><td>个性化 · 量化与范围检查</td><td>96.55% ± 1.64%</td><td>96.28%</td><td>83.72% ± 2.56%</td><td>83.60%</td></tr></tbody></table></div><p>FedAvg 和 FedProx 与本方案共享的参数范围、训练步骤均不同。要判断范围检查本身的效果，优先比较最后两行。</p></details></article>
+<article><div class="eyebrow">02　明文训练模拟</div><h2>一名客户端持续越界时会发生什么？</h2><div class='scroll'><table><thead><tr><th>数据集</th><th>提交处理</th><th>越界拒绝 / 提交</th><th>越界实际纳入</th><th>完成</th><th>5 家准确率</th><th>1 至 4 家准确率</th></tr></thead><tbody><tr><td>WDBC</td><td>只量化</td><td>0 / 1,470</td><td>1,470</td><td>30/30</td><td>96.67%</td><td>96.98%</td></tr><tr class='major'><td>WDBC</td><td>检查范围</td><td>1,470 / 1,470</td><td>0</td><td>30/30</td><td>92.89%</td><td>96.82%</td></tr><tr><td>Digits</td><td>只量化</td><td>0 / 1,470</td><td>1,470</td><td>30/30</td><td>83.80%</td><td>83.32%</td></tr><tr class='major'><td>Digits</td><td>检查范围</td><td>1,470 / 1,470</td><td>0</td><td>30/30</td><td>73.09%</td><td>83.16%</td></tr></tbody></table></div><p>第 5 家从第 2 轮起把首个待发送整数改成 32。每个数据集共 30 × 49 次越界提交。检查组剔除该客户端，按 1 至 4 家的样本数重新计算分母。未检查组接收全部 5 家的提交。两个准确率列分别按指定客户端的测试样本合并计算。第 5 家连续被拒后，其个性化特征层和偏置停留在首轮，共享分类矩阵仍随全局聚合更新。全体 5 家的准确率包含这部分测试样本。要了解其余客户端的表现，请看最后一列。</p><h3>越界场景下，保留的 4 家表现如何？</h3><div class='scroll'><table><thead><tr><th>数据集</th><th>检查范围</th><th>只量化</th><th>配对差值</th><th>提高 / 持平 / 降低</th></tr></thead><tbody><tr><td>WDBC</td><td>96.82%</td><td>96.98%</td><td>-0.16 个百分点</td><td>4 / 22 / 4</td></tr><tr><td>Digits</td><td>83.16%</td><td>83.32%</td><td>-0.16 个百分点</td><td>13 / 5 / 12</td></tr></tbody></table></div><p>同一个种子下，用检查组减去只量化组。每组 30 个种子来自同一批数据的重复划分。验收成功和模型准确率是两个指标，剔除一方也会改变训练数据的分布。</p></article>
+<article><div class="eyebrow">03　单机加密实验</div><h2>验收名单、功能密钥和解密结果是否一致？</h2>
+<p>两轮 WDBC 实验，用真实密码运算模拟 5 家客户端。权重为各自的训练样本数，密钥恢复至少需要 3 家响应。验收名单和恢复响应者可以不同。</p>
+<div class='scroll'><table><thead><tr><th>轮次</th><th>通过验收的客户端</th><th>恢复响应者</th><th>实际权重向量</th><th>分母</th><th>验钥行数</th><th>匹配坐标</th></tr></thead><tbody><tr><td>1</td><td>1 2 3 4 5</td><td>1 2 3 4 5</td><td>83 82 82 81 81</td><td>409</td><td>2</td><td>16/16</td></tr><tr class='major'><td>2</td><td>1 2 3 4</td><td>1 2 3</td><td>83 82 82 81 0</td><td>328</td><td>2</td><td>16/16</td></tr></tbody></table></div><p>第二轮由第 5 家在签名前修改分块证明的最后一位。其签名和密钥份额校验通过，分块证明校验失败。第 4 家入选后离线，仍保留原权重。1、2、3 号完成门限恢复，双行功能密钥校验通过。</p><div class="call"><b>两种故障分开测试</b>　上表使用真实群运算处理错误证明。前面的 50 轮训练使用明文数值模拟检查越界坐标。两组实验分别回答提交是否合法、验收名单能否正确落到最终聚合结果。</div></article>
+<article><div class="eyebrow">04　实测序列化长度</div><h2>分块范围证明能减少多少字节？</h2><div class='scroll'><table><thead><tr><th>证明编码</th><th>密文字节</th><th>分块证明字节</th><th>合计字节</th><th>证明相对逐坐标减少</th><th>次数</th></tr></thead><tbody><tr><td>逐坐标</td><td>768</td><td>19,456</td><td>20,224</td><td>0.00%</td><td>3</td></tr><tr><td>合并密钥关系</td><td>768</td><td>18,016</td><td>18,784</td><td>7.40%</td><td>3</td></tr><tr class='major'><td>联合分块</td><td>768</td><td>14,944</td><td>15,712</td><td>23.19%</td><td>3</td></tr></tbody></table></div><p>只统计本项目的三种编码。16 维共享更新来自 WDBC 的第 2 轮第 1 家客户端。计量不含签名、密钥份额、名单或网络传输，也没有与外部论文的实现做速度或通信比较。</p></article>
+<footer><strong>如何理解这些结果</strong>　训练使用 WDBC 和 8×8 手写数字 Digits，按类别以 Dirichlet 浓度 0.5 非独立同分布划分，种子 101 至 130。密码实验使用 IID 划分，种子 11。明文模拟检验筛选规则对训练的影响。单机加密实验检验给定场景中的计算正确性。范围检查无法判断范围内的更新是否有害，也无法证明客户端按要求完成了本地训练。手机上可左右滑动宽表。</footer>
+</main></body></html>
