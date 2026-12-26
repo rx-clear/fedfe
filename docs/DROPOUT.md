@@ -1,0 +1,37 @@
+# 训练前掉线与重试
+
+[返回实验总览](../README.md)
+
+每个种子生成一张 5 客户端的可用性表，FedAvg、FedProx、FedRep 和 Dynamic5 共用。默认测试每家独立掉线概率 0%、10%、20%、30%、40% 和 50%。一次联系中，至少 4 家在线才更新。这里的 50 次联系机会包含未更新的轮次。
+
+## 训练前掉线
+
+在仓库根目录试跑一个数据集。对照组需要保留 0% 设置。
+
+```sh
+python -m fedfe prepare --datasets BreastMNIST
+python -m fedfe dropout --datasets BreastMNIST --seeds 101 102 --rates 0 20 --workers 1 --out runs/dropout-demo
+python -m fedfe audit-dropout runs/dropout-demo --datasets BreastMNIST
+```
+
+查看 [汇总](../results/dropout/summary.csv)、[配对差值](../results/dropout/paired.csv) 和 [不同最低人数下的通信预算](../results/dropout/schedule.csv)。预算表中的最低人数为分析用的假设值，默认训练使用 4 家。
+
+## 重试实验
+
+固定每家掉线概率为 20%，对同一轨迹分别记录第 50 次联系和第 50 次成功更新的指标。以下命令复用上面的掉线对照。
+
+```sh
+python -m fedfe retry --datasets BreastMNIST --seeds 101 102 --workers 1 --out runs/retry-demo
+python -m fedfe audit-retry runs/retry-demo --main runs/dropout-demo
+```
+
+重跑已发布的六数据集实验时先执行 `python -m fedfe prepare --all`。训练和重试均使用默认种子 101 至 110。
+
+```sh
+python -m fedfe dropout --out runs/dropout
+python -m fedfe audit-dropout runs/dropout
+python -m fedfe retry --out runs/retry
+python -m fedfe audit-retry runs/retry --main runs/dropout
+```
+
+若研究验收之后的断线、静默或缓存丢失，请使用 [TLS 恢复实验](RECOVERY.md)。

@@ -1,0 +1,43 @@
+"""Dispatch without importing training or crypto dependencies for offline analysis."""
+import argparse
+import sys
+from importlib import import_module
+
+COMMANDS = {
+    "prepare": ("experiments.prepare", "Verify or download public datasets"),
+    "source": ("fedfe.sources", "Verify the backend source manifest"),
+    "dynamic": ("experiments.train_dynamic", "Train with dynamic range selection"),
+    "fixed": ("experiments.train_fixed", "Train fixed-scale reference models"),
+    "baselines": ("experiments.compare", "Compare six training methods"),
+    "dropout": ("experiments.droptrain", "Measure availability before training"),
+    "retry": ("experiments.drop_retry", "Compare attempt and commit budgets"),
+    "recovery": ("experiments.bench", "Benchmark post-acceptance recovery over TLS"),
+    "fixtures": ("experiments.fixture", "Regenerate the first-round public vectors"),
+    "audit": ("experiments.audit", "Check all published results in a temporary copy"),
+    "verify": ("fedfe.analysis.verify", "Audit dynamic and fixed training"),
+    "audit-baselines": ("fedfe.analysis.analysis_compare", "Recalculate paired baselines"),
+    "audit-dropout": ("fedfe.analysis.dropaudit", "Audit preflight dropout"),
+    "audit-retry": ("fedfe.analysis.retryaudit", "Audit retry trajectories"),
+    "analyse": ("fedfe.analysis.analyse", "Check recovery results using the standard library"),
+    "legacy": ("experiments.run", "Run WDBC and Digits studies"),
+    "reproduce": ("experiments.reproduce", "Reproduce the legacy study"),
+    "report": ("fedfe.analysis.report", "Build the legacy HTML report"),
+    "compat": ("experiments.compat", "Install optional old script names locally"),
+}
+
+
+def main():
+    parser = argparse.ArgumentParser(
+        prog="python -m fedfe",
+        description="FedFE experiment commands",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog="\n".join(f"  {cmd:18s} {desc}" for cmd, (_, desc) in COMMANDS.items()),
+    )
+    parser.add_argument("command", choices=COMMANDS, metavar="COMMAND")
+    if len(sys.argv) == 1:
+        parser.print_help()
+        return
+    args = parser.parse_args(sys.argv[1:2])
+    module = COMMANDS[args.command][0]
+    sys.argv[:2] = [f"{parser.prog} {args.command}"]
+    import_module(module).main()

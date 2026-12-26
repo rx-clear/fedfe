@@ -1,0 +1,43 @@
+# 目录迁移和旧命令
+
+本次整理基于 [3f97ca0](https://github.com/rx-clear/fedfe/tree/3f97ca02780f4f37c46f04cbd98623a93c97d191)。以下命令都在仓库根目录运行。首次使用先按 [总览](../README.md) 安装依赖。
+
+## 命令映射
+
+| 原先的脚本 | 现在的命令 |
+|---|---|
+| `prepare.py`、`source.py` | `python -m fedfe prepare`、`python -m fedfe source` |
+| `train_dynamic.py`、`train_fixed.py` | `python -m fedfe dynamic`、`python -m fedfe fixed` |
+| `compare.py`、`analysis_compare.py` | `python -m fedfe baselines`、`python -m fedfe audit-baselines` |
+| `droptrain.py`、`dropaudit.py` | `python -m fedfe dropout`、`python -m fedfe audit-dropout` |
+| `drop_retry.py`、`retryaudit.py` | `python -m fedfe retry`、`python -m fedfe audit-retry` |
+| `fixture.py`、`bench.py` | `python -m fedfe fixtures`、`python -m fedfe recovery` |
+| `verify.py`、`analyse.py` | `python -m fedfe verify`、`python -m fedfe analyse` |
+| `run.py`、`reproduce.py`、`report.py` | `python -m fedfe legacy`、`python -m fedfe reproduce`、`python -m fedfe report` |
+| `block_proof.py` | `python -m fedfe.crypto.block_proof` |
+| `python -m unittest test_model` | `python -m unittest tests.test_model` |
+
+原有 `python run.py compare` 仍运行早期 WDBC 和 Digits 对照。六数据集使用 `python -m fedfe baselines`。
+
+需要继续调用原脚本名时，运行一次 `python -m fedfe compat`。它在本地生成启动脚本和测试入口，遇到同名自定义文件会停止，生成的文件已列入忽略规则。兼容范围为命令行。Python 调用方请改用包导入，例如 `from fedfe.range_check.policy import encode`。旧命令中显式传入的相对路径仍以当前工作目录为准。
+
+## 已发布的结果
+
+| 原位置 | 新位置 |
+|---|---|
+| 原六数据集实验包中的 `results/` | [results/dynamic](../results/dynamic/) |
+| `fixed_results/`、`reference/` | [results/fixed](../results/fixed/) · [results/reference](../results/reference/) |
+| `benchmark/` | [results/baselines](../results/baselines/) |
+| `dropping/`、`retry/` | [results/dropout](../results/dropout/) · [results/retry](../results/retry/) |
+| `measured/` | [results/recovery](../results/recovery/) |
+| 原仓库的 `results/`、`local_runs/` | [results/legacy](../results/legacy/) · [results/local_runs](../results/local_runs/) |
+
+历史记录里的输出参数保留运行当时的值。六数据集动态实验记录包含 360 次训练、18,000 轮统计和客户端样本计数。原始图片仍需单独准备。
+
+`python -m fedfe audit` 依次运行范围、基线、掉线、重试和恢复复核。单独运行某个分析命令时，归档目录会先复制到临时位置。显式传入自建运行目录时，分析会在该目录更新统计文件。原始实验的 HTML 报告可用 `python -m fedfe report` 重新生成，默认写在 `runs/report/`。
+
+## 后端与配置
+
+默认直接使用仓库中的包。训练和 TLS 入口按 [backend.json](../configs/backend.json) 核对源码。其上游版本为 [aca08a3](https://github.com/rx-clear/fedfe/tree/aca08a3214123863c5922bbf8f9728924c8b81e5)。包内代码调整了导入路径，保留与原始平铺文件分别对应的 SHA-256。修改受检查模块时，应先审查改动并验证实验，再同步清单中的包内摘要。摘要按 LF 换行计算。
+
+只有需要复现原始平铺版本时才设置 `FEDFE_ROOT` 指向该版本目录。可先运行 `python -m fedfe source` 核验或补齐外部文件。不要把它设置为数据或输出目录。若指向当前仓库根目录，仍使用包内模块。

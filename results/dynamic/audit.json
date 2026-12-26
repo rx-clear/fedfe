@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "policy_combinations_tested": 33614,
+  "dynamic_runs": 360,
+  "dynamic_rounds": 18000,
+  "dynamic_new_runs": 180,
+  "dynamic_medical_runs": 180,
+  "new_fixed_runs": 180,
+  "new_confusion_matrices_checked": 180
+}
