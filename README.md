@@ -10,6 +10,7 @@
 | 重试至成功更新 50 次 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
+| 验证可扩展性 | `scaling` | [三项对照](results/scaling/summary.csv) · [耗时图](results/scaling/scaling.svg) | [测量边界与重跑](docs/SCALING.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -27,7 +28,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核六组结果，保留原始记录。单独复核掉线恢复或并行验收时，可使用 `python -m fedfe analyse` 或 `python -m fedfe audit-verification`，两者只依赖 Python 标准库。
+`audit` 复核七组结果，保留原始记录。单独复核掉线恢复、并行验收或可扩展性时，可使用 `python -m fedfe analyse`、`python -m fedfe audit-verification` 或 `python -m fedfe audit-scaling`，均只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -58,6 +59,8 @@ python run.py crypto --seed 1 --case fault --rounds 2 --verify-workers 5 --compa
 ```
 
 第一条命令离线核对已发布数据。第二条命令会真实生成密文，对同一批范围证明分别做串行和并行验证。省略 `--compare-verification` 可关闭额外的串行复核。默认仅使用一个进程。完整 TLS 会话也支持 `--verify-workers`，详见 [服务端验收实验](docs/VERIFICATION.md)。
+
+若只关心验证进程数、提交份数和维度对耗时的影响，可运行 `python -m fedfe scaling --out runs/scaling`。先用 `python -S -m fedfe scaling --plan` 预览工作量。已发布的 [11 组实测](docs/SCALING.md) 使用同批输入复测，单独计量服务端范围证明验证。
 
 ## 读懂实验结果
 

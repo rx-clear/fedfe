@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "scenarios": 11,
+  "trials": 33,
+  "inputs": 35,
+  "proof_checks": 222,
+  "coordinate_checks": 1563,
+  "raw_sha256": "5b272f553fc92cde98c07847f9fec9249a9875b912cbff23f6c9b221cc5090e8"
+}

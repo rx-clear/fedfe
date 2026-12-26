@@ -1,0 +1,34 @@
+{
+  "workers": [
+    5,
+    1,
+    2,
+    3,
+    4
+  ],
+  "clients": [
+    5,
+    4,
+    10,
+    20
+  ],
+  "dimensions": [
+    4,
+    8,
+    16,
+    33
+  ],
+  "grid": false,
+  "repeat": 3,
+  "order_seed": 101,
+  "dataset": "MNIST",
+  "fixture_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a",
+  "mode": "joint",
+  "width": 32,
+  "limit": 31,
+  "warmup_dimensions": 1,
+  "python": "3.12.16",
+  "py_ecc": "8.0.0",
+  "platform": "linux",
+  "logical_cpus": 9
+}
