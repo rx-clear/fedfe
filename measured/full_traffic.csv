@@ -1,0 +1,4 @@
+﻿dataset,case,reference,iteration,fault,resends,measured_tls_B,reference_tls_B,delta_preparation_tls_B,delta_submission_tls_B,delta_recovery_tls_B,delta_measured_phases_tls_B,delta_config_label_B,delta_excluding_label_B
+BreastMNIST,off2_gap1,off2,1,deferred_first_delivery,1,113040,113014,-167,0,193,26,25,1
+BreastMNIST,clr3,off2,1,client_cache_loss,3,113593,113014,0,0,579,579,0,579
+BreastMNIST,clr1,off2,1,client_cache_loss,1,113207,113014,0,0,193,193,0,193

@@ -1,0 +1,107 @@
+{
+  "BreastMNIST": {
+    "file": "breastmnist.npz",
+    "bytes": 559580,
+    "md5": "750601b1f35ba3300ea97c75c52ff8f6",
+    "sha256": "3a22d2a4625e7dd8903f0f59030e81a3d0c222bece2e5e10927456cb50efdec1",
+    "github_blob_sha": "c66690fd2e48868972f28f39943d6fd61bf469af",
+    "train": 546,
+    "validation": 78,
+    "test": 156,
+    "retrieved_from": "https://github.com/EvaPanou/PyTorch_BreastMNIST_analysis/blob/b6d6d036065e9ce2db5d06729021ea50bc789940/data/breastmnist.npz",
+    "release_v1": "https://zenodo.org/records/4269852",
+    "release_v2": "https://zenodo.org/records/10519195",
+    "license": "CC BY 4.0"
+  },
+  "PneumoniaMNIST": {
+    "file": "pneumoniamnist.npz",
+    "bytes": 4170669,
+    "md5": "28209eda62fecd6e6a2d98b1501bb15f",
+    "sha256": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "github_blob_sha": "c49d2d5676b4404001f0a84f7f6df8cd163288cc",
+    "train": 4708,
+    "validation": 524,
+    "test": 624,
+    "retrieved_from": "https://github.com/mbedjoko/sagemaker-medical-imaging-lab/blob/0fdd41439ad7298124cc36f89e173373d4030285/data/pneumoniamnist.npz",
+    "release_v1": "https://zenodo.org/records/4269852",
+    "release_v2": "https://zenodo.org/records/10519195",
+    "license": "CC BY 4.0"
+  },
+  "VesselMNIST3D": {
+    "file": "vesselmnist3d.npz",
+    "bytes": 398349,
+    "md5": "b41fd4f7e7e2feedddb201585ecafa1b",
+    "sha256": "cc00c6b0869bf1f68cf7c13e52e8585eb2f38991acab5ad7abe1af1814a83206",
+    "github_blob_sha": "0dcbc79bef2bc2439e60ef6e5bb79ad5a7afbef3",
+    "train": 1335,
+    "validation": 191,
+    "test": 382,
+    "retrieved_from": "https://github.com/KarenMazaDelgado/Aneurysm-3DCNN/blob/bb7649eba1a18dbb83965cc2bbe8a8353a73f880/DATA%20SET/vesselmnist3d.npz",
+    "release_v1": null,
+    "release_v2": "https://zenodo.org/records/10519195",
+    "license": "CC BY 4.0"
+  },
+  "MNIST": {
+    "train": 60000,
+    "test": 10000,
+    "classes": 10,
+    "dimensions": "28 x 28 (grayscale)",
+    "dataset_page": "https://keras.io/api/datasets/mnist/",
+    "files": [
+      {
+        "file": "mnist.npz",
+        "download": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/mnist.npz",
+        "md5": null,
+        "sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      }
+    ]
+  },
+  "Fashion-MNIST": {
+    "train": 60000,
+    "test": 10000,
+    "classes": 10,
+    "dimensions": "28 x 28 (grayscale)",
+    "dataset_page": "https://github.com/zalandoresearch/fashion-mnist",
+    "files": [
+      {
+        "file": "train-images-idx3-ubyte.gz",
+        "download": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/train-images-idx3-ubyte.gz",
+        "md5": "8d4fb7e6c68d591d4c3dfef9ec88bf0d",
+        "sha256": "3aede38d61863908ad78613f6a32ed271626dd12800ba2636569512369268a84"
+      },
+      {
+        "file": "train-labels-idx1-ubyte.gz",
+        "download": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/train-labels-idx1-ubyte.gz",
+        "md5": "25c81989df183df01b3e8a0aad5dffbe",
+        "sha256": "a04f17134ac03560a47e3764e11b92fc97de4d1bfaf8ba1a3aa29af54cc90845"
+      },
+      {
+        "file": "t10k-images-idx3-ubyte.gz",
+        "download": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/t10k-images-idx3-ubyte.gz",
+        "md5": "bef4ecab320f06d8554ea6380940ec79",
+        "sha256": "346e55b948d973a97e58d2351dde16a484bd415d4595297633bb08f03db6a073"
+      },
+      {
+        "file": "t10k-labels-idx1-ubyte.gz",
+        "download": "https://storage.googleapis.com/tensorflow/tf-keras-datasets/t10k-labels-idx1-ubyte.gz",
+        "md5": "bb300cfdad3c16e7a12a480ee83cd310",
+        "sha256": "67da17c76eaffca5446c3361aaab5c3cd6d1c2608764d35dfb1850b086bf8dd5"
+      }
+    ]
+  },
+  "CIFAR-10": {
+    "train": 50000,
+    "test": 10000,
+    "classes": 10,
+    "dimensions": "3 x 32 x 32 (RGB planes)",
+    "dataset_page": "https://www.cs.toronto.edu/~kriz/cifar.html",
+    "files": [
+      {
+        "file": "cifar-10-binary.tar.gz",
+        "download": "https://cave.cs.toronto.edu/kriz/cifar-10-binary.tar.gz",
+        "md5": "c32a1d4ab5d03f1284b67883e8d87530",
+        "sha256": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd"
+      }
+    ]
+  }
+}

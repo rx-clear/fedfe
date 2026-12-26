@@ -1,0 +1,26 @@
+{
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "datasets": [
+    "MNIST",
+    "Fashion-MNIST",
+    "CIFAR-10",
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D"
+  ],
+  "rate": 20,
+  "workers": 2,
+  "quorum": 4,
+  "target": 50
+}

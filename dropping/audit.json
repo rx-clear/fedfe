@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "datasets": [
+    "MNIST",
+    "Fashion-MNIST",
+    "CIFAR-10",
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D"
+  ],
+  "training_runs": 1440,
+  "round_opportunities_by_method": 72000,
+  "committed_model_updates": 44160,
+  "client_confusion_matrices_verified": 14400,
+  "seed_rate_pairs": 60,
+  "clean_reference_max_absolute_pp": 4.992486424271192e-10
+}

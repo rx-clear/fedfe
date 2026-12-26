@@ -1,0 +1,13 @@
+{
+  "status": "PASS",
+  "recovery_trials": 288,
+  "warmup_excluded": 12,
+  "full_traffic_pairs": 3,
+  "below_threshold": 48,
+  "completed_recoveries": 240,
+  "measured_retransmits": 120,
+  "full_runs": 7,
+  "full_verified_coordinates": 256,
+  "full_verified_key_rows": 14,
+  "max_abs_decrypt_error": 0
+}

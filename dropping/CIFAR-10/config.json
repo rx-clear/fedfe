@@ -1,0 +1,44 @@
+{
+  "dataset": "CIFAR-10",
+  "methods": [
+    "FedAvg",
+    "FedProx",
+    "FedRep",
+    "Dynamic5"
+  ],
+  "rates": [
+    0,
+    10,
+    20,
+    30,
+    40,
+    50
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "attempts": 50,
+  "clients": 5,
+  "quorum": 4,
+  "scenario": "preflight_unavailable",
+  "non_iid_alpha": 0.5,
+  "mu": 0.1,
+  "no_clipping": true,
+  "seed_entropy": [
+    20261225,
+    "seed",
+    447
+  ],
+  "workers": 7,
+  "numpy": "2.3.5",
+  "source": "aca08a3214123863c5922bbf8f9728924c8b81e5"
+}

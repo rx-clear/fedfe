@@ -1,0 +1,6 @@
+{
+  "status": "PASS",
+  "max_replay_delta_pp": 4.992983804186224e-11,
+  "retry_trajectories": 60,
+  "client_confusion_matrices_verified": 1200
+}
