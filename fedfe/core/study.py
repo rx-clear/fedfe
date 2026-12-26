@@ -16,22 +16,18 @@ from fedfe.core.model import (
     initial,
     local_updates,
     make_data,
-    quantize,
 )
 from fedfe.baselines.fedavg import fit_sites, average_models
 from fedfe.core.output_data import save
+from fedfe.range_check.policy import apply_personal, encode_round
 
 
-def state_update(private, candidates, include, weights, personalized):
-    if personalized:
-        return [candidate if include[i] else private[i] for i, candidate in enumerate(candidates)]
-    # 全参数共享对照。假设同轮起点一致，非 H 的参数也按相同规则量化聚合。
-    common = []
+def shared_changes(head_delta, private, candidates):
+    """全参数共享时，对同一客户端发出的全部坐标统一选档和验收。"""
+    parts = [head_delta]
     for index, start in enumerate(private[0]):
-        changes = np.stack([quantize((site[index] - start).ravel()) for site in candidates])
-        average = (weights[include] @ changes[include]) / (SCALE * weights[include].sum())
-        common.append(start + average.reshape(start.shape))
-    return [tuple(common) for _ in range(N)]
+        parts.append(np.stack([(site[index] - start).ravel() for site in candidates]))
+    return np.concatenate(parts, axis=1)
 
 
 def site_ids(mask):
@@ -89,7 +85,7 @@ def submit_changes(local, head, private, method, seed, t, options):
     return steps, candidates
 
 
-def step_model(local, head, private, weights, method, seed, t, options, scenario, bad):
+def step_model(local, head, private, weights, method, seed, t, options, scenario, bad, *, diagnostics=None):
     """返回本轮候选状态和核验结果。调用方在人数不足时丢弃全部候选。"""
     variant = VARIANTS[method]
     fitted, candidates = submit_changes(local, head, private, method, seed, t, options)
@@ -102,30 +98,58 @@ def step_model(local, head, private, weights, method, seed, t, options, scenario
         layers = average_models([(fitted[i], *candidates[i]) for i in range(N)], weights)
         return layers[0], [layers[1:]] * N, accepted_range
     changes = (fitted - head).reshape(N, -1) if standard else fitted
-    sent = quantize(changes) if variant.quantized else changes.copy()
+    if variant.quantized:
+        if not variant.personal:
+            changes = shared_changes(changes, private, candidates)
+        batch = encode_round(
+            changes,
+            mode=getattr(options, "quantization", "dynamic"),
+            scale=getattr(options, "scale", None),
+            limit=getattr(options, "limit", None),
+        )
+        if diagnostics is not None:
+            diagnostics.update(batch.diagnostics())
+        sent = batch.values
+        scale = batch.scale
+    else:
+        sent = changes.copy()
+        scale = 1
+    # 先选档，再修改分类头的待上传坐标。接收方只依据实际提交值验收。
     if scenario == "flip":
-        sent[bad] *= -1
+        sent[bad, :head.size] *= -1
     elif scenario == "overflow":
-        # 在合法的本地编码之后替换第一个待上传坐标。浮点组按同样的模型单位比较。
-        sent[bad, 0] = LIMIT + 1 if variant.quantized else (LIMIT + 1) / SCALE
+        if variant.quantized:
+            sent[bad, 0] = batch.limit + 1
+        else:
+            ref_scale = getattr(options, "scale", None) or SCALE
+            ref_limit = getattr(options, "limit", None) or LIMIT
+            sent[bad, 0] = (ref_limit + 1) / ref_scale
     if variant.checked:
-        accepted_range = np.all(np.abs(sent) <= LIMIT, axis=1)
+        if variant.personal:
+            return apply_personal(head, private, candidates, weights, batch)
+        accepted_range = batch.accepted()
     include = accepted_range
     if int(include.sum()) < MINIMUM:
         return head, private, accepted_range
     mass = weights[include].sum()
-    weighted = weights[include] @ sent[include]
-    divisor = mass * (SCALE if variant.quantized else 1)
-    new_head = head + (weighted / divisor).reshape(head.shape)
-    if variant.quantized or variant.personal:
-        new_private = state_update(private, candidates, include, weights, variant.personal)
+    average = (weights[include] @ sent[include]) / (mass * scale)
+    new_head = head + average[:head.size].reshape(head.shape)
+    if variant.personal:
+        new_private = candidates
+    elif variant.quantized:
+        offset = head.size
+        common = []
+        for start in private[0]:
+            part = average[offset:offset + start.size].reshape(start.shape)
+            common.append(start + part)
+            offset += start.size
+        new_private = [tuple(common)] * N
     else:
         new_private = [average_models(candidates, weights)] * N
     return new_head, new_private, accepted_range
 
 
 def simulate_variant(data, method, meta, options, bad_sites):
-    variant = VARIANTS[method]
     local_only = method == "local"
     seed = meta["seed"]
     head, private = initial(data, meta["dataset"], seed)
@@ -150,6 +174,9 @@ def simulate_variant(data, method, meta, options, bad_sites):
     for t in range(1, options.rounds + 1):
         affected = bad_sites if t >= 2 and scenario != "clean" else np.zeros(N, dtype=bool)
         active_scenario = scenario if t >= 2 else "clean"
+        encoding = dict(
+            quantization="", scale="", limit="", max_abs_before_clip="", clipped_coordinates=""
+        )
         result = step_model(
             changed if t >= 2 else data,
             head,
@@ -161,6 +188,7 @@ def simulate_variant(data, method, meta, options, bad_sites):
             options,
             active_scenario,
             affected,
+            diagnostics=encoding,
         )
         next_head, next_private, legal = result
         included = legal
@@ -173,6 +201,7 @@ def simulate_variant(data, method, meta, options, bad_sites):
             counts["abnormal_committed"] += int((affected & included).sum()) if success else 0
         row = dict(
             **info,
+            **encoding,
             round=t,
             committed=int(success),
             abnormal_ids=site_ids(affected),
@@ -204,13 +233,13 @@ def simulate_variant(data, method, meta, options, bad_sites):
         if not success:
             break
     finished = completed == options.rounds
-    # 首轮总是正常成功。提前停止的最后一个成功版本只用于明确标注的辅助统计。
+    # 固定范围可能从首轮就无法提交，零次提交的运行没有准确率。
     record = dict(
         **info,
         status=status,
         completed_rounds=completed,
         stopped_at="" if finished else completed + 1,
-        last_committed_accuracy=scores["accuracy"],
+        last_committed_accuracy=scores["accuracy"] if completed else "",
         final_accuracy=scores["accuracy"] if finished else "",
         final_macro_f1=scores["macro_f1"] if finished else "",
         final_worst_site_accuracy=scores["min_site_accuracy"] if finished else "",
@@ -249,7 +278,9 @@ def summarize(records):
             completed=len(completed),
             completion_pct=rate(len(completed), len(group)),
             mean_completed_rounds=mean(r["completed_rounds"] for r in group),
-            last_committed_accuracy_mean=mean(r["last_committed_accuracy"] for r in group),
+            last_committed_accuracy_mean=mean_or_blank(
+                [r["last_committed_accuracy"] for r in group if r["completed_rounds"]]
+            ),
         )
         for metric in ("accuracy", "macro_f1", "worst_site_accuracy", "control_sites_accuracy"):
             row[metric + "_mean"], row[metric + "_sd"] = stats(

@@ -1,12 +1,11 @@
 """Fixed-scale reference for the three ten-class tasks, without clipping."""
-from fedfe.core.backend import md, np, model, study, opts
+from fedfe.core.backend import md, np, study
 from fedfe.datasets import vision
-from fedfe.range_check.policy import encode, MINIMUM
+from fedfe.range_check.policy import apply_personal, encode_round, MINIMUM
 from pathlib import Path
 from fedfe.paths import RUNS
 from fedfe.sources import REV
 from concurrent.futures import ProcessPoolExecutor
-from unittest.mock import patch
 import pandas as pd
 import time, argparse, json
 
@@ -20,11 +19,9 @@ def run(job):
         info=dict(dataset=ds,seed=seed,scale=scale,limit=31,split='non_iid')
         for t in range(1,rounds+1):
             delta,candidates=vision.update10(sites,head,private)
-            q=encode(delta,scale)
-            with patch.object(study,'LIMIT',31),patch.object(study,'SCALE',scale), \
-                 patch.object(study,'submit_changes',lambda *_:(delta,candidates)), \
-                 patch.object(study,'quantize',lambda z:encode(z,scale)):
-                nh,states,ok=study.step_model(sites,head,private,w,'personal_q',seed,t,opts,'clean',np.zeros(5,bool))
+            batch=encode_round(delta,mode="fixed",scale=scale)
+            q=batch.values
+            nh,states,ok=apply_personal(head,private,candidates,w,batch)
             md.verify(np.array_equal(np.abs(q).max(axis=1)<=31,ok),'Fixed range')
             committed=bool(ok.sum()>=MINIMUM)
             rej+=int((~ok).sum())

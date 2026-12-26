@@ -38,10 +38,21 @@ python -m fedfe verify runs/demo
 
 重跑时使用新的输出目录。命令的完整参数可通过 `python -m fedfe dynamic --help` 等查看。数据集默认缓存在 `data/`。已有缓存可分别设置 `MEDMNIST_ROOT` 和 `VISION_ROOT`。六个数据集的来源及校验值见 [sources.json](configs/sources.json)。
 
+## 检查裁剪和越界拒绝
+
+用同一份 WDBC 划分比较动态选档和固定范围。下面两条命令都不裁剪更新。
+
+```sh
+python run.py compare --dataset WDBC --split iid --seeds 11 --rounds 2 --no-plot
+python run.py compare --dataset WDBC --split iid --seeds 11 --rounds 2 --no-plot --quantization fixed --scale 512 --limit 31
+```
+
+在各自输出的 `rounds.csv` 中筛选 `personal_q`。第一轮动态模式选择 256，五家通过。固定 512 时五家都出现越界，模型停在初始状态。详细参数、历史复现和加密验证见 [量化实验说明](docs/RANGE.md#量化实验模式)。
+
 ## 读懂实验结果
 
 - MNIST、Fashion-MNIST、CIFAR-10 使用官方测试集。BreastMNIST、PneumoniaMNIST、VesselMNIST3D 使用官方验证集。
-- 六数据集的动态、固定范围和基线训练均为明文仿真。动态训练不裁剪客户端上传。早期 WDBC、Digits 实验保留其原有量化与裁剪规则。
+- 六数据集的动态、固定范围和基线训练均为明文仿真。新的 WDBC、Digits 量化实验也默认动态选档，不裁剪更新。复现旧结果时使用 `--quantization legacy`。
 - 训练前需要至少 4 家可用。加密恢复在验收名单冻结后要求至少 3 家有效响应。两种掉线率按各自实验阶段解释。
 - 恢复实验使用同机多进程 TLS。288 次恢复阶段测试与 7 次完整加密会话分别统计。客户端训练和跨机器延迟不计入加密会话耗时。
 

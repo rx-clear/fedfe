@@ -1,7 +1,7 @@
 """Shared training steps, aggregation and scoring for paired baselines."""
 from fedfe.core.backend import model, np
 from fedfe.datasets.meddata import verify
-from fedfe.range_check.policy import PROFILES, encode, first_fit, select
+from fedfe.range_check.policy import encode_round
 
 JOINT=('FedAvg','FedProx')
 ALT=('Local','FedRep','FloatHead','MatchedAvg')
@@ -89,9 +89,8 @@ def metrics(sites,models,global_only=False):
 def dynamic_binary(sites,h,states,w,rounds):
     for _ in range(rounds):
         d,s=model.local_updates(sites,h,states)
-        j=select([first_fit(u) for u in d],5)
-        scale,limit=PROFILES[j-1]
-        q=encode(d,scale)
+        batch=encode_round(d)
+        scale,limit,q=batch.scale,batch.limit,batch.values
         verify(np.max(np.abs(q))<=limit,'Unexpected rejection')
         h=h+((w@q)/(w.sum()*scale)).reshape(h.shape)
         states=s

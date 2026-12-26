@@ -1,14 +1,13 @@
-"""与此前配对实验相同的样本分派、个性化模型与量化规则。"""
+"""样本分派与个性化模型。量化策略由调用方逐轮选择。"""
 
 import numpy as np
 from sklearn.datasets import load_breast_cancer, load_digits
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 
-SCALE = 512
-LIMIT = 31
+from fedfe.range_check.policy import DEFAULT_SCALE as SCALE, LIMIT, MINIMUM, encode
+
 N = 5
-MINIMUM = 4
 
 
 def check(test, msg):
@@ -121,8 +120,9 @@ def local_updates(local, H, priv):
     return delta, list(new)
 
 
-def quantize(delta):
-    return np.clip(np.rint(SCALE * delta), -LIMIT, LIMIT).astype(np.int64)
+def quantize(delta, scale=SCALE):
+    """Round only. Use encode_round(mode="legacy") for archived clipped runs."""
+    return encode(delta, scale)
 
 
 def evaluate(local, H, priv):

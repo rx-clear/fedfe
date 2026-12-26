@@ -4,7 +4,8 @@ from dataclasses import replace
 from time import process_time, perf_counter
 from statistics import median
 import numpy as np
-from fedfe.core.model import make_data, initial, local_updates, quantize, check, SCALE
+from fedfe.core.model import make_data, initial, local_updates, check
+from fedfe.range_check.policy import encode_round
 from fedfe.core.output_data import save
 from fedfe.crypto import block_proof as bp
 
@@ -16,23 +17,28 @@ def watch(func, *args):
     return out, (process_time() - t, perf_counter() - w)
 
 
-def fixture(ds):
+def fixture(ds, *, quantization="dynamic", scale=None):
     loc = make_data(ds, "iid", 11)
     H, pr = initial(loc, ds, 11)
     weights = np.array([len(site[1]) for site in loc])
     changes, pr = local_updates(loc, H, pr)
-    z = weights @ quantize(changes)
-    H = H + (z / (SCALE * weights.sum())).reshape(H.shape)
-    x = tuple(quantize(local_updates(loc, H, pr)[0])[0].tolist())
-    return x
+    first = encode_round(changes, mode=quantization, scale=scale, proof=True)
+    check(first.accepted().all(), "首轮固定范围不足以生成五家全参与的测试输入")
+    z = weights @ first.values
+    H = H + (z / (first.scale * weights.sum())).reshape(H.shape)
+    second = encode_round(local_updates(loc, H, pr)[0], mode=quantization, scale=scale, proof=True)
+    check(second.accepted()[0], "第二轮第一家更新超出证明范围")
+    return tuple(second.values[0].tolist()), first.scale, second.scale
 
 
-def run_blocks(folder, datasets, widths, repeat):
+def run_blocks(folder, datasets, widths, repeat, *, quantization="dynamic", scale=None):
     """只比较同一组密文与坐标范围约束。"""
     measurements = []
     summaries = []
     for dataset in datasets:
-        values = fixture(dataset)
+        values, initial_scale, actual_scale = fixture(
+            dataset, quantization=quantization, scale=scale
+        )
         d = len(values)
         layouts = [("coord", 1)]
         for width in widths:
@@ -53,6 +59,9 @@ def run_blocks(folder, datasets, widths, repeat):
                         round=2,
                         client=1,
                         seed=11,
+                        quantization=quantization,
+                        initial_scale=initial_scale,
+                        scale=actual_scale,
                         trial=rep,
                         mode=mode,
                         block_width=width,

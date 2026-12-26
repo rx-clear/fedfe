@@ -4,7 +4,7 @@ from fedfe.datasets import vision
 from fedfe.datasets.meddata import verify
 from fedfe.baselines.comparison import metrics
 from fedfe.recovery.dropout import availability
-from fedfe.range_check.policy import select, first_fit, PROFILES, encode
+from fedfe.range_check.policy import encode_round
 from pathlib import Path
 from fedfe.paths import RUNS
 import pandas as pd
@@ -29,9 +29,8 @@ def retry(job):
             local=[sites[i] for i in ids]
             private=[states[i] for i in ids]
             d,candidates=(vision.update10 if multi else model.local_updates)(local,h,private)
-            j=select([first_fit(x) for x in d],5)
-            sc,b=PROFILES[j-1]
-            q=encode(d,sc)
+            batch=encode_round(d)
+            j,sc,b,q=batch.profile,batch.scale,batch.limit,batch.values
             peak=int(abs(q).max())
             verify(peak<=b and np.isfinite(d).all(),'Range')
             h=h+((w[ids]@q)/(sc*w[ids].sum())).reshape(h.shape)

@@ -1,8 +1,7 @@
 """Clean FedFE simulation. No clipping, no injected values, no change to upstream files."""
-from fedfe.core.backend import md,init,np,model,study,opts
-from fedfe.range_check.policy import first_fit,select,encode,PROFILES,MINIMUM
+from fedfe.core.backend import md,init,np,model,study
+from fedfe.range_check.policy import apply_personal, encode_round, encode, PROFILES, MINIMUM
 from concurrent.futures import ProcessPoolExecutor
-from unittest.mock import patch
 from pathlib import Path
 from fedfe.paths import RUNS
 from fedfe.sources import REV
@@ -30,21 +29,10 @@ def train(job):
         # Train once, then reuse exactly these updates when the profile is set.
         delta,candidates=(vision.update10 if multi else model.local_updates)(sites,h,states)
         check(np.max(np.abs(delta))<=3*.15+1e-6,'Update exceeded model-specific bound')
-        reports=[first_fit(d) for d in delta]
-        j=select(reports,target)
-        if j is None:
-            raise RuntimeError('Fewer than four clients can participate in preflight')
-        scale,limit=PROFILES[j-1]
-        # The upstream receiver recomputes the range check on the actual encoded values.
-        def reuse(*_):
-            return delta,candidates
-        def quantize(changes):
-            return encode(changes,scale)
-        with patch.object(study,'LIMIT',limit), patch.object(study,'SCALE',scale), \
-             patch.object(study,'submit_changes',reuse),patch.object(study,'quantize',quantize):
-            hn,sn,ok=study.step_model(sites,h,states,w,'personal_q',seed,t,opts,
-                                       'clean',np.zeros(model.N,dtype=bool))
-        q=encode(delta,scale)
+        batch=encode_round(delta,target=target)
+        reports,j=batch.reports,batch.profile
+        scale,limit,q=batch.scale,batch.limit,batch.values
+        hn,sn,ok=apply_personal(h,states,candidates,w,batch)
         check(np.array_equal(np.abs(q).max(axis=1)<=limit,ok),'Unexpected acceptance')
         check(np.array_equal(np.asarray(reports)<=j,ok),'Reports disagree with range check')
         check(int(ok.sum())>=target,'Clean data failed to reach target')

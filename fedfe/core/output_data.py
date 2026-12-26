@@ -8,6 +8,8 @@ from datetime import datetime
 from importlib.metadata import version, PackageNotFoundError
 from pathlib import Path
 
+from fedfe.range_check.policy import DEFAULT_SCALE, LIMIT, MINIMUM, PROFILES
+
 
 def save(folder, name, rows):
     if not rows:
@@ -40,9 +42,7 @@ def new_folder(args):
         "clients": 5,
         "t": 3,
         "f": 2,
-        "min_contributors": 4,
-        "scale": 512,
-        "limit": 31,
+        "min_contributors": MINIMUM,
         "profile": "range_only_v1",
         "direction_verification": False,
         "dirichlet_alpha": (
@@ -52,14 +52,21 @@ def new_folder(args):
         ),
     }
     if args.task in ("fedavg", "blocks"):
-        for key in (
-            "t",
-            "f",
-            "min_contributors",
-            "scale",
-            "limit",
-        ):
+        for key in ("t", "f", "min_contributors"):
             metadata.pop(key)
+    if args.task != "fedavg":
+        mode = args.quantization
+        adaptive = mode == "dynamic"
+        proof = args.task in ("crypto", "blocks")
+        metadata.update(
+            profile="range_only_v1" if mode == "legacy" else f"range_{mode}_v2",
+            quantization=mode,
+            client_clipping=mode == "legacy",
+            scale=None if adaptive else args.scale or DEFAULT_SCALE,
+            limit=None if adaptive and not proof else getattr(args, "limit", None) or LIMIT,
+        )
+        if adaptive:
+            metadata["profiles_scale_limit"] = [(s, b) for s, b in PROFILES if not proof or b == LIMIT]
     if args.task == "blocks":
         metadata.update(
             clients_measured=1,

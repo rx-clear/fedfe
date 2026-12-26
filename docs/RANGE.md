@@ -74,3 +74,39 @@ B/S 表示可解码的最大幅度。实际判定先取整再检查。档位 4 �
 ## 数据来源
 
 各文件的下载地址和校验值见 [sources.json](../configs/sources.json)。数据说明见 [MNIST](https://keras.io/api/datasets/mnist/)、[Fashion-MNIST](https://github.com/zalandoresearch/fashion-mnist)、[CIFAR-10](https://www.cs.toronto.edu/~kriz/cifar.html) 和 [MedMNIST](https://doi.org/10.1038/s41597-022-01721-8)。医疗数据版本信息见 [MedMNIST v1](https://doi.org/10.5281/zenodo.4269852) 与 [MedMNIST v2](https://doi.org/10.5281/zenodo.10519195)。
+
+## 量化实验模式
+
+`python run.py` 的 `compare`、`robust`、`sweep`、`crypto` 和 `blocks` 共用 [量化策略](../fedfe/range_check/policy.py)。六数据集的 `dynamic`、`fixed` 仍沿用各自的预设和命令行。FedAvg、FedProx 等浮点方法不做整数编码。
+
+| `--quantization` | 缩放系数 S | 整数限值 B | 客户端裁剪 |
+|---|---|---|---|
+| `dynamic`（默认） | 逐轮选档，优先容纳五家 | 明文按档位，加密固定 31 | 关闭 |
+| `fixed` | `--scale` 可选 512、256、128、64，默认 512 | 明文 `--limit` 可选 1 至 31，默认 31。加密固定 31 | 关闭 |
+| `legacy` | 512 | 31 | 将越界值截到 ±31，复现早期结果 |
+
+个性化方法只对共享分类头选档。`global_q` 对所有共享层统一选档，并检查每一份完整更新。`personal_unchecked` 是取消接收端范围检查的消融组。`robust --attacks overflow` 从第二轮起在选档和编码后将异常站点的首个分类头坐标替换为 B + 1，防止预报阶段把异常吸收到更宽的档位。浮点对照在固定模式下使用 (B + 1) / S，其他模式沿用 32 / 512。因此跨方法解读时应留意扰动幅度。
+
+```sh
+python run.py robust --dataset WDBC --seeds 11 --rounds 5 --attacks overflow --bad-clients 5
+python run.py compare --quantization fixed --scale 256 --limit 24
+python run.py compare --quantization legacy
+python run.py crypto --case fault --seed 1 --rounds 2
+```
+
+- 明文实验的 `rounds.csv` 记录实际 `scale`、`limit`、裁剪前整数峰值 `max_abs_before_clip`、裁剪坐标数 `clipped_coordinates`、拒绝名单和是否提交。峰值与裁剪数在模拟异常注入前计算。首轮没有提交时，准确率留空。`runs.csv` 和 `summary.csv` 的异常统计从第二轮起算，首轮拒绝情况请查逐轮记录。
+- `crypto` 是单进程真实加密聚合实验。预报在本机模拟，证明范围始终为 [−31, 31]。每轮使用当轮签入配置的 S 解码，并按上一轮的 S 核对上一轮签名记录。若无法对未裁剪的整数生成合规证明，该客户端不上传密文。`quantization.csv` 记录这些客户端，`crypto_rounds.csv` 单独记录验收时拒绝的证明。少于四家时查看 `crypto_status.csv`。`blocks` 使用首轮五家全参与生成第二轮测试输入，固定范围不足时会停止。
+- `crypto` 的例子中两轮 S 分别为 128、256。第二轮第 5 家的错误证明被拒绝，第 4 家在验收后掉线。用 `crypto_coordinates.csv` 核对两轮共 32 个整数坐标。多进程 TLS 通信开销另见 [恢复实验](RECOVERY.md)。
+- `config.json` 中动态模式的可变参数为 `null`，候选档位见 `profiles_scale_limit`。历史报告只选取 `range_only_v1` 配置。`python -m fedfe reproduce` 会显式选择历史裁剪模式。
+
+### 五种子回归对照
+
+下表取 `personal_q`，使用默认非独立同分布划分（α = 0.5）、种子 11、22、33、44、55 和 50 轮。每个模式分别运行 `python run.py compare --no-plot --quantization MODE`，将 `MODE` 替换为首列的值。统计每个数据集完整运行次数，并对全部尝试轮的 `clipped_coordinates` 求和。
+
+| 模式 | WDBC 完成 | WDBC 裁剪坐标 | Digits 完成 | Digits 裁剪坐标 |
+|---|---:|---:|---:|---:|
+| `dynamic` | 5/5 | 0 | 5/5 | 0 |
+| `fixed`（512、31） | 2/5 | 0 | 0/5 | 0 |
+| `legacy` | 5/5 | 280 | 5/5 | 269 |
+
+这组结果反映默认训练配置下的完成情况。比较精度时只使用双方都完成的相同种子。固定 512 的 Digits 组没有可配对的最终准确率。

@@ -4,17 +4,17 @@
     "model": {
       "module": "fedfe.core.model",
       "upstream_sha256": "06219074476b10d093f1ed84f6935c562bd569818db001164885168e71b33ebc",
-      "bundled_sha256": "06219074476b10d093f1ed84f6935c562bd569818db001164885168e71b33ebc"
+      "bundled_sha256": "28d3c51c2ce55bf027674acfc5d1839024d06e3584e2615389b5d3a5b1336582"
     },
     "study": {
       "module": "fedfe.core.study",
       "upstream_sha256": "0249632e17ddad0d7271567d1515fe35a25ea33a3d24ae601923525eba475ea4",
-      "bundled_sha256": "9eb67dbdb972c2137b42c4b09ccd37b0c27b7e48d49e8a8da9fcffa429d5fef5"
+      "bundled_sha256": "1bbd79f3fe335e39cccde3c7a4165cbac94971aabad3f223701b1ace5b76efa5"
     },
     "output_data": {
       "module": "fedfe.core.output_data",
       "upstream_sha256": "9c88737a6ac7ba76e37e9e1ac67b1d1428e53925576af2562ea4a6ddbeaef040",
-      "bundled_sha256": "ab22b682cc4ccafa3cbb5a39a31301242f06d9c9266b8263935441519014efa9"
+      "bundled_sha256": "37c6448774bb97fa09d6a84f69e30e63d33d38d44c295cb66834c417703275b0"
     },
     "fedavg": {
       "module": "fedfe.baselines.fedavg",
@@ -24,7 +24,7 @@
     "protocol": {
       "module": "fedfe.crypto.protocol",
       "upstream_sha256": "36a514fd61a92ca7edebba65cd5565a0a24bc585fb82e5d9e0234845c60c8c3d",
-      "bundled_sha256": "7810022f4fede7bc1ce6612fe4693505bf1a6cac68844f9d51e32dcc14642481"
+      "bundled_sha256": "857b76f3bdd96ebd2d4608a5e203bef7c949ad842d640db2bf44dc1c5b1224db"
     },
     "block_proof": {
       "module": "fedfe.crypto.block_proof",

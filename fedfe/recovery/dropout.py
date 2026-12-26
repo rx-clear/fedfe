@@ -2,7 +2,7 @@
 from fedfe.core.backend import np
 from fedfe.baselines.comparison import aggregate, steps
 from fedfe.datasets.meddata import verify
-from fedfe.range_check.policy import PROFILES, encode, first_fit, select
+from fedfe.range_check.policy import encode_round
 
 METHODS=['FedAvg','FedProx','FedRep','Dynamic5']
 RATES=[0,10,20,30,40,50]
@@ -33,10 +33,8 @@ def round_step(sites,groups,w,online):
     ds=np.stack([(inputs[i]['Dynamic5'][0]-h.astype(inputs[i]['Dynamic5'][0].dtype)).ravel()
                  for i in ids]).astype(np.float64)
     verify(np.max(np.abs(ds))<=.450001,'Bad dynamic update')
-    j=select([first_fit(d) for d in ds],5)
-    verify(j is not None,'Invalid profile')
-    sc,limit=PROFILES[j-1]
-    q=encode(ds,sc)
+    batch=encode_round(ds)
+    j,sc,limit,q=batch.profile,batch.scale,batch.limit,batch.values
     check=np.max(np.abs(q),axis=1)<=limit
     verify(check.all() and len(check)>=4,'Unexpected range rejection')
     head=h+((active@q)/(active.sum()*sc)).reshape(h.shape)

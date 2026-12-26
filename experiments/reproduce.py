@@ -20,7 +20,7 @@ def main():
         subprocess.run([sys.executable, "-u", *items], cwd=HOME, check=True)
 
     def run(task, *options):
-        call("run.py", task, *options, "--out", str(out))
+        call("run.py", task, *options, "--quantization", "legacy", "--out", str(out))
 
     if args.part in {"training", "all"}:
         call("-m", "unittest", "tests.test_training")

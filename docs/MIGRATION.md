@@ -17,7 +17,7 @@
 | `block_proof.py` | `python -m fedfe.crypto.block_proof` |
 | `python -m unittest test_model` | `python -m unittest tests.test_model` |
 
-原有 `python run.py compare` 仍运行早期 WDBC 和 Digits 对照。六数据集使用 `python -m fedfe baselines`。
+`python run.py compare` 和 `python -m fedfe legacy compare` 都运行 WDBC 和 Digits 对照。`legacy` 作为子命令只选择这一组实验，新运行的量化方法默认动态选档、关闭裁剪。复现历史裁剪时显式追加 `--quantization legacy`。`python -m fedfe reproduce` 已锁定历史设置。详见 [量化实验模式](RANGE.md#量化实验模式)。六数据集的基线对照使用 `python -m fedfe baselines`。
 
 需要继续调用原脚本名时，运行一次 `python -m fedfe compat`。它在本地生成启动脚本和测试入口，遇到同名自定义文件会停止，生成的文件已列入忽略规则。兼容范围为命令行。Python 调用方请改用包导入，例如 `from fedfe.range_check.policy import encode`。旧命令中显式传入的相对路径仍以当前工作目录为准。
 
@@ -38,6 +38,6 @@
 
 ## 后端与配置
 
-默认直接使用仓库中的包。训练和 TLS 入口按 [backend.json](../configs/backend.json) 核对源码。其上游版本为 [aca08a3](https://github.com/rx-clear/fedfe/tree/aca08a3214123863c5922bbf8f9728924c8b81e5)。包内代码调整了导入路径，保留与原始平铺文件分别对应的 SHA-256。修改受检查模块时，应先审查改动并验证实验，再同步清单中的包内摘要。摘要按 LF 换行计算。
+默认直接使用仓库中的包。训练和 TLS 入口按 [backend.json](../configs/backend.json) 核对源码。其上游版本为 [aca08a3](https://github.com/rx-clear/fedfe/tree/aca08a3214123863c5922bbf8f9728924c8b81e5)。包内版本调整了导入路径和量化流程，分别保存包内代码与上游原始文件的 SHA-256。修改受检查模块时，应先审查改动并验证实验，再同步清单中的包内摘要。摘要按 LF 换行计算。
 
 只有需要复现原始平铺版本时才设置 `FEDFE_ROOT` 指向该版本目录。可先运行 `python -m fedfe source` 核验或补齐外部文件。不要把它设置为数据或输出目录。若指向当前仓库根目录，仍使用包内模块。

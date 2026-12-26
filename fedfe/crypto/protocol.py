@@ -33,10 +33,10 @@ from fedfe.core.model import (
     make_data,
     initial,
     local_updates,
-    quantize,
     evaluate as metrics,
 )
 from fedfe.core.output_data import save
+from fedfe.range_check.policy import encode_round, SCALES
 
 L, H, T, F = -31, 31, 3, 2
 SCALE, DIM, BITS = 512, 16, 6
@@ -44,7 +44,7 @@ U = (1, 2, 3, 4, 5)
 W = {}
 
 
-def fedparams(theta):
+def fedparams(theta, scale):
     return (
         np.asarray(theta, dtype=">f8").tobytes(),
         "tanh16-local-v2",
@@ -52,7 +52,7 @@ def fedparams(theta):
         "3x0.15+1x0.1",
         "even",
         DIM,
-        SCALE,
+        scale,
         L,
         H,
         "joint",
@@ -369,13 +369,15 @@ class LocalSlots:
         return item
 
 
-def secure_round(theta, updates, registration, gt, stores, parent, round_no, incident):
+def secure_round(theta, updates, registration, gt, stores, parent, round_no, incident,
+                 *, scale, previous_scale):
+    require(scale in SCALES, "未知的量化缩放系数")
     case = "fault" if incident else "clean"
     sk, pk, reg_id = registration
     r, attempt = round_no, 1
     if r == 1:
         require(parent is None, "首轮不接受父记录")
-        anchor = digest("initial-model", reg_id, fedparams(theta))
+        anchor = digest("initial-model", reg_id, fedparams(theta, scale))
     else:
         require(parent is not None, "缺少上一轮成功记录")
         decision, signature = parent
@@ -385,7 +387,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
             tag == "commit"
             and directory == reg_id
             and version == r - 1
-            and last_model == fedparams(theta),
+            and previous_scale in SCALES
+            and last_model == fedparams(theta, previous_scale),
             "历史记录与当前轮次或模型不匹配",
         )
         require(len(last_z) == DIM and mass == sum(W[i] for i in members) > 0, "历史记录格式错误")
@@ -413,7 +416,7 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         list(W.items()),
         T,
         F,
-        fedparams(theta),
+        fedparams(theta, scale),
         "deadlines-demo",
         "range-only-v1",
         anchor,
@@ -543,12 +546,14 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
 
     packages = {}
     for i in U2:
+        if i not in updates:
+            continue  # This client could not submit at the declared fixed scale.
         packages[i] = upload(i, updates[i])
         print(f"  round {r} client {i}/{len(U2)} prepared", flush=True)
     del updates
     mark("客户端密文与证明")
     S = tuple(i for i, pkg in packages.items() if verify(i, pkg))
-    if incident:
+    if incident and 5 in packages:
         # 独立回归断言，不参与验收规则。
         body, auth = packages[5]
         cts, D, pi = body[3:]
@@ -655,8 +660,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     require(len(eligible) >= T and len(set(eligible)) == len(eligible), "响应者错误")
 
     z = np.asarray(z, dtype=np.int64)
-    new = theta + (z / (total * SCALE)).reshape(theta.shape)
-    decision = ("commit", reg_id, r, tau, S, total, tuple(z.tolist()), fedparams(new))
+    new = theta + (z / (total * scale)).reshape(theta.shape)
+    decision = ("commit", reg_id, r, tau, S, total, tuple(z.tolist()), fedparams(new, scale))
     receipt = (decision, signed(sk[0], *decision))
     require(valid(pk[0], receipt[1], *decision), "决议签名失败")
     mark("签发终态")
@@ -665,8 +670,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         round=r,
         case=case,
         accepted=" ".join(map(str, S)),
-        rejected_bad_proof="5" if incident else "",
-        offline_after_accept="4" if incident else "",
+        rejected_bad_proof="5" if incident and 5 in packages else "",
+        offline_after_accept="4" if incident and 4 in S else "",
         sample_weights=" ".join(str(W[i]) for i in U),
         effective_weights=" ".join(map(str, effective)),
         responders=" ".join(map(str, eligible)),
@@ -682,7 +687,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     return (z, new, receipt, info), S, times
 
 
-def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=True, full_pool=False):
+def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=True, full_pool=False,
+               *, quantization="dynamic", scale=None):
     """依次使用每一轮已验收的解密结果。明文加权和仅由测试驱动用于独立核对。"""
     global DIM
     local = make_data(dataset, split, seed, full_pool)
@@ -709,20 +715,35 @@ def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=Tru
         ],
     )
     history = []
+    preflight = []
     coordinates = []
     receipt = None
     result = "completed"
     for r in range(1, rounds + 1):
         incident = fault and r == 2
+        delta, candidates = local_updates(local, theta, private)
+        batch = encode_round(delta, mode=quantization, scale=scale, proof=True)
+        require((L, H) == (-batch.limit, batch.limit), "范围设置不匹配")
+        q = batch.values
+        fits = batch.accepted()
+        # A client that cannot prove its unmodified value does not upload.
+        # Every submitted package still goes through the regular verifiers.
+        updates = {i: q[i - 1].tolist() for i in U if fits[i - 1]}
+        excluded = " ".join(str(i) for i in U if i not in updates)
+        preflight.append(dict(round=r, **batch.diagnostics(), excluded_before_upload=excluded))
+        save(folder, "quantization.csv", preflight)
+        if len(updates) < max(T, F + 2):
+            result = "insufficient_contributors"
+            break
         begin = perf_counter()
         for i in U:
             stores[i].fill(registration[2])
         offline = perf_counter() - begin
-        delta, candidates = local_updates(local, theta, private)
-        q = quantize(delta)
-        expected = tuple(i for i in U if not (incident and i == 5))
-        updates = {i: q[i - 1].tolist() for i in U}
-        report, S, times = secure_round(theta, updates, registration, gt, stores, receipt, r, incident)
+        expected = tuple(i for i in updates if not (incident and i == 5))
+        report, S, times = secure_round(
+            theta, updates, registration, gt, stores, receipt, r, incident,
+            scale=batch.scale, previous_scale=history[-1]["scale"] if history else None,
+        )
         require(S == expected, "加密验收名单与本地独立检查不同")
         if report is None:
             result = "insufficient_contributors"
@@ -734,12 +755,14 @@ def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=Tru
         clear = sum(W[i] * q[i - 1] for i in expected)
         require(np.array_equal(z, clear) and total == info["weight_sum"], "密文聚合与明文加权和不一致")
         require(
-            np.array_equal(new, theta + (clear / (SCALE * total)).reshape(theta.shape)),
+            np.array_equal(new, theta + (clear / (batch.scale * total)).reshape(theta.shape)),
             "模型更新不一致",
         )
         private = [candidates[i - 1] if i in S else private[i - 1] for i in U]
         theta, receipt = new, next_receipt
         info.update(
+            **batch.diagnostics(),
+            excluded_before_upload=excluded,
             equal_coordinates=int((z == clear).sum()),
             max_abs_error=int(max(abs(z - clear))),
             offline_s=offline,
