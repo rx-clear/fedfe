@@ -62,11 +62,11 @@ def arrays(ds):
             pools.append((x, y.astype(np.int64)))
     return pools
 
-def make_data(ds, split, seed, full_pool=True, alpha=.5):
+def make_data(ds, split, seed, full_pool=True, alpha=.5, *, clients=5):
     """Keep the official train/validation boundary and use FedFE's allocation rule within each."""
     from fedfe.core.backend import model
-    N, split_counts = model.N, model.split_counts
-    verify(N==5 and split in ("iid","non_iid") and alpha>0, "Invalid parameters")
+    N, split_counts = clients, model.split_counts
+    verify(type(N) is int and N in (5,10,20) and split in ("iid","non_iid") and alpha>0, "Invalid parameters")
     (X,y),(Xt,yt) = arrays(ds)
     rng = np.random.default_rng(seed + 1000)
     for _ in range(10000):

@@ -12,6 +12,8 @@ COMMANDS = {
     "dropout": ("experiments.droptrain", "Measure availability before training"),
     "retry": ("experiments.drop_retry", "Compare attempt and commit budgets"),
     "recovery": ("experiments.bench", "Benchmark post-acceptance recovery over TLS"),
+    "multiclient": ("experiments.multiclient", "Train across 5, 10 or 20 clients over TLS"),
+    "audit-multiclient": ("fedfe.analysis.multiclient", "Check encrypted training and its reference"),
     "scaling": ("experiments.scaling", "Measure server verification scaling"),
     "audit-scaling": ("fedfe.analysis.scaling", "Check the verification scaling measurements"),
     "fixtures": ("experiments.fixture", "Regenerate the first-round public vectors"),

@@ -25,8 +25,8 @@ def first_fit(delta):
 
 def select(reports, target=5):
     """Request up to target participants. Return None if fewer than four can fit."""
-    if target not in (4, 5):
-        raise ValueError("Target must be 4 or 5")
+    if not isinstance(target, (int, np.integer)) or target not in (4, 5, 10, 20):
+        raise ValueError("Target must be 4, 5, 10 or 20")
     fit = sorted(i for i in reports if isinstance(i, (int, np.integer))
                  and not isinstance(i, (bool, np.bool_)) and 1 <= i <= len(PROFILES))
     if len(fit) < MINIMUM:

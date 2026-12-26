@@ -45,6 +45,61 @@ def save(p,rows):
         writer.writeheader()
         for r in rows:
             writer.writerow({k:round(v,6) if isinstance(v,float) else v for k,v in r.items()})
+def read_sessions(path):
+    records=[]
+    with path.open(encoding='utf-8-sig', newline='') as f:
+        for row in csv.DictReader(f):
+            for k,v in list(row.items()):
+                if v=='':continue
+                if k.endswith('_ms'):row[k]=float(v)
+                elif k.endswith('_B') or k.endswith('_frames') or k in ['verified_rows','verified_answers','resends','responders','iteration','order','post_offline','dim','selected','gap_count','online','coordinates_checked','max_abs_error','accepted_weight','reported_gaps','not_submitted']:
+                    row[k]=int(v)
+            records.append(row)
+    return records
+
+
+def check_session(a, scenario, dim, weights, full, workers, extra_phases=()):
+    """Shared TLS, recovery, roster and decryption checks for fixtures and live training."""
+    m,d,g,s=scenario
+    n=m-d
+    ok=n>=3
+    resends=max(3-(n-g),0) if ok else 0
+    count=n-g+resends if ok else 0
+    check(a['reported_gaps']==g==a['gap_count'] and a['resends']==resends and a['resent_inner_B']==188*resends,'Cache retransmit count')
+    check(a['selected']==m and m>=4 and a['online']==n and a['post_offline']==d and a['not_submitted']==len(weights)-m,'Online sets')
+    check(a['responders']==a['verified_answers']==count,'Response count')
+    check(a['dim']==dim and a['recovered']==str(ok) and a['outcome']==('confirmed' if ok else 'below_threshold'),'Outcome')
+    check(a['handshake_tls_B']>0 and a['tls_cipher'].startswith('TLS_'),'TLS connection')
+    for part in ('recovery','status','check','release','preparation','submission',*extra_phases):
+        check(a[part+'_tls_B']==sum(a[part+'_'+q+'_B'] for q in ['up','down']),'Direction totals')
+        for side in ['up','down']:
+            raw=a[f'{part}_{side}_B'];app=a[f'{part}_{side}_app_B'];num=a[f'{part}_{side}_frames']
+            check(raw>=app+22*num>=0 and bool(raw)==bool(num),'TLS payload')
+            if part in ['status','check','release']:
+                check(raw==app+22*num,'Small frames do not match TLS overhead')
+    for col in ['tls_B','up_B','down_B','up_app_B','down_app_B','up_frames','down_frames']:
+        check(a['recovery_'+col]==sum(a[q+'_'+col] for q in ['status','check','release']),'R3 total')
+    check(a['measured_phases_tls_B']==sum(a[q+'_tls_B'] for q in ['preparation','submission','recovery']),'Total')
+    check(a['status_up_frames']==n and a['status_down_frames']==m and a['release_up_frames']==count,'Framing')
+    check(a['release_up_B']==255*count,'Answer upload framing')
+    check((a['release_ms']>0)==ok and (a['combine_ms']>0)==ok and (a['release_tls_B']>0)==ok,'Abort semantics')
+    check(a['recovery_ms']>=a['status_ms']>0 and a['session_ms']>=a['recovery_ms'],'Time boundaries')
+    check((not s or a['status_ms']>=a['cutoff_ms']*.99),'Deadline')
+    if full and workers is not None:
+        expected_ids=' '.join(map(str,range(1,m+1)))
+        check(a['verify_workers']==str(workers) and
+              a['proof_checked_ids']==a['proof_accepted_ids']==expected_ids,'Verified proof roster')
+        check(a['proof_order']==('serial' if workers==1 else 'parallel') and
+              0<a['proof_verification_ms']<=a['verification_and_freeze_ms']<=a['session_ms'],
+              'Proof verification timing')
+    if full and ok:
+        check(a['verified_rows']==2 and a['max_abs_error']==0 and a['coordinates_checked']==dim and a['accepted_weight']==sum(weights[:m]),'Full reference')
+        check(a['ct_per_client_B']==48*dim and a['proof_per_client_B']==928*dim+96*math.ceil(dim/32),'Ciphertext or proof length')
+        check(a['submission_up_B']>=m*(a['ct_per_client_B']+a['proof_per_client_B']),'Upload size')
+    else:
+        check(a['coordinates_checked']=='' and a['max_abs_error']=='','Unexpected decryption')
+
+
 def collect(p):
     check((p/'finished.txt').is_file(),'Unfinished '+str(p))
     cfg=json.loads((p/'config.json').read_text())
@@ -54,57 +109,14 @@ def collect(p):
     check(type(workers) is int and 1<=workers<=5 and (cfg['full'] or workers==1),'Verifier count')
     if 'verify_workers' in cfg:
         check(cfg['max_processes']==6+(workers if workers>1 else 0),'Server pool capacity')
-    records=[]
-    with (p/'raw.csv').open() as f:
-        for row in csv.DictReader(f):
-            for k,v in list(row.items()):
-                if v=='':continue
-                if k.endswith('_ms'):row[k]=float(v)
-                elif k.endswith('_B') or k.endswith('_frames') or k in ['verified_rows','verified_answers','resends','responders','iteration','order','post_offline','dim','selected','gap_count','online','coordinates_checked','max_abs_error','accepted_weight','reported_gaps','not_submitted']:
-                    row[k]=int(v)
-            records.append(row)
+    records=read_sessions(p/'raw.csv')
     grid={(ds,c,r) for r in range(1-cfg['warmup'],1+cfg['repeat']) for ds in (cfg['datasets'] if r>0 else cfg['datasets'][:1]) for c in cfg['cases']}
     check(len(records)==len(grid) and {(a['dataset'],a['case'],a['iteration']) for a in records}==grid,'Case grid')
     for index,a in enumerate(records,1):
         check(a['order']==index and len(a['session_tag'])==24,'Session')
-        fx=FX[a['dataset']];dim=fx['dim']
-        m,d,g,s=cfg['cases_definition'][a['case']];n=m-d
-        ok=n>=3
-        resends=max(3-(n-g),0) if ok else 0
-        count=n-g+resends if ok else 0
-        check(a['reported_gaps']==g==a['gap_count'] and a['resends']==resends and a['resent_inner_B']==188*resends,'Cache retransmit count')
-        check(a['selected']==m and m>=4 and a['online']==n and a['post_offline']==d and a['not_submitted']==5-m,'Online sets')
-        check(a['responders']==a['verified_answers']==count,'Response count')
-        check(a['dim']==dim and a['recovered']==str(ok) and a['outcome']==('confirmed' if ok else 'below_threshold'),'Outcome')
-        check(a['handshake_tls_B']>0 and a['tls_cipher'].startswith('TLS_'),'TLS connection')
-        for part in ['recovery','status','check','release','preparation','submission']:
-            check(a[part+'_tls_B']==sum(a[part+'_'+q+'_B'] for q in ['up','down']),'Direction totals')
-            for side in ['up','down']:
-                raw=a[f'{part}_{side}_B'];app=a[f'{part}_{side}_app_B'];num=a[f'{part}_{side}_frames']
-                check(raw>=app+22*num>=0 and bool(raw)==bool(num),'TLS payload')
-                if part in ['status','check','release']:
-                    check(raw==app+22*num,'Small frames do not match TLS overhead')
-        for col in ['tls_B','up_B','down_B','up_app_B','down_app_B','up_frames','down_frames']:
-            check(a['recovery_'+col]==sum(a[q+'_'+col] for q in ['status','check','release']),'R3 total')
-        check(a['measured_phases_tls_B']==sum(a[q+'_tls_B'] for q in ['preparation','submission','recovery']),'Total')
-        check(a['status_up_frames']==n and a['status_down_frames']==m and a['release_up_frames']==count,'Framing')
-        check(a['release_up_B']==255*count,'Answer upload framing')
-        check((a['release_ms']>0)==ok and (a['combine_ms']>0)==ok and (a['release_tls_B']>0)==ok,'Abort semantics')
-        check(a['recovery_ms']>=a['status_ms']>0 and a['session_ms']>=a['recovery_ms'],'Time boundaries')
-        check((not s or a['status_ms']>=a['cutoff_ms']*.99),'Deadline')
-        if cfg['full'] and 'verify_workers' in cfg:
-            expected_ids=' '.join(map(str,range(1,m+1)))
-            check(a['verify_workers']==str(workers) and
-                  a['proof_checked_ids']==a['proof_accepted_ids']==expected_ids,'Verified proof roster')
-            check(a['proof_order']==('serial' if workers==1 else 'parallel') and
-                  0<a['proof_verification_ms']<=a['verification_and_freeze_ms']<=a['session_ms'],
-                  'Proof verification timing')
-        if cfg['full'] and ok:
-            check(a['verified_rows']==2 and a['max_abs_error']==0 and a['coordinates_checked']==dim and a['accepted_weight']==sum(fx['w'][:m]),'Full reference')
-            check(a['ct_per_client_B']==48*dim and a['proof_per_client_B']==928*dim+96*math.ceil(dim/32),'Ciphertext or proof length')
-            check(a['submission_up_B']>=m*(a['ct_per_client_B']+a['proof_per_client_B']),'Upload size')
-        else:
-            check(a['coordinates_checked']=='' and a['max_abs_error']=='','Unexpected decryption')
+        fx=FX[a['dataset']]
+        check_session(a,cfg['cases_definition'][a['case']],fx['dim'],fx['w'],
+                      cfg['full'],cfg.get('verify_workers'))
     return cfg,records
 
 def compare_traffic(full):

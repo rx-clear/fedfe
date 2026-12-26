@@ -13,7 +13,9 @@ import os
 from secrets import token_bytes
 from time import perf_counter_ns as ns,process_time_ns as cpu
 from pathlib import Path
-from contextlib import ExitStack
+from contextlib import ExitStack, contextmanager
+from statistics import median
+from threading import Lock
 digest, signed, valid, require, enc = P.digest, P.signed, P.valid, P.require, P.enc
 U=P.U
 T=P.T
@@ -27,6 +29,23 @@ DEFAULT_CASES=list(CASES)
 # These case tags are the same length as "off2" so the configuration traffic is identical.
 CACHE_LOSS={'clr1':(5,2,1,0),'clr3':(5,2,3,0)}
 CASES.update(CACHE_LOSS)
+_ROSTER_LOCK = Lock()
+
+
+def case_parameters(case, count):
+    if case in ('all_on','drop20','repair'):
+        # A separate stress case forces one retransmission with exactly T responders.
+        return (count, {'all_on':0,'drop20':count//5,'repair':count-T}[case],
+                int(case=='repair'), 0)
+    require(count==len(U),'Fixture cases require the original participant count')
+    return CASES[case]
+
+
+def policy(regid,sid,ds,f,case,full):
+    return digest('FedFE-transport-v1',regid,sid,ds,f['model_hash'],f['dim'],f['scale'],
+                  P.L,P.H,f['w'],T,P.F,case,int(full))
+
+
 def ms(start):return (ns()-start)/1e6
 def enc1(g):return int(compress_G1(g)).to_bytes(48,'big')
 def dec1(b):return decompress_G1(int.from_bytes(b,'big'))
@@ -34,13 +53,14 @@ def enc2(g):return b''.join(int(v).to_bytes(48,'big') for v in compress_G2(g))
 def dec2(b):return decompress_G2(tuple(int.from_bytes(b[i:i+48],'big') for i in (0,48)))
 def pubs(keys):return {i:Ed25519PublicKey.from_public_bytes(k) for i,k in enumerate(keys)}
 def directory(system,keys):
-    return digest('directory',system,keys[0],tuple((i,keys[i],i) for i in U))
+    return digest('directory',system,keys[0],tuple((i,keys[i],i) for i in P.U))
 def compute_a(config):
     return tuple(tuple(P.h1(config,'key',b,j) for j in range(2)) for b in range(2))
 def compute_v(gamma):return tuple(P.h2(gamma,'mask',j) for j in range(2))
 def public(dim,regid,sid,gamma,i,A,K):
     return bp.Public('joint',dim,32,regid,digest(1,1,sid),gamma,i,A,K,P.J)
 def declare(parties,config,pk):
+    U=P.U
     reg={};manifest={};stamps={};keys={};C={}
     require(len(parties)==len(U),'directory length')
     for i,(krow,crow,listed,sig) in zip(U,parties,strict=True):
@@ -72,11 +92,19 @@ def authenticate_upload(data,i,gamma,A,K,C,V,w,pk):
     require(len(cts)==2 and all(type(x) is bytes for x in cts),'Ciphertext and proof encoding')
     return body,sig
 
-def client_round(ch,i,sk,pk,system,regid):
+def client_round(ch,i,sk,pk,system,regid,trainer=None):
+    U=P.U
+    if trainer is not None:
+        f=trainer.begin(ch,i,sk,pk,regid)
     req=ch.recv()
     ds,case,full,sid,base,bsig=req
-    f=FIX[ds];w=f['w'][i-1]
-    m,post,_,silent=CASES[case]
+    if trainer is None:
+        f=FIX[ds]
+    else:
+        require(full and (sid,ds,case)==trainer.context,'Training session mismatch')
+    w=f['w'][i-1]
+    m,post,_,silent=case_parameters(case,len(U))
+    require(base==policy(regid,sid,ds,f,case,full),'Wrong policy parameters')
     require(valid(pk[0],bsig,'policy',base),'policy')
     P.DIM=f['dim'];P.SCALE=f['scale']
     store=P.LocalSlots(i);store.fill(regid);batch=store.take(regid,(1,sid))
@@ -84,6 +112,7 @@ def client_round(ch,i,sk,pk,system,regid):
     proposal=[i,w,ep.public_key().public_bytes_raw()]
     ch.send([proposal,signed(sk,'weight',base,*proposal)])
     votes,cert=ch.recv()
+    require(len(votes)==len(U),'Weight roster size')
     for idx,(v,sig) in enumerate(votes,1):
         require(v[:2]==[idx,f['w'][idx-1]] and valid(pk[idx],sig,'weight',base,*v),'vote')
     config=digest('agreed',base,votes)
@@ -121,12 +150,21 @@ def client_round(ch,i,sk,pk,system,regid):
     ch.send(['ready',signed(sk,'accepted-cache',gamma,i)])
     if i>m:return
     require(ch.recv()==['upload'],'unexpected order')
-    if full:ch.send(ecc_upload(i,f['q'][i-1],regid,sid,gamma,A,K,batch,w,sk))
+    if full:
+        values=f['q'][i-1] if trainer is None else trainer.encoded
+        started=ns()
+        packet=ecc_upload(i,values,regid,sid,gamma,A,K,batch,w,sk)
+        # Fixed-width telemetry stays outside the signed upload. It is never a decision input.
+        ch.send(packet if trainer is None else [packet,(ns()-started).to_bytes(8,'big')])
     else:ch.send([signed(sk,'recovery-only',gamma,i)])
     tau,freeze_sig,members,ids=ch.recv()
+    if trainer is not None:
+        require(tuple(members)==U and ids[i-1][0]==i,'Training roster')
     weights=tuple(f['w'][j-1] if j in members else 0 for j in U)
     require(i in members and tau==digest('freeze',gamma,members,weights,sum(weights),ids)
          and valid(pk[0],freeze_sig,'freeze',tau),'freeze')
+    if trainer is not None:
+        trainer.freeze()
     # This control covers an initially successful delivery, followed by a local cache miss.
     if case in CACHE_LOSS and i<=CASES[case][2]:
         require(m in shares,'initial delivery absent')
@@ -163,7 +201,9 @@ def client_round(ch,i,sk,pk,system,regid):
     cmd=ch.recv()
     require(cmd==['stats'],'stats control')
     ch.send([verify_cost,spent])
-def worker(i,port,pem,pipe,count):
+
+def worker(i,port,pem,pipe,count,roster,trainer):
+    P.U=roster
     ctx=wire.client_context(pem)
     system,_=P.setup_system()
     sk=Ed25519PrivateKey.generate()
@@ -175,12 +215,12 @@ def worker(i,port,pem,pipe,count):
         with socket.create_connection(('127.0.0.1',port),timeout=120) as raw:
             ch=wire.Channel(raw,ctx,False)
             ch.send([i])
-            client_round(ch,i,sk,pk,system,regid)
+            client_round(ch,i,sk,pk,system,regid,trainer)
     pipe.close()
 
 def recover(ch,case,S,tau,pk,sk,C,cache,deadline,row):
     """Only after all accepted clients have acknowledged the freeze."""
-    m,d,g,silent=CASES[case]
+    m,d,g,silent=case_parameters(case,len(P.U))
     online={};gaps={}
     a=wire.snapshot(ch);t0=ns();c0=cpu()
     for j in S:ch[j].send(['status',tau])
@@ -276,12 +316,15 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
     row.update(verified_rows=2,coordinates_checked=fx['dim'],max_abs_error=max_abs,
                accepted_weight=total,ct_per_client_B=len(pkgs[S[0]][0][3][0]),
                proof_per_client_B=len(pkgs[S[0]][0][3][1]))
+    return out
 
-def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier):
-    f=FIX[ds];P.DIM=f['dim'];P.SCALE=f['scale']
-    m,n_off,n_gap,silent=CASES[case]
+def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None):
+    U=P.U
+    f=FIX[ds] if training is None else training.fixture
+    P.DIM=f['dim'];P.SCALE=f['scale']
+    m,n_off,n_gap,silent=case_parameters(case,len(U))
     row=dict(mode='end_to_end' if full else 'recovery_only',dataset=ds,dim=P.DIM,case=case,
-             iteration=iteration,order=order,selected=m,post_offline=n_off,not_submitted=5-m,
+             iteration=iteration,order=order,selected=m,post_offline=n_off,not_submitted=len(U)-m,
              gap_count=n_gap,cutoff_ms=timeout,disconnect='silent' if silent else ('tcp_close' if n_off else 'none'))
     with ExitStack() as stack:
         ch={}
@@ -296,15 +339,21 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         row['connect_ms']=ms(tick)
         row['handshake_tls_B']=sum(c.handshake for c in ch.values())
         row['tls_cipher']=ch[1].tls.cipher()[0]
-        a=wire.snapshot(ch);start=ns()
+        initial=wire.snapshot(ch);started=ns()
         sid=token_bytes(32)
-        base=digest('FedFE-transport-v1',regid,sid,ds,f['model_hash'],P.DIM,P.SCALE,P.L,P.H,f['w'],T,P.F,case,int(full))
+        if training is not None:
+            require(full and m==len(U),'Training requires full uploads')
+            training.begin(ch,sid,sk,pk,regid,row)
+            row['training_ms']=ms(started)
+            wire.metrics(row,'training',wire.minus(wire.snapshot(ch),initial))
+        a=wire.snapshot(ch);start=ns()
+        base=policy(regid,sid,ds,f,case,full)
         bsig=signed(sk,'policy',base)
         for i in U:ch[i].send([ds,case,full,sid,base,bsig])
         votes=[ch[i].recv() for i in U]
         for i,(v,sig) in zip(U,votes,strict=True):
             require(v[:2]==[i,f['w'][i-1]] and valid(pk[i],sig,'weight',base,*v),'weight vote')
-        require(len(set(v[2] for v,_ in votes))==5,'duplicate key')
+        require(len(set(v[2] for v,_ in votes))==len(U),'duplicate key')
         config=digest('agreed',base,votes)
         cert=signed(sk,'round-0',config)
         for i in U:ch[i].send([votes,cert])
@@ -313,7 +362,7 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         directory_data=[a[0] for a in uploaded]
         regs,man,stamps,keys,C,gamma=declare(directory_data,config,pk)
         cache={(i,j):data for i,(_,packets) in zip(U,uploaded) for j,data in packets}
-        require(len(cache)==20 and all(len(cache[i,j])==188 and digest(cache[i,j])==key
+        require(len(cache)==len(U)*(len(U)-1) and all(len(cache[i,j])==188 and digest(cache[i,j])==key
                                       for i in U for j,key in man[i]),'cache index')
         ready=signed(sk,'round-1',gamma)
         withheld=set() if case in CACHE_LOSS else {(m,j) for j in range(1,n_gap+1)}
@@ -329,6 +378,10 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         for i in range(1,m+1):ch[i].send(['upload'])
         packets={i:ch[i].recv() for i in range(1,m+1)}
         row['upload_ms']=ms(tick)
+        if training is not None:
+            costs=[int.from_bytes(v[1],'big')/1e6 for v in packets.values()]
+            row.update(client_crypto_median_ms=median(costs),client_crypto_max_ms=max(costs))
+            packets={i:v[0] for i,v in packets.items()}
         tick=ns();pkgs={}
         if full:
             V=compute_v(gamma)
@@ -358,11 +411,17 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         row['verification_and_freeze_ms']=ms(tick)
         wire.metrics(row,'submission',wire.minus(wire.snapshot(ch),b))
         vec=recover(ch,case,S,tau,pk,sk,C,cache,timeout,row)
-        if full and vec is not None:finish_full(f,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk)
+        if full and vec is not None:
+            aggregate=finish_full(f,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk)
         require((vec is not None)==(m-n_off>=T),'wrong decision')
         row['session_ms']=ms(start)
         row['measured_phases_tls_B']=sum(row[k+'_tls_B'] for k in ('preparation','submission','recovery'))
         row['session_tag']=digest('audit',sid).hex()[:24]
+        if training is not None:
+            require(vec is not None,'Training cannot commit without recovery')
+            row['round_ms']=ms(started)
+            wire.metrics(row,'round',wire.minus(wire.snapshot(ch),initial))
+            training.commit(aggregate,row)
         return row
 
 def run(args):
@@ -377,54 +436,79 @@ def _run(args,verifier):
     folder=args.out
     if args.timeout_ms<50 or args.repeat<1:raise ValueError('Invalid test budget')
     folder.mkdir(parents=True,exist_ok=False)
-    system,gt=P.setup_system()
-    sk=Ed25519PrivateKey.generate()
     rng=random.Random(args.order_seed)
     seq=[]
     for r in range(1-args.warmup,args.repeat+1):
         items=[(d,k) for d in (args.datasets[:1] if r<=0 else args.datasets) for k in args.cases]
         rng.shuffle(items)
         seq.extend((d,k,r) for d,k in items)
+    with transport(len(seq)) as network:
+        cfg=dict(vars(args),source_revision=REV,platform=platform.platform(),python=sys.version,
+            cpu_count=os.cpu_count(),cryptography=cryptography.__version__,msgpack=msgpack.__version__,
+            py_ecc=py_ecc.__version__,ssl=ssl.OPENSSL_VERSION,processes=6,transport='TLS1.3/TCP/127.0.0.1',
+            threshold=T,quorum=max(T,P.F+2),cases_definition=CASES,
+            fixture_sha256=__import__('hashlib').sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest())
+        # The six participant processes are distinct from the server's optional pool.
+        cfg.update(verify_workers=verifier.workers,
+                   max_processes=6+(verifier.workers if verifier.workers>1 else 0))
+        (folder/'config.json').write_text(json.dumps(cfg,default=str,indent=2)+'\n')
+        with (folder/'raw.csv').open('w',newline='') as out:
+            writer=None
+            for order,(d,k,r) in enumerate(seq,1):
+                row=trial(*network,d,k,args.full,r,order,args.timeout_ms,verifier)
+                if writer is None:
+                    writer=csv.DictWriter(out,fieldnames=sorted(set(row)|set(['synthesis_ms','key_check_ms','decryption_ms','verified_rows','coordinates_checked','max_abs_error','accepted_weight','ct_per_client_B','proof_per_client_B'])))
+                    writer.writeheader()
+                writer.writerow(row);out.flush()
+                print(order,len(seq),d,k,r,row['outcome'],round(row['recovery_ms'],2),row['recovery_tls_B'],round(row['session_ms']/1000,2),flush=True)
+    (folder/'finished.txt').write_text('Complete\n')
+
+
+@contextmanager
+def transport(count, trainers=None):
+    """One server roster per process, with a fresh process and TLS endpoint for each client."""
+    # The pinned protocol stores its active roster and quantization settings globally.
+    if not _ROSTER_LOCK.acquire(blocking=False):
+        raise RuntimeError('Run simultaneous TLS experiments in separate processes')
+    previous=P.U,P.DIM,P.SCALE
+    try:
+        if trainers is not None:
+            require(len(trainers) in (5,10,20),'Unsupported training roster')
+            P.U=tuple(range(1,len(trainers)+1))
+        with _network(count,trainers) as network:
+            yield network
+    finally:
+        P.U,P.DIM,P.SCALE=previous
+        _ROSTER_LOCK.release()
+
+
+@contextmanager
+def _network(count,trainers):
+    U=P.U
+    system,gt=P.setup_system()
+    sk=Ed25519PrivateKey.generate()
     with tempfile.TemporaryDirectory() as td, socket.socket(socket.AF_INET,socket.SOCK_STREAM) as ls:
-        ls.bind(('127.0.0.1',0));ls.listen(12);ls.settimeout(90)
+        ls.bind(('127.0.0.1',0));ls.listen(max(12,2*len(U)));ls.settimeout(300)
         ctx,pem=wire.contexts(td)
         workers=[];pipes=[]
         sp=mp.get_context('spawn')
         try:
             for i in U:
                 pipe,other=sp.Pipe()
-                task=sp.Process(target=worker,args=(i,ls.getsockname()[1],pem,other,len(seq)),name='client-'+str(i))
+                task=sp.Process(target=worker,args=(i,ls.getsockname()[1],pem,other,count,U,None if trainers is None else trainers[i-1]),name='client-'+str(i))
                 task.start();other.close()
                 workers.append(task);pipes.append(pipe)
             names=[sk.public_key().public_bytes_raw()];ids=[os.getpid()]
             for c in pipes:
-                if not c.poll(90):raise TimeoutError('worker start')
+                if not c.poll(300):raise TimeoutError('worker start')
                 name,pid=c.recv();names.append(name);ids.append(pid)
-            require(len(set(names))==6 and len(set(ids))==6,'workers')
-            cfg=dict(vars(args),source_revision=REV,platform=platform.platform(),python=sys.version,
-                cpu_count=os.cpu_count(),cryptography=cryptography.__version__,msgpack=msgpack.__version__,
-                py_ecc=py_ecc.__version__,ssl=ssl.OPENSSL_VERSION,processes=6,transport='TLS1.3/TCP/127.0.0.1',
-                threshold=T,quorum=max(T,P.F+2),cases_definition=CASES,
-                fixture_sha256=__import__('hashlib').sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest())
-            # The six participant processes are distinct from the server's optional pool.
-            cfg.update(verify_workers=verifier.workers,
-                       max_processes=6+(verifier.workers if verifier.workers>1 else 0))
-            (folder/'config.json').write_text(json.dumps(cfg,default=str,indent=2)+'\n')
+            require(len(set(names))==len(set(ids))==len(U)+1,'workers')
             pk=pubs(names);regid=directory(system,names)
             for c in pipes:c.send(names)
-            with (folder/'raw.csv').open('w',newline='') as out:
-                writer=None
-                for order,(d,k,r) in enumerate(seq,1):
-                    row=trial(ls,ctx,pipes,regid,sk,pk,gt,d,k,args.full,r,order,args.timeout_ms,verifier)
-                    if writer is None:
-                        writer=csv.DictWriter(out,fieldnames=sorted(set(row)|set(['synthesis_ms','key_check_ms','decryption_ms','verified_rows','coordinates_checked','max_abs_error','accepted_weight','ct_per_client_B','proof_per_client_B'])))
-                        writer.writeheader()
-                    writer.writerow(row);out.flush()
-                    print(order,len(seq),d,k,r,row['outcome'],round(row['recovery_ms'],2),row['recovery_tls_B'],round(row['session_ms']/1000,2),flush=True)
+            yield ls,ctx,pipes,regid,sk,pk,gt
             for task in workers:
                 task.join(90)
                 require(task.exitcode==0,'worker failed')
-            (folder/'finished.txt').write_text('Complete\n')
         finally:
             for task in workers:
                 if task.is_alive():task.terminate()

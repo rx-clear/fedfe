@@ -11,6 +11,7 @@
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
 | 验证可扩展性 | `scaling` | [三项对照](results/scaling/summary.csv) · [耗时图](results/scaling/scaling.svg) | [测量边界与重跑](docs/SCALING.md) |
+| 5、10、20 家加密训练 | `multiclient` | [逐轮结果](results/multiclient/summary.csv) · [实测图](results/multiclient/costs.svg) | [训练、聚合与掉线恢复](docs/MULTICLIENT.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -28,7 +29,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核七组结果，保留原始记录。单独复核掉线恢复、并行验收或可扩展性时，可使用 `python -m fedfe analyse`、`python -m fedfe audit-verification` 或 `python -m fedfe audit-scaling`，均只依赖 Python 标准库。
+`audit` 复核八组结果，保留原始记录。掉线恢复、并行验收、验证可扩展性及多客户端加密训练分别用 `analyse`、`audit-verification`、`audit-scaling` 和 `audit-multiclient` 复核。这四个子命令默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -62,12 +63,23 @@ python run.py crypto --seed 1 --case fault --rounds 2 --verify-workers 5 --compa
 
 若只关心验证进程数、提交份数和维度对耗时的影响，可运行 `python -m fedfe scaling --out runs/scaling`。先用 `python -S -m fedfe scaling --plan` 预览工作量。已发布的 [11 组实测](docs/SCALING.md) 使用同批输入复测，单独计量服务端范围证明验证。
 
+## 比较不同客户端数量下的加密训练
+
+```sh
+python -S -m fedfe audit-multiclient
+python -m fedfe prepare --datasets BreastMNIST
+python -m fedfe multiclient --clients 5 10 20 --out runs/multiclient
+python -m fedfe audit-multiclient runs/multiclient --replay
+```
+
+第一条命令离线复核仓库中的六轮实测。重跑时，每组按客户端数量重新分配同一批样本，使用真实密文和 TLS 完成两轮训练。第二轮在验收后断开 20% 的客户端。每组另有 50 轮明文对照。计时范围、通信明细和结果见[多客户端实验](docs/MULTICLIENT.md)。
+
 ## 读懂实验结果
 
 - MNIST、Fashion-MNIST、CIFAR-10 使用官方测试集。BreastMNIST、PneumoniaMNIST、VesselMNIST3D 使用官方验证集。
 - 六数据集的动态、固定范围和基线训练均为明文仿真。新的 WDBC、Digits 量化实验也默认动态选档，不裁剪更新。复现旧结果时使用 `--quantization legacy`。
-- 训练前需要至少 4 家可用。加密恢复在验收名单冻结后要求至少 3 家有效响应。两种掉线率按各自实验阶段解释。
-- 恢复实验使用同机多进程 TLS。288 次恢复阶段测试与 7 次完整加密会话分别统计。客户端训练和跨机器延迟不计入加密会话耗时。
+- 原五客户端掉线实验在训练前需要至少 4 家可用。多客户端实验要求所有客户端先通过验收。加密恢复在验收名单冻结后要求至少 3 家有效响应。两种掉线率按各自实验阶段解释。
+- `recovery` 使用同机多进程 TLS。288 次恢复阶段测试与 7 次完整加密会话分别统计，使用预先生成的输入。`multiclient` 的整轮计时还包括客户端本地更新。两者均未测量跨机器延迟。
 
 ## 代码与记录
 

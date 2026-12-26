@@ -1,0 +1,104 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="524" viewBox="0 0 1240 524" style="font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <title>各规模加密训练的整轮耗时、通信量和恢复开销</title>
+  <rect x="0.00" y="0" width="1240.00" height="524" fill="white" />
+  <text x="30" y="42" fill="#142E4B" font-size="28" font-weight="700" text-anchor="start">不同客户端规模下的加密训练开销</text>
+  <text x="1205" y="41" fill="#455E76" font-size="19" font-weight="700" text-anchor="end">FedFE    /    BreastMNIST</text>
+  <rect x="30.00" y="65" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="98" fill="#142E4B" font-size="18" font-weight="700" text-anchor="start">轮次与在线情况</text>
+  <text x="30" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">轮次</text>
+  <text x="110" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">在线 / 验收</text>
+  <text x="1010" y="98" fill="#142E4B" font-size="18" font-weight="700" text-anchor="start">其中，掉线恢复阶段</text>
+  <text x="1095" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">耗时 (ms)</text>
+  <text x="1205" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">通信量 (B)</text>
+  <rect x="30.00" y="154" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="186" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">1</text>
+  <text x="110" y="186" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">5 / 5</text>
+  <text x="1095" y="186" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">535.8</text>
+  <text x="1205" y="186" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">3,220</text>
+  <text x="30" y="238" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">2</text>
+  <text x="110" y="238" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">4 / 5</text>
+  <text x="1095" y="238" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">338.3</text>
+  <text x="1205" y="238" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">2,640</text>
+  <rect x="30.00" y="258" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="290" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">1</text>
+  <text x="110" y="290" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">10 / 10</text>
+  <text x="1095" y="290" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">533.6</text>
+  <text x="1205" y="290" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">6,490</text>
+  <text x="30" y="342" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">2</text>
+  <text x="110" y="342" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">8 / 10</text>
+  <text x="1095" y="342" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">1,460.6</text>
+  <text x="1205" y="342" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">5,312</text>
+  <rect x="30.00" y="362" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="394" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">1</text>
+  <text x="110" y="394" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">20 / 20</text>
+  <text x="1095" y="394" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">1,746.5</text>
+  <text x="1205" y="394" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">13,220</text>
+  <text x="30" y="446" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">2</text>
+  <text x="110" y="446" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">16 / 20</text>
+  <text x="1095" y="446" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">1,722.9</text>
+  <text x="1205" y="446" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">10,784</text>
+  <text x="225" y="98" fill="#142E4B" font-size="18" font-weight="700" text-anchor="start">整轮耗时 (s)</text>
+  <rect x="225.00" y="119" width="13.00" height="13" fill="#007B73" />
+  <text x="244" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">生成与上传</text>
+  <rect x="345.00" y="119" width="13.00" height="13" fill="#4265B0" />
+  <text x="364" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">验收与冻结</text>
+  <rect x="465.00" y="119" width="13.00" height="13" fill="#C3D0DC" />
+  <text x="484" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">其余</text>
+  <rect x="225.00" y="169" width="26.73" height="22" fill="#007B73" />
+  <rect x="251.73" y="169" width="39.41" height="22" fill="#4265B0" />
+  <rect x="291.13" y="169" width="19.45" height="22" fill="#C3D0DC" />
+  <text x="575" y="186" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">53.86</text>
+  <rect x="225.00" y="221" width="29.35" height="22" fill="#007B73" />
+  <rect x="254.35" y="221" width="44.23" height="22" fill="#4265B0" />
+  <rect x="298.58" y="221" width="15.75" height="22" fill="#C3D0DC" />
+  <text x="575" y="238" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">56.23</text>
+  <rect x="225.00" y="273" width="60.34" height="22" fill="#007B73" />
+  <rect x="285.34" y="273" width="70.49" height="22" fill="#4265B0" />
+  <rect x="355.83" y="273" width="20.69" height="22" fill="#C3D0DC" />
+  <text x="575" y="290" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">95.36</text>
+  <rect x="225.00" y="325" width="54.39" height="22" fill="#007B73" />
+  <rect x="279.39" y="325" width="77.35" height="22" fill="#4265B0" />
+  <rect x="356.74" y="325" width="25.97" height="22" fill="#C3D0DC" />
+  <text x="575" y="342" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">99.26</text>
+  <rect x="225.00" y="377" width="101.53" height="22" fill="#007B73" />
+  <rect x="326.53" y="377" width="116.61" height="22" fill="#4265B0" />
+  <rect x="443.14" y="377" width="47.86" height="22" fill="#C3D0DC" />
+  <text x="575" y="394" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">167.42</text>
+  <rect x="225.00" y="429" width="87.59" height="22" fill="#007B73" />
+  <rect x="312.59" y="429" width="112.42" height="22" fill="#4265B0" />
+  <rect x="425.02" y="429" width="41.46" height="22" fill="#C3D0DC" />
+  <text x="575" y="446" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">151.98</text>
+  <text x="620" y="98" fill="#142E4B" font-size="18" font-weight="700" text-anchor="start">整轮双向通信量 (kB)</text>
+  <rect x="620.00" y="119" width="13.00" height="13" fill="#007B73" />
+  <text x="639" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">准备</text>
+  <rect x="740.00" y="119" width="13.00" height="13" fill="#4265B0" />
+  <text x="759" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">提交与冻结</text>
+  <rect x="860.00" y="119" width="13.00" height="13" fill="#C3D0DC" />
+  <text x="879" y="131" fill="#455E76" font-size="15" font-weight="400" text-anchor="start">其余</text>
+  <rect x="620.00" y="169" width="7.32" height="22" fill="#007B73" />
+  <rect x="627.32" y="169" width="22.40" height="22" fill="#4265B0" />
+  <rect x="649.71" y="169" width="1.61" height="22" fill="#C3D0DC" />
+  <text x="970" y="186" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">117.03</text>
+  <rect x="620.00" y="221" width="7.32" height="22" fill="#007B73" />
+  <rect x="627.32" y="221" width="22.40" height="22" fill="#4265B0" />
+  <rect x="649.71" y="221" width="1.44" height="22" fill="#C3D0DC" />
+  <text x="970" y="238" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">116.37</text>
+  <rect x="620.00" y="273" width="32.67" height="22" fill="#007B73" />
+  <rect x="652.67" y="273" width="45.29" height="22" fill="#4265B0" />
+  <rect x="697.96" y="273" width="3.25" height="22" fill="#C3D0DC" />
+  <text x="970" y="290" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">303.40</text>
+  <rect x="620.00" y="325" width="32.67" height="22" fill="#007B73" />
+  <rect x="652.67" y="325" width="45.29" height="22" fill="#4265B0" />
+  <rect x="697.96" y="325" width="2.89" height="22" fill="#C3D0DC" />
+  <text x="970" y="342" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">302.07</text>
+  <rect x="620.00" y="377" width="166.80" height="22" fill="#007B73" />
+  <rect x="786.80" y="377" width="92.57" height="22" fill="#4265B0" />
+  <rect x="879.37" y="377" width="6.63" height="22" fill="#C3D0DC" />
+  <text x="970" y="394" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">993.80</text>
+  <rect x="620.00" y="429" width="166.80" height="22" fill="#007B73" />
+  <rect x="786.80" y="429" width="92.57" height="22" fill="#4265B0" />
+  <rect x="879.37" y="429" width="5.89" height="22" fill="#C3D0DC" />
+  <text x="970" y="446" fill="#142E4B" font-size="17" font-weight="600" text-anchor="end">991.05</text>
+  <rect x="30.00" y="466" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="501" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">各行代表一次完整会话。整轮从模型下发到解密校验，含恢复，不含建连与 TLS 握手。1 kB = 1,000 B。</text>
+</svg>
