@@ -24,7 +24,7 @@
     "protocol": {
       "module": "fedfe.crypto.protocol",
       "upstream_sha256": "36a514fd61a92ca7edebba65cd5565a0a24bc585fb82e5d9e0234845c60c8c3d",
-      "bundled_sha256": "857b76f3bdd96ebd2d4608a5e203bef7c949ad842d640db2bf44dc1c5b1224db"
+      "bundled_sha256": "86b6b26a9db4b86c9604b0e1a7eb3fd5b2ea2766f1b6ef94d5d0bb4b0458ed3b"
     },
     "block_proof": {
       "module": "fedfe.crypto.block_proof",

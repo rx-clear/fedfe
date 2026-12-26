@@ -95,7 +95,7 @@ python run.py crypto --case fault --seed 1 --rounds 2
 ```
 
 - 明文实验的 `rounds.csv` 记录实际 `scale`、`limit`、裁剪前整数峰值 `max_abs_before_clip`、裁剪坐标数 `clipped_coordinates`、拒绝名单和是否提交。峰值与裁剪数在模拟异常注入前计算。首轮没有提交时，准确率留空。`runs.csv` 和 `summary.csv` 的异常统计从第二轮起算，首轮拒绝情况请查逐轮记录。
-- `crypto` 是单进程真实加密聚合实验。预报在本机模拟，证明范围始终为 [−31, 31]。每轮使用当轮签入配置的 S 解码，并按上一轮的 S 核对上一轮签名记录。若无法对未裁剪的整数生成合规证明，该客户端不上传密文。`quantization.csv` 记录这些客户端，`crypto_rounds.csv` 单独记录验收时拒绝的证明。少于四家时查看 `crypto_status.csv`。`blocks` 使用首轮五家全参与生成第二轮测试输入，固定范围不足时会停止。
+- `crypto` 在本机进行真实加密聚合，服务端默认串行验证范围证明，也可以选择[多进程验收](VERIFICATION.md)。预报在本机模拟，证明范围始终为 [−31, 31]。每轮使用当轮签入配置的 S 解码，并按上一轮的 S 核对上一轮签名记录。若无法对未裁剪的整数生成合规证明，该客户端不上传密文。`quantization.csv` 记录这些客户端，`crypto_rounds.csv` 单独记录验收时拒绝的证明。少于四家时查看 `crypto_status.csv`。`blocks` 使用首轮五家全参与生成第二轮测试输入，固定范围不足时会停止。
 - `crypto` 的例子中两轮 S 分别为 128、256。第二轮第 5 家的错误证明被拒绝，第 4 家在验收后掉线。用 `crypto_coordinates.csv` 核对两轮共 32 个整数坐标。多进程 TLS 通信开销另见 [恢复实验](RECOVERY.md)。
 - `config.json` 中动态模式的可变参数为 `null`，候选档位见 `profiles_scale_limit`。历史报告只选取 `range_only_v1` 配置。`python -m fedfe reproduce` 会显式选择历史裁剪模式。
 

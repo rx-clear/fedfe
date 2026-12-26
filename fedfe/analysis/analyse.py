@@ -40,7 +40,8 @@ def percentile(y,q):
 def save(p,rows):
     if not rows:return
     with p.open('w',newline='',encoding='utf-8-sig') as f:
-        writer=csv.DictWriter(f,fieldnames=rows[0].keys())
+        # Old and new full sessions can coexist in one audit.
+        writer=csv.DictWriter(f,fieldnames=list(dict.fromkeys(k for row in rows for k in row)))
         writer.writeheader()
         for r in rows:
             writer.writerow({k:round(v,6) if isinstance(v,float) else v for k,v in r.items()})
@@ -49,6 +50,10 @@ def collect(p):
     cfg=json.loads((p/'config.json').read_text())
     check(cfg['threshold']==3 and cfg['quorum']==4 and cfg['processes']==6,'Threshold or process count')
     check(cfg['transport']=='TLS1.3/TCP/127.0.0.1' and cfg['fixture_sha256']==hashlib.sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest(),'Inputs')
+    workers=cfg.get('verify_workers',1)
+    check(type(workers) is int and 1<=workers<=5 and (cfg['full'] or workers==1),'Verifier count')
+    if 'verify_workers' in cfg:
+        check(cfg['max_processes']==6+(workers if workers>1 else 0),'Server pool capacity')
     records=[]
     with (p/'raw.csv').open() as f:
         for row in csv.DictReader(f):
@@ -87,6 +92,13 @@ def collect(p):
         check((a['release_ms']>0)==ok and (a['combine_ms']>0)==ok and (a['release_tls_B']>0)==ok,'Abort semantics')
         check(a['recovery_ms']>=a['status_ms']>0 and a['session_ms']>=a['recovery_ms'],'Time boundaries')
         check((not s or a['status_ms']>=a['cutoff_ms']*.99),'Deadline')
+        if cfg['full'] and 'verify_workers' in cfg:
+            expected_ids=' '.join(map(str,range(1,m+1)))
+            check(a['verify_workers']==str(workers) and
+                  a['proof_checked_ids']==a['proof_accepted_ids']==expected_ids,'Verified proof roster')
+            check(a['proof_order']==('serial' if workers==1 else 'parallel') and
+                  0<a['proof_verification_ms']<=a['verification_and_freeze_ms']<=a['session_ms'],
+                  'Proof verification timing')
         if cfg['full'] and ok:
             check(a['verified_rows']==2 and a['max_abs_error']==0 and a['coordinates_checked']==dim and a['accepted_weight']==sum(fx['w'][:m]),'Full reference')
             check(a['ct_per_client_B']==48*dim and a['proof_per_client_B']==928*dim+96*math.ceil(dim/32),'Ciphertext or proof length')
@@ -96,11 +108,14 @@ def collect(p):
     return cfg,records
 
 def compare_traffic(full):
-    refs={(a['dataset'],a['iteration']):a for a in full if a['case']=='off2'}
+    def key(a):
+        # Keep a serial baseline separate from a parallel session on the same fixture.
+        return a['dataset'],a['iteration'],int(a.get('verify_workers',1))
+    refs={key(a):a for a in full if a['case']=='off2'}
     out=[]
     for a in full:
         if a['case'] not in ('off2_gap1','off2_gap3','clr1','clr3'):continue
-        b=refs.get((a['dataset'],a['iteration']))
+        b=refs.get(key(a))
         if b is None:continue
         check(a['verified_rows']==b['verified_rows']==2 and a['accepted_weight']==b['accepted_weight'],'Full control')
         missing=a['resends']

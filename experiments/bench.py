@@ -15,7 +15,12 @@ def main():
     ap.add_argument('--repeat',type=int,default=1)
     ap.add_argument('--timeout-ms',type=int,default=250)
     ap.add_argument('--order-seed',type=int,default=101)
-    run(ap.parse_args())
+    ap.add_argument('--verify-workers',type=int,choices=range(1,6),default=1,
+                    help='--full 服务端范围证明验证进程数，1 为串行')
+    args=ap.parse_args()
+    if not args.full and args.verify_workers!=1:
+        ap.error('--verify-workers 并行验收仅适用于 --full 加密会话')
+    run(args)
 
 if __name__ == "__main__":
     main()

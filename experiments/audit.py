@@ -1,4 +1,4 @@
-"""Recompute all five reports without writing to the tracked experiment snapshots."""
+"""Recompute the experiment reports without writing to the tracked experiment snapshots."""
 import argparse
 import json
 import shutil
@@ -10,7 +10,7 @@ from fedfe.paths import RESULTS
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    from fedfe.analysis import analyse, analysis_compare, dropaudit, retryaudit, verify
+    from fedfe.analysis import analyse, analysis_compare, dropaudit, retryaudit, verification, verify
 
     cases = ("dynamic", "baselines", "dropout", "retry", "recovery")
     with tempfile.TemporaryDirectory(prefix="fedfe-audit-") as folder:
@@ -29,3 +29,5 @@ def main():
             if record.get("status") != "PASS" or record != old:
                 raise ValueError(f"Audit differs from the checked-in reference: {name}")
             print(f"PASS {name}")
+        verification.audit(RESULTS / "verification")
+        print("PASS verification")

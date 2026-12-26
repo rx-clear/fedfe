@@ -15,6 +15,7 @@ COMMANDS = {
     "fixtures": ("experiments.fixture", "Regenerate the first-round public vectors"),
     "audit": ("experiments.audit", "Check all published results in a temporary copy"),
     "verify": ("fedfe.analysis.verify", "Audit dynamic and fixed training"),
+    "audit-verification": ("fedfe.analysis.verification", "Check paired proof timings and TLS outcomes"),
     "audit-baselines": ("fedfe.analysis.analysis_compare", "Recalculate paired baselines"),
     "audit-dropout": ("fedfe.analysis.dropaudit", "Audit preflight dropout"),
     "audit-retry": ("fedfe.analysis.retryaudit", "Audit retry trajectories"),

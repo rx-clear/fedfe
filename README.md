@@ -9,6 +9,7 @@
 | 训练前掉线 | `dropout` | [分组指标](results/dropout/summary.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
 | 重试至成功更新 50 次 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
+| 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -26,7 +27,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 在临时目录重新计算五组统计并核对审计记录。仅复核加密恢复结果时，可直接使用 `python -m fedfe analyse`，只依赖 Python 标准库。
+`audit` 复核六组结果，保留原始记录。单独复核掉线恢复或并行验收时，可使用 `python -m fedfe analyse` 或 `python -m fedfe audit-verification`，两者只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -48,6 +49,15 @@ python run.py compare --dataset WDBC --split iid --seeds 11 --rounds 2 --no-plot
 ```
 
 在各自输出的 `rounds.csv` 中筛选 `personal_q`。第一轮动态模式选择 256，五家通过。固定 512 时五家都出现越界，模型停在初始状态。详细参数、历史复现和加密验证见 [量化实验说明](docs/RANGE.md#量化实验模式)。
+
+## 对比服务端验证耗时
+
+```sh
+python -m fedfe audit-verification
+python run.py crypto --seed 1 --case fault --rounds 2 --verify-workers 5 --compare-verification
+```
+
+第一条命令离线核对已发布数据。第二条命令会真实生成密文，对同一批范围证明分别做串行和并行验证。省略 `--compare-verification` 可关闭额外的串行复核。默认仅使用一个进程。完整 TLS 会话也支持 `--verify-workers`，详见 [服务端验收实验](docs/VERIFICATION.md)。
 
 ## 读懂实验结果
 

@@ -1,4 +1,4 @@
-"""五客户端、单机进程内的协议功能实验。所有实验材料均为一次性模拟材料。"""
+"""五客户端、单机协议实验，可在服务端并行验证范围证明。所有实验材料均为一次性模拟材料。"""
 
 from hashlib import sha256, sha512
 from math import isqrt
@@ -29,6 +29,7 @@ from py_ecc.optimized_bls12_381 import (
 
 import numpy as np
 from fedfe.crypto import block_proof as bp
+from fedfe.crypto.verification import verification_pool
 from fedfe.core.model import (
     make_data,
     initial,
@@ -370,7 +371,7 @@ class LocalSlots:
 
 
 def secure_round(theta, updates, registration, gt, stores, parent, round_no, incident,
-                 *, scale, previous_scale):
+                 *, scale, previous_scale, verifier, compare_verification=False):
     require(scale in SCALES, "未知的量化缩放系数")
     case = "fault" if incident else "clean"
     sk, pk, reg_id = registration
@@ -535,14 +536,14 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     def check_dk(i, D, pi, w):
         return check_lin((gamma, "dk", i, w), dk_rows(A, V, w), (*K[i], C[i][0], *D), pi, 7)
 
-    def verify(i, pkg):
+    def authenticated(i, pkg):
         body, sigma = pkg
         if body[:3] != (gamma, "up", i) or not valid(pk[i], sigma, *body):
             return False
         cts, D, pi = body[3:]
         if not check_dk(i, D, pi, W[i]):
             return False
-        return len(cts) == 2 and bp.verify(public(i), *cts)
+        return len(cts) == 2
 
     packages = {}
     for i in U2:
@@ -552,7 +553,11 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         print(f"  round {r} client {i}/{len(U2)} prepared", flush=True)
     del updates
     mark("客户端密文与证明")
-    S = tuple(i for i, pkg in packages.items() if verify(i, pkg))
+    jobs = [(public(i), *pkg[0][3]) for i, pkg in packages.items() if authenticated(i, pkg)]
+    proofs = verifier.check(jobs, compare=compare_verification, serial_first=(r % 2 == 1))
+    # The optional serial replay is instrumentation, outside the protocol clock.
+    start += proofs.serial_seconds or 0
+    S = proofs.accepted
     if incident and 5 in packages:
         # 独立回归断言，不参与验收规则。
         body, auth = packages[5]
@@ -670,6 +675,7 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         round=r,
         case=case,
         accepted=" ".join(map(str, S)),
+        **proofs.metrics(),
         rejected_bad_proof="5" if incident and 5 in packages else "",
         offline_after_accept="4" if incident and 4 in S else "",
         sample_weights=" ".join(str(W[i]) for i in U),
@@ -688,7 +694,17 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
 
 
 def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=True, full_pool=False,
-               *, quantization="dynamic", scale=None):
+               *, quantization="dynamic", scale=None, verify_workers=1, compare_verification=False):
+    """Reuse one range-proof verifier for the entire experiment."""
+    if compare_verification and verify_workers == 1:
+        raise ValueError("Comparison requires at least two verification workers")
+    with verification_pool(bp, verify_workers) as verifier:
+        return _run_crypto(folder, dataset, split, seed, rounds, fault, full_pool,
+                           quantization, scale, verifier, compare_verification)
+
+
+def _run_crypto(folder, dataset, split, seed, rounds, fault, full_pool,
+                quantization, scale, verifier, compare_verification):
     """依次使用每一轮已验收的解密结果。明文加权和仅由测试驱动用于独立核对。"""
     global DIM
     local = make_data(dataset, split, seed, full_pool)
@@ -743,6 +759,7 @@ def run_crypto(folder, dataset="WDBC", split="iid", seed=11, rounds=2, fault=Tru
         report, S, times = secure_round(
             theta, updates, registration, gt, stores, receipt, r, incident,
             scale=batch.scale, previous_scale=history[-1]["scale"] if history else None,
+            verifier=verifier, compare_verification=compare_verification,
         )
         require(S == expected, "加密验收名单与本地独立检查不同")
         if report is None:

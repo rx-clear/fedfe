@@ -35,6 +35,10 @@ def main():
     crypto.add_argument("--case", choices=["clean", "fault"], default="fault")
     crypto.add_argument("--seed", type=int, default=11)
     crypto.add_argument("--rounds", type=study_cli.positive_int, default=2)
+    crypto.add_argument("--verify-workers", type=int, choices=range(1, 6), default=1,
+                        help="服务端范围证明验证进程数，1 为串行")
+    crypto.add_argument("--compare-verification", action="store_true",
+                        help="对同一批提交额外做串行复核，记录两种验证耗时")
     crypto.set_defaults(dataset="WDBC", split="iid", full_pool=False)
     for task in ("compare", "robust", "sweep", "crypto", "blocks"):
         parser = tasks.choices[task]
@@ -46,8 +50,11 @@ def main():
     tasks.add_parser("check", help="验证范围边界、分块与编码")
     args = cli.parse_args()
     study_cli.validate(args, cli)
-    if args.task == "crypto" and not 0 <= args.seed <= 2**32 - 3001:
-        cli.error("种子超出有效范围")
+    if args.task == "crypto":
+        if not 0 <= args.seed <= 2**32 - 3001:
+            cli.error("种子超出有效范围")
+        if args.compare_verification and args.verify_workers == 1:
+            cli.error("--compare-verification 需要 --verify-workers 2 至 5")
     if hasattr(args, "quantization"):
         limit = getattr(args, "limit", None)
         if args.quantization != "fixed" and (args.scale is not None or limit is not None):
@@ -65,7 +72,9 @@ def main():
         from fedfe.crypto.protocol import run_crypto
 
         status = run_crypto(folder, seed=args.seed, rounds=args.rounds, fault=args.case == "fault",
-                            quantization=args.quantization, scale=args.scale)
+                            quantization=args.quantization, scale=args.scale,
+                            verify_workers=args.verify_workers,
+                            compare_verification=args.compare_verification)
         if status != "completed":
             raise SystemExit(f"{status}，请查看 {folder} 内的量化和状态记录")
     elif args.task == "blocks":

@@ -1,5 +1,6 @@
 """TLS benchmark sessions for the FedFE recovery measurements."""
 from fedfe.paths import CONFIGS
+from fedfe.crypto.verification import verification_pool
 from fedfe.sources import REV, crypto_modules
 P, bp = crypto_modules()
 from py_ecc.bls.point_compression import compress_G1,compress_G2,decompress_G1,decompress_G2
@@ -61,13 +62,14 @@ def ecc_upload(i,x,regid,sid,gamma,A,K,batch,w,sk):
     body=(gamma,'up',i,cts,D,pi)
     proof=[int(v).to_bytes(32,'big') for v in (pi[0],*pi[1])]
     return [cts,list(map(enc2,D)),proof,signed(sk,*body)]
-def accept_package(data,i,regid,sid,gamma,A,K,C,V,dim,w,pk):
+def authenticate_upload(data,i,gamma,A,K,C,V,w,pk):
+    """Check identity and key share. Range proofs are required separately before freeze."""
     cts,darr,proof,sig=data
     D=tuple(map(dec2,darr));c,*z=[int.from_bytes(x,'big') for x in proof];pi=(c,tuple(z))
     body=(gamma,'up',i,cts,D,pi)
     require(valid(pk[i],sig,*body),'Bad upload identity')
     require(P.check_lin((gamma,'dk',i,w),P.dk_rows(A,V,w),(*K[i],C[i][0],*D),pi,7),'Key share validation')
-    require(bp.verify(public(dim,regid,sid,gamma,i,A,K[i]),*cts),'Block proof validation')
+    require(len(cts)==2 and all(type(x) is bytes for x in cts),'Ciphertext and proof encoding')
     return body,sig
 
 def client_round(ch,i,sk,pk,system,regid):
@@ -275,7 +277,7 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
                accepted_weight=total,ct_per_client_B=len(pkgs[S[0]][0][3][0]),
                proof_per_client_B=len(pkgs[S[0]][0][3][1]))
 
-def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout):
+def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier):
     f=FIX[ds];P.DIM=f['dim'];P.SCALE=f['scale']
     m,n_off,n_gap,silent=CASES[case]
     row=dict(mode='end_to_end' if full else 'recovery_only',dataset=ds,dim=P.DIM,case=case,
@@ -330,8 +332,14 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         tick=ns();pkgs={}
         if full:
             V=compute_v(gamma)
+            jobs=[]
             for i,packet in packets.items():
-                pkgs[i]=accept_package(packet,i,regid,sid,gamma,A,keys,C,V,P.DIM,f['w'][i-1],pk)
+                pkg=authenticate_upload(packet,i,gamma,A,keys,C,V,f['w'][i-1],pk)
+                pkgs[i]=pkg
+                jobs.append((public(P.DIM,regid,sid,gamma,i,A,keys[i]),*pkg[0][3]))
+            proofs=verifier.check(jobs)
+            require(proofs.accepted==tuple(packets),'Block proof validation')
+            row.update(proofs.metrics())
             pkgs['bases']=public(P.DIM,regid,sid,gamma,1,A,keys[1]).bases(range(P.DIM))
         else:
             for i,packet in packets.items():
@@ -358,6 +366,14 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         return row
 
 def run(args):
+    count=getattr(args,'verify_workers',1)
+    if count!=1 and not args.full:
+        raise ValueError('Parallel proof verification requires a full encrypted session')
+    with verification_pool(bp,count) as verifier:
+        _run(args,verifier)
+
+
+def _run(args,verifier):
     folder=args.out
     if args.timeout_ms<50 or args.repeat<1:raise ValueError('Invalid test budget')
     folder.mkdir(parents=True,exist_ok=False)
@@ -390,13 +406,16 @@ def run(args):
                 py_ecc=py_ecc.__version__,ssl=ssl.OPENSSL_VERSION,processes=6,transport='TLS1.3/TCP/127.0.0.1',
                 threshold=T,quorum=max(T,P.F+2),cases_definition=CASES,
                 fixture_sha256=__import__('hashlib').sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest())
+            # The six participant processes are distinct from the server's optional pool.
+            cfg.update(verify_workers=verifier.workers,
+                       max_processes=6+(verifier.workers if verifier.workers>1 else 0))
             (folder/'config.json').write_text(json.dumps(cfg,default=str,indent=2)+'\n')
             pk=pubs(names);regid=directory(system,names)
             for c in pipes:c.send(names)
             with (folder/'raw.csv').open('w',newline='') as out:
                 writer=None
                 for order,(d,k,r) in enumerate(seq,1):
-                    row=trial(ls,ctx,pipes,regid,sk,pk,gt,d,k,args.full,r,order,args.timeout_ms)
+                    row=trial(ls,ctx,pipes,regid,sk,pk,gt,d,k,args.full,r,order,args.timeout_ms,verifier)
                     if writer is None:
                         writer=csv.DictWriter(out,fieldnames=sorted(set(row)|set(['synthesis_ms','key_check_ms','decryption_ms','verified_rows','coordinates_checked','max_abs_error','accepted_weight','ct_per_client_B','proof_per_client_B'])))
                         writer.writeheader()
