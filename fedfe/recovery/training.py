@@ -51,6 +51,7 @@ class LocalTrainer:
     private: tuple
     cases: tuple
     number: int = 0
+    directory: str = 'full'
 
     def begin(self, channel, client, sk, pk, regid):
         # Each spawned process receives exactly one training shard and its own private state.
@@ -84,7 +85,8 @@ class LocalTrainer:
 class TrainingRound:
     """Compute the public-data reference before timing, then commit only the decoded sum."""
 
-    def __init__(self, dataset, case, number, sites, head, private):
+    def __init__(self, dataset, case, number, sites, head, private, *, directory='full'):
+        self.directory = directory
         self.dataset, self.case, self.number = dataset, case, number
         self.sites, self.head = sites, head
         self.weights = np.array([len(site[1]) for site in sites], dtype=np.int64)

@@ -10,7 +10,9 @@ from fedfe.paths import RESULTS
 
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
-    from fedfe.analysis import analyse, analysis_compare, dropaudit, multiclient, retryaudit, scaling, verification, verify
+    from fedfe.analysis import (
+        analyse, analysis_compare, directory, dropaudit, multiclient, retryaudit, scaling, verification, verify,
+    )
 
     cases = ("dynamic", "baselines", "dropout", "retry", "recovery")
     with tempfile.TemporaryDirectory(prefix="fedfe-audit-") as folder:
@@ -35,3 +37,5 @@ def main():
         print("PASS scaling")
         multiclient.audit(RESULTS / "multiclient", published=True)
         print("PASS multiclient")
+        directory.audit(RESULTS / "directory")
+        print("PASS directory")

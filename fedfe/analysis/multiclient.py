@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 from fedfe.analysis.analyse import check, check_session, read_sessions
+from fedfe.analysis.directory_size import check_components
 from fedfe.paths import CONFIGS, RESULTS
 
 METRICS = ("accuracy", "macro_f1", "mean_site_accuracy", "min_site_accuracy")
@@ -57,6 +58,7 @@ def check_round(row, t, cfg, weights, trace):
           row["disconnect"] == ("tcp_close" if offline else "none"), "Disconnect schedule")
     check_session(row, (n, offline, int(case == "repair"), 0), 16, weights, True,
                   cfg["verify_workers"], extra_phases=("training", "round"))
+    check_components(row, cfg)
     check(row["quantization"] == "dynamic" and int(row["scale"]) in (64, 128, 256, 512)
           and int(row["clipped_coordinates"]) == 0 and
           0 <= int(row["max_abs_before_clip"]) <= int(row["limit"]) == 31, "Encoding")
@@ -95,7 +97,7 @@ def audit(root, *, replay=False, published=False):
           and cfg["clients_per_process"] == 1 and cfg["transport"] == "TLS1.3/TCP/127.0.0.1"
           and 1 <= cfg["verify_workers"] <= 5 and cfg["timeout_ms"] >= 50, "Protocol settings")
     if published:
-        check(groups == [5, 10, 20] and cfg["cases"] == ["all_on", "drop20"] and
+        check(cfg.get("directory", "full") == "full" and groups == [5, 10, 20] and cfg["cases"] == ["all_on", "drop20"] and
               cfg["dataset"] == "BreastMNIST" and cfg["seed"] == 101 and
               cfg["reference_rounds"] == 50 and cfg["verify_workers"] == 4 and
               cfg["timeout_ms"] == 2000, "Published design")

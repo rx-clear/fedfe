@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="548" viewBox="0 0 1240 548" style="font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <title>按接收方分发目录能节省多少通信量</title>
+  <rect x="0.00" y="0" width="1240.00" height="548" fill="white" />
+  <text x="30" y="43" fill="#142E4B" font-size="28" font-weight="700" text-anchor="start">按接收方分发目录能节省多少通信量</text>
+  <text x="1205" y="41" fill="#455E76" font-size="19" font-weight="700" text-anchor="end">FedFE    /    TLS 1.3</text>
+  <rect x="30.00" y="74" width="14.00" height="14" fill="#BBCDDE" />
+  <text x="52" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">其余阶段</text>
+  <rect x="210.00" y="74" width="14.00" height="14" fill="#087965" />
+  <text x="232" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">优化后准备阶段</text>
+  <rect x="400.00" y="74" width="14.00" height="14" fill="#D67B23" />
+  <text x="422" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">节省的通信量</text>
+  <text x="1205" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="end">每条横柱代表原模式整轮通信量的 100%</text>
+  <rect x="30.00" y="105" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="start">客户端</text>
+  <text x="128" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="start">验收后</text>
+  <text x="295" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="start">整轮流量构成</text>
+  <text x="860" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="end">原模式 (B)</text>
+  <text x="983" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="end">优化后 (B)</text>
+  <text x="1095" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="end">整轮降幅</text>
+  <text x="1205" y="136" fill="#142E4B" font-size="16" font-weight="700" text-anchor="end">准备降幅</text>
+  <rect x="30.00" y="154" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="184" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">5 家</text>
+  <text x="128" y="184" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">全在线</text>
+  <rect x="295.00" y="168" width="337.22" height="20" fill="#BBCDDE" />
+  <rect x="632.22" y="168" width="87.79" height="20" fill="#087965" />
+  <rect x="720.02" y="168" width="14.98" height="20" fill="#D67B23" />
+  <text x="860" y="184" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">117,025</text>
+  <text x="983" y="184" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">113,040</text>
+  <text x="1095" y="184" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">3.41%</text>
+  <text x="1205" y="184" fill="#087965" font-size="17" font-weight="700" text-anchor="end">14.58%</text>
+  <text x="30" y="232" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">5 家</text>
+  <text x="128" y="232" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">20% 掉线</text>
+  <rect x="295.00" y="216" width="336.64" height="20" fill="#BBCDDE" />
+  <rect x="631.64" y="216" width="88.29" height="20" fill="#087965" />
+  <rect x="719.93" y="216" width="15.07" height="20" fill="#D67B23" />
+  <text x="860" y="232" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">116,367</text>
+  <text x="983" y="232" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">112,382</text>
+  <text x="1095" y="232" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">3.42%</text>
+  <text x="1205" y="232" fill="#087965" font-size="17" font-weight="700" text-anchor="end">14.58%</text>
+  <rect x="30.00" y="250" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="280" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">10 家</text>
+  <text x="128" y="280" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">全在线</text>
+  <rect x="295.00" y="264" width="262.97" height="20" fill="#BBCDDE" />
+  <rect x="557.97" y="264" width="140.31" height="20" fill="#087965" />
+  <rect x="698.28" y="264" width="36.72" height="20" fill="#D67B23" />
+  <text x="860" y="280" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">303,400</text>
+  <text x="983" y="280" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">278,080</text>
+  <text x="1095" y="280" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">8.35%</text>
+  <text x="1205" y="280" fill="#087965" font-size="17" font-weight="700" text-anchor="end">20.74%</text>
+  <text x="30" y="328" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">10 家</text>
+  <text x="128" y="328" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">20% 掉线</text>
+  <rect x="295.00" y="312" width="262.19" height="20" fill="#BBCDDE" />
+  <rect x="557.19" y="312" width="140.93" height="20" fill="#087965" />
+  <rect x="698.12" y="312" width="36.88" height="20" fill="#D67B23" />
+  <text x="860" y="328" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">302,066</text>
+  <text x="983" y="328" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">276,746</text>
+  <text x="1095" y="328" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">8.38%</text>
+  <text x="1205" y="328" fill="#087965" font-size="17" font-weight="700" text-anchor="end">20.74%</text>
+  <rect x="30.00" y="346" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="376" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">20 家</text>
+  <text x="128" y="376" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">全在线</text>
+  <rect x="295.00" y="360" width="164.09" height="20" fill="#BBCDDE" />
+  <rect x="459.09" y="360" width="175.80" height="20" fill="#087965" />
+  <rect x="634.89" y="360" width="100.11" height="20" fill="#D67B23" />
+  <text x="860" y="376" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">993,800</text>
+  <text x="983" y="376" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">767,680</text>
+  <text x="1095" y="376" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">22.75%</text>
+  <text x="1205" y="376" fill="#087965" font-size="17" font-weight="700" text-anchor="end">36.28%</text>
+  <text x="30" y="424" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">20 家</text>
+  <text x="128" y="424" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">20% 掉线</text>
+  <rect x="295.00" y="408" width="163.33" height="20" fill="#BBCDDE" />
+  <rect x="458.33" y="408" width="176.28" height="20" fill="#087965" />
+  <rect x="634.61" y="408" width="100.39" height="20" fill="#D67B23" />
+  <text x="860" y="424" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">991,052</text>
+  <text x="983" y="424" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">764,932</text>
+  <text x="1095" y="424" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">22.82%</text>
+  <text x="1205" y="424" fill="#087965" font-size="17" font-weight="700" text-anchor="end">36.28%</text>
+  <rect x="30.00" y="442" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="472" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">5 家</text>
+  <text x="128" y="472" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">仅 3 家在线并补发</text>
+  <rect x="295.00" y="456" width="336.79" height="20" fill="#BBCDDE" />
+  <rect x="631.79" y="456" width="88.06" height="20" fill="#087965" />
+  <rect x="719.85" y="456" width="15.15" height="20" fill="#D67B23" />
+  <text x="860" y="472" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">115,712</text>
+  <text x="983" y="472" fill="#142E4B" font-size="17" font-weight="400" text-anchor="end">111,727</text>
+  <text x="1095" y="472" fill="#A84D00" font-size="17" font-weight="700" text-anchor="end">3.44%</text>
+  <text x="1205" y="472" fill="#087965" font-size="17" font-weight="700" text-anchor="end">14.68%</text>
+  <rect x="30.00" y="490" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="525" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">双向 TLS 字节数从模型下发计至聚合解密校验结束，不含握手。补发场景单独运行。</text>
+</svg>

@@ -2,28 +2,42 @@
 from xml.etree import ElementTree as ET
 
 
-def draw(rows, path):
+INK, MUTED, LINE = "#142E4B", "#455E76", "#DCE5EB"
+
+
+def _chart(path, title, bottom):
     if path.suffix.lower() != ".svg":
         raise ValueError("Choose an .svg path")
-    ink, muted, line = "#142E4B", "#455E76", "#DCE5EB"
-    colors = ("#007B73", "#4265B0", "#C3D0DC")
-    bottom = 154 + len(rows) * 52
     canvas = ET.Element("svg", xmlns="http://www.w3.org/2000/svg", width="1240",
                         height=str(bottom + 58), viewBox=f"0 0 1240 {bottom + 58}",
                         style="font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif")
-    ET.SubElement(canvas, "title").text = "各规模加密训练的整轮耗时、通信量和恢复开销"
+    ET.SubElement(canvas, "title").text = title
 
     def rect(x, y, width, height, color):
         ET.SubElement(canvas, "rect", x=f"{x:.2f}", y=str(y), width=f"{width:.2f}",
                       height=str(height), fill=color)
 
-    def text(x, y, value, size=16, color=ink, weight=400, anchor="start"):
+    def text(x, y, value, size=16, color=INK, weight=400, anchor="start"):
         item = ET.SubElement(canvas, "text", x=str(x), y=str(y), fill=color,
                              **{"font-size": str(size), "font-weight": str(weight),
                                 "text-anchor": anchor})
         item.text = str(value)
 
     rect(0, 0, 1240, bottom + 58, "white")
+    return canvas, rect, text
+
+
+def _write(canvas, path):
+    ET.indent(canvas)
+    with path.open("xb") as output:
+        ET.ElementTree(canvas).write(output, encoding="utf-8")
+
+
+def draw(rows, path):
+    ink, muted, line = INK, MUTED, LINE
+    colors = ("#007B73", "#4265B0", "#C3D0DC")
+    bottom = 154 + len(rows) * 52
+    canvas, rect, text = _chart(path, "各规模加密训练的整轮耗时、通信量和恢复开销", bottom)
     text(30, 42, "不同客户端规模下的加密训练开销", 28, weight=700)
     text(1205, 41, f"FedFE    /    {rows[0]['dataset']}", 19, muted, 700, "end")
     rect(30, 65, 1175, 1, line)
@@ -63,6 +77,46 @@ def draw(rows, path):
             text(x + 350, y + 32, f"{value / 1000:,.2f}", 17, weight=600, anchor="end")
     rect(30, bottom, 1175, 1, line)
     text(30, bottom + 35, "各行代表一次完整会话。整轮从模型下发到解密校验，含恢复，不含建连与 TLS 握手。1 kB = 1,000 B。", 16, muted)
-    ET.indent(canvas)
-    with path.open("xb") as output:
-        ET.ElementTree(canvas).write(output, encoding="utf-8")
+    _write(canvas, path)
+
+
+def draw_directory(rows, path):
+    title = "按接收方分发目录能节省多少通信量"
+    bottom = 154 + len(rows) * 48
+    canvas, rect, text = _chart(path, title, bottom)
+    text(30, 43, title, 28, weight=700)
+    text(1205, 41, "FedFE    /    TLS 1.3", 19, MUTED, 700, "end")
+    colors = ("#BBCDDE", "#087965", "#D67B23")
+    for x, label, color in zip((30, 210, 400), ("其余阶段", "优化后准备阶段", "节省的通信量"), colors):
+        rect(x, 74, 14, 14, color)
+        text(x+22, 87, label, 16, MUTED)
+    text(1205, 87, "每条横柱代表原模式整轮通信量的 100%", 16, MUTED, anchor="end")
+    rect(30, 105, 1175, 1, LINE)
+    text(30, 136, "客户端", 16, weight=700)
+    text(128, 136, "验收后", 16, weight=700)
+    text(295, 136, "整轮流量构成", 16, weight=700)
+    for x, label in ((860, "原模式 (B)"), (983, "优化后 (B)"), (1095, "整轮降幅"), (1205, "准备降幅")):
+        text(x, 136, label, 16, weight=700, anchor="end")
+    cases = {"all_on": "全在线", "drop20": "20% 掉线", "repair": "仅 3 家在线并补发"}
+    previous = None
+    for i, row in enumerate(rows):
+        y = 154 + 48*i
+        if previous != row["clients"]:
+            rect(30, y, 1175, 1, LINE)
+        previous = row["clients"]
+        text(30, y+30, str(previous) + " 家", 17, weight=600)
+        text(128, y+30, cases[row["case"]], 16, MUTED)
+        total = row["full_round_B"]
+        x = 295
+        parts = (total-row["full_preparation_B"], row["compact_preparation_B"], row["saved_B"])
+        for value, color in zip(parts, colors, strict=True):
+            width = value * 440 / total
+            rect(x, y+14, width, 20, color)
+            x += width
+        text(860, y+30, f"{total:,}", 17, anchor="end")
+        text(983, y+30, f"{row['compact_round_B']:,}", 17, anchor="end")
+        text(1095, y+30, row["saved_pct"] + "%", 17, "#A84D00", 700, "end")
+        text(1205, y+30, row["preparation_saved_pct"] + "%", 17, "#087965", 700, "end")
+    rect(30, bottom, 1175, 1, LINE)
+    text(30, bottom+35, "双向 TLS 字节数从模型下发计至聚合解密校验结束，不含握手。补发场景单独运行。", 16, MUTED)
+    _write(canvas, path)

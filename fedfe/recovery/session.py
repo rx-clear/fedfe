@@ -7,7 +7,7 @@ from py_ecc.bls.point_compression import compress_G1,compress_G2,decompress_G1,d
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,Ed25519PublicKey
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
-from fedfe.recovery import wire
+from fedfe.recovery import manifest, wire
 import ssl,socket,sys,tempfile,time,multiprocessing as mp,platform,json,random,csv,msgpack,cryptography,py_ecc
 import os
 from secrets import token_bytes
@@ -41,8 +41,9 @@ def case_parameters(case, count):
     return CASES[case]
 
 
-def policy(regid,sid,ds,f,case,full):
-    return digest('FedFE-transport-v1',regid,sid,ds,f['model_hash'],f['dim'],f['scale'],
+def policy(regid,sid,ds,f,case,full,compact=False):
+    domain='FedFE-transport-compact-v1' if compact else 'FedFE-transport-v1'
+    return digest(domain,regid,sid,ds,f['model_hash'],f['dim'],f['scale'],
                   P.L,P.H,f['w'],T,P.F,case,int(full))
 
 
@@ -59,17 +60,22 @@ def compute_a(config):
 def compute_v(gamma):return tuple(P.h2(gamma,'mask',j) for j in range(2))
 def public(dim,regid,sid,gamma,i,A,K):
     return bp.Public('joint',dim,32,regid,digest(1,1,sid),gamma,i,A,K,P.J)
-def declare(parties,config,pk):
+def declare(parties,config,pk,compact=False):
     U=P.U
-    reg={};manifest={};stamps={};keys={};C={}
+    reg={};manifests={};stamps={};keys={};C={}
     require(len(parties)==len(U),'directory length')
     for i,(krow,crow,listed,sig) in zip(U,parties,strict=True):
         keys[i]=tuple(map(dec1,krow));C[i]=tuple(map(dec1,crow))
         reg[i]=digest('reg',config,i,keys[i],C[i])
-        manifest[i]=listed;stamps[i]=sig
-        require([x[0] for x in listed]==[j for j in U if j!=i] and valid(pk[i],sig,'manifest',reg[i],listed),'manifest signature')
-    gamma=digest('ready',config,[(i,reg[i],manifest[i],stamps[i]) for i in U])
-    return reg,manifest,stamps,keys,C,gamma
+        manifests[i]=listed;stamps[i]=sig
+        if compact:
+            require(type(listed) is bytes and len(listed)==manifest.WIDTH and
+                    valid(pk[i],sig,manifest.SIGNATURE,reg[i],U,listed),'root signature')
+        else:
+            require([x[0] for x in listed]==[j for j in U if j!=i] and
+                    valid(pk[i],sig,'manifest',reg[i],listed),'manifest signature')
+    gamma=digest('ready-compact-v1' if compact else 'ready',config,[(i,reg[i],manifests[i],stamps[i]) for i in U])
+    return reg,manifests,stamps,keys,C,gamma
 def aad(config,i,j,reg,ek):
     return enc(('vss-v2',config,i,j,j,reg,ek[i].public_bytes_raw(),ek[j].public_bytes_raw()))
 def ecc_upload(i,x,regid,sid,gamma,A,K,batch,w,sk):
@@ -104,7 +110,8 @@ def client_round(ch,i,sk,pk,system,regid,trainer=None):
         require(full and (sid,ds,case)==trainer.context,'Training session mismatch')
     w=f['w'][i-1]
     m,post,_,silent=case_parameters(case,len(U))
-    require(base==policy(regid,sid,ds,f,case,full),'Wrong policy parameters')
+    compact=trainer is not None and trainer.directory=='compact'
+    require(base==policy(regid,sid,ds,f,case,full,compact),'Wrong policy parameters')
     require(valid(pk[0],bsig,'policy',base),'policy')
     P.DIM=f['dim'];P.SCALE=f['scale']
     store=P.LocalSlots(i);store.fill(regid);batch=store.take(regid,(1,sid))
@@ -130,15 +137,29 @@ def client_round(ch,i,sk,pk,system,regid,trainer=None):
         nonce=token_bytes(12)
         ct=ChaCha20Poly1305(key).encrypt(nonce,P.scalar_bytes(batch['values'][j]),ad)
         packets.append([j,nonce+ct])
-    listed=[[j,digest(data)] for j,data in packets]
-    ch.send([[list(map(enc1,K)),list(map(enc1,C)),listed,signed(sk,'manifest',r,listed)],packets])
+    krow,crow=list(map(enc1,K)),list(map(enc1,C))
+    if compact:
+        root,_=manifest.build(U,i,packets)
+        stamp=signed(sk,manifest.SIGNATURE,r,U,root)
+        own=[krow,crow,root,stamp]
+        ch.send([[krow,crow,stamp],packets])
+    else:
+        listed=[[j,digest(data)] for j,data in packets]
+        ch.send([[krow,crow,listed,signed(sk,'manifest',r,listed)],packets])
     directory_data,ready,first=ch.recv()
-    regs,man,stamps,keys,comm,gamma=declare(directory_data,config,pk)
+    if compact:
+        directory_data,expected=manifest.restore(U,i,own,directory_data)
+    regs,man,stamps,keys,comm,gamma=declare(directory_data,config,pk,compact)
     require(regs[i]==r and valid(pk[0],ready,'round-1',gamma),'ready')
+    if not compact:
+        expected={j:dict(man[j])[i] for j in U if j!=i}
     shares={i:batch['values'][i]}
     def deliver(origin,data):
-        require(origin!=i and len(data)==188 and digest(data)==dict(man[origin])[i] and
-                valid(pk[origin],stamps[origin],'manifest',regs[origin],man[origin]),'packet binding')
+        require(origin in expected and len(data)==188 and digest(data)==expected[origin],'packet binding')
+        if compact:
+            require(valid(pk[origin],stamps[origin],manifest.SIGNATURE,regs[origin],U,man[origin]),'root binding')
+        else:
+            require(valid(pk[origin],stamps[origin],'manifest',regs[origin],man[origin]),'manifest binding')
         ad=aad(config,origin,i,regs[origin],ek)
         key=P.sealkey(ep,ek[origin],ad,config)
         raw=ChaCha20Poly1305(key).decrypt(data[:12],data[12:],ad)
@@ -347,7 +368,8 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
             row['training_ms']=ms(started)
             wire.metrics(row,'training',wire.minus(wire.snapshot(ch),initial))
         a=wire.snapshot(ch);start=ns()
-        base=policy(regid,sid,ds,f,case,full)
+        compact=training is not None and training.directory=='compact'
+        base=policy(regid,sid,ds,f,case,full,compact)
         bsig=signed(sk,'policy',base)
         for i in U:ch[i].send([ds,case,full,sid,base,bsig])
         votes=[ch[i].recv() for i in U]
@@ -359,16 +381,22 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         for i in U:ch[i].send([votes,cert])
         A=compute_a(config)
         uploaded=[ch[i].recv() for i in U]
-        directory_data=[a[0] for a in uploaded]
-        regs,man,stamps,keys,C,gamma=declare(directory_data,config,pk)
+        if compact:
+            directory_data,views=manifest.distribute(U,uploaded)
+        else:
+            directory_data=[a[0] for a in uploaded]
+            views={j:directory_data for j in U}
+        regs,man,stamps,keys,C,gamma=declare(directory_data,config,pk,compact)
         cache={(i,j):data for i,(_,packets) in zip(U,uploaded) for j,data in packets}
-        require(len(cache)==len(U)*(len(U)-1) and all(len(cache[i,j])==188 and digest(cache[i,j])==key
-                                      for i in U for j,key in man[i]),'cache index')
+        require(len(cache)==len(U)*(len(U)-1),'cache size')
+        if not compact:
+            require(all(len(cache[i,j])==188 and digest(cache[i,j])==key
+                        for i in U for j,key in man[i]),'cache index')
         ready=signed(sk,'round-1',gamma)
         withheld=set() if case in CACHE_LOSS else {(m,j) for j in range(1,n_gap+1)}
+        deliveries={j:[[i,cache[i,j]] for i in U if i!=j and (i,j) not in withheld] for j in U}
         for j in U:
-            first=[[i,cache[i,j]] for i in U if i!=j and (i,j) not in withheld]
-            ch[j].send([directory_data,ready,first])
+            ch[j].send([views[j],ready,deliveries[j]])
         for i in U:
             label,ack=ch[i].recv()
             require(label=='ready' and valid(pk[i],ack,'accepted-cache',gamma,i),'cache ready')
@@ -422,6 +450,16 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
             row['round_ms']=ms(started)
             wire.metrics(row,'round',wire.minus(wire.snapshot(ch),initial))
             training.commit(aggregate,row)
+            # Only serialized lengths leave this process. Compute after the timed interval.
+            def size(value):
+                return len(msgpack.packb(value,use_bin_type=True))
+            row.update(directory=training.directory,
+                       directory_up_app_B=sum(size(item) for item,_ in uploaded),
+                       directory_down_app_B=sum(map(size,views.values())),
+                       packets_up_app_B=sum(size(packets) for _,packets in uploaded),
+                       packets_down_app_B=sum(map(size,deliveries.values())),
+                       manifest_up_app_B=0 if compact else sum(size(item[2]) for item,_ in uploaded),
+                       manifest_down_app_B=sum(size(item[2]) for view in views.values() for item in view))
         return row
 
 def run(args):

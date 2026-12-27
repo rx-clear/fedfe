@@ -1,0 +1,26 @@
+{
+  "clients": [
+    5
+  ],
+  "directory": "full",
+  "dataset": "BreastMNIST",
+  "cases": [
+    "repair"
+  ],
+  "reference_rounds": 1,
+  "seed": 101,
+  "verify_workers": 4,
+  "timeout_ms": 2000,
+  "split": "iid",
+  "data_sha256": "3a22d2a4625e7dd8903f0f59030e81a3d0c222bece2e5e10927456cb50efdec1",
+  "clients_per_process": 1,
+  "transport": "TLS1.3/TCP/127.0.0.1",
+  "threshold": 3,
+  "fault_budget": 2,
+  "proof_limit": 31,
+  "dimension": 16,
+  "client_clipping": false,
+  "python": "3.12.16",
+  "ssl": "OpenSSL 3.5.10 1 Dec 2026",
+  "cpu_count": 9
+}

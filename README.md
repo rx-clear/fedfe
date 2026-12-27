@@ -12,6 +12,7 @@
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
 | 验证可扩展性 | `scaling` | [三项对照](results/scaling/summary.csv) · [耗时图](results/scaling/scaling.svg) | [测量边界与重跑](docs/SCALING.md) |
 | 5、10、20 家加密训练 | `multiclient` | [逐轮结果](results/multiclient/summary.csv) · [实测图](results/multiclient/costs.svg) | [训练、聚合与掉线恢复](docs/MULTICLIENT.md) |
+| 加密份额目录通信优化 | `multiclient --directory compact` | [配对差值](results/directory/comparison.csv) · [通信量图](results/directory/comparison.svg) | [原版和按接收方分发的对照](docs/DIRECTORY.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -29,7 +30,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核八组结果，保留原始记录。掉线恢复、并行验收、验证可扩展性及多客户端加密训练分别用 `analyse`、`audit-verification`、`audit-scaling` 和 `audit-multiclient` 复核。这四个子命令默认只依赖 Python 标准库。
+`audit` 复核九组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient` 和 `audit-directory` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -73,6 +74,16 @@ python -m fedfe audit-multiclient runs/multiclient --replay
 ```
 
 第一条命令离线复核仓库中的六轮实测。重跑时，每组按客户端数量重新分配同一批样本，使用真实密文和 TLS 完成两轮训练。第二轮在验收后断开 20% 的客户端。每组另有 50 轮明文对照。计时范围、通信明细和结果见[多客户端实验](docs/MULTICLIENT.md)。
+
+### 减少目录传输
+
+默认的 `--directory full` 保留原有的完整清单。使用 `--directory compact`，服务端按接收方分发核验信息。两种模式使用相同的训练分片、签名算法、份额加密、范围证明和恢复门限。查看[两种模式的通信量对比](docs/DIRECTORY.md)。
+
+```sh
+python -S -m fedfe audit-directory
+python -m fedfe multiclient --directory compact --clients 5 10 20 --out runs/compact
+python -S -m fedfe audit-directory --full runs/multiclient --compact runs/compact
+```
 
 ## 读懂实验结果
 

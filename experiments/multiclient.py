@@ -21,7 +21,7 @@ def run_cohort(root, args, n):
     folder.mkdir()
     sites = meddata.make_data(args.dataset, "iid", args.seed, clients=n)
     head, private = meddata.binary_init(sites, args.dataset, args.seed)
-    clients = [LocalTrainer((x, y, None, None), state, tuple(args.cases))
+    clients = [LocalTrainer((x, y, None, None), state, tuple(args.cases), directory=args.directory)
                for (x, y, _, _), state in zip(sites, private, strict=True)]
     save(folder, "sites.csv", [dict(client=i, n_train=len(y), n_val=len(val))
                                for i, (_, y, _, val) in enumerate(sites, 1)])
@@ -33,7 +33,7 @@ def run_cohort(root, args, n):
         setup_ms = (perf_counter() - started) * 1000
         print(f"{n} independent clients registered in {setup_ms/1000:.2f} s", flush=True)
         for t, case in enumerate(args.cases, 1):
-            ref = TrainingRound(args.dataset, case, t, sites, head, private)
+            ref = TrainingRound(args.dataset, case, t, sites, head, private, directory=args.directory)
             row = session.trial(*network, args.dataset, case, True, t, t,
                                 args.timeout_ms, verifier, training=ref)
             head, private = ref.committed
@@ -56,6 +56,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--clients", nargs="+", type=int, choices=(5, 10, 20), default=[5, 10, 20])
+    ap.add_argument("--directory", choices=("full", "compact"), default="full",
+                    help="Full signed manifests or recipient-specific signed tree views")
     ap.add_argument("--dataset", choices=("BreastMNIST", "PneumoniaMNIST"), default="BreastMNIST")
     ap.add_argument("--cases", nargs="+", choices=("all_on", "drop20", "repair"),
                     default=["all_on", "drop20"], help="One ordered case per encrypted round")

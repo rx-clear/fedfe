@@ -14,6 +14,7 @@ COMMANDS = {
     "recovery": ("experiments.bench", "Benchmark post-acceptance recovery over TLS"),
     "multiclient": ("experiments.multiclient", "Train across 5, 10 or 20 clients over TLS"),
     "audit-multiclient": ("fedfe.analysis.multiclient", "Check encrypted training and its reference"),
+    "audit-directory": ("fedfe.analysis.directory", "Compare signed directory traffic over TLS"),
     "scaling": ("experiments.scaling", "Measure server verification scaling"),
     "audit-scaling": ("fedfe.analysis.scaling", "Check the verification scaling measurements"),
     "fixtures": ("experiments.fixture", "Regenerate the first-round public vectors"),
