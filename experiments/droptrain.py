@@ -15,8 +15,8 @@ from fedfe.recovery.dropout import METHODS, RATES, availability, round_step
 TASKS = list(vision.FILES) + list(md.SETS)
 
 
-def simulate(job):
-    ds,seed,rate,n=job
+def initialize(ds,seed):
+    """Build one checked partition and independent starting states for all rates."""
     is10=ds in vision.FILES
     sites,h,s,w=vision.init_vision(ds,seed) if is10 else init(ds,'non_iid',seed)
     ref=pd.read_csv(RESULTS/'dynamic'/ds/'sites.csv')
@@ -27,6 +27,13 @@ def simulate(job):
     start=params(h,s,np.float32 if is10 else np.float64)
     groups={m:start for m in METHODS}
     groups['Dynamic5']=[(h,*st) for st in s]
+    return sites,groups,w
+
+
+def simulate(job):
+    ds,seed,rate,n=job
+    is10=ds in vision.FILES
+    sites,groups,w=initialize(ds,seed)
     mask=availability(seed,rate,n)
     meta=dict(dataset=ds,seed=seed,drop_pct=rate)
     rounds=[];runs=[];mats=[]

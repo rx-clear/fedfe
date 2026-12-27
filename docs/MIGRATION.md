@@ -34,7 +34,7 @@
 
 历史记录里的输出参数保留运行当时的值。六数据集动态实验记录包含 360 次训练、18,000 轮统计和客户端样本计数。原始图片仍需单独准备。
 
-`python -m fedfe audit` 依次运行范围、基线、掉线、重试、恢复、[并行验收](VERIFICATION.md)、[验证可扩展性](SCALING.md)、[多客户端加密训练](MULTICLIENT.md)、[目录通信对照](DIRECTORY.md)、[计算耗时对照](COMPUTE.md)、[客户端规模与验证进程数](WORKER_GRID.md)和[验收后掉线恢复](DROPOUT_GRID.md)复核。涉及写入的历史分析命令默认使用临时副本。显式传入自建运行目录时，部分分析命令会在该目录更新统计文件。原始实验的 HTML 报告可用 `python -m fedfe report` 重新生成，默认写在 `runs/report/`。
+`python -m fedfe audit` 依次运行范围、基线、掉线、重试、恢复、[并行验收](VERIFICATION.md)、[验证可扩展性](SCALING.md)、[多客户端加密训练](MULTICLIENT.md)、[目录通信对照](DIRECTORY.md)、[计算耗时对照](COMPUTE.md)、[客户端规模与验证进程数](WORKER_GRID.md)、[验收后掉线恢复](DROPOUT_GRID.md)和[随机掉线收敛](CONVERGENCE.md)复核。涉及写入的历史分析命令默认使用临时副本。显式传入自建运行目录时，部分分析命令会在该目录更新统计文件。原始实验的 HTML 报告可用 `python -m fedfe report` 重新生成，默认写在 `runs/report/`。
 
 ## 后端与配置
 

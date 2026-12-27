@@ -18,6 +18,8 @@ python -m fedfe audit-dropout runs/dropout-demo --datasets BreastMNIST
 
 查看 [汇总](../results/dropout/summary.csv)、[配对差值](../results/dropout/paired.csv) 和 [不同最低人数下的通信预算](../results/dropout/schedule.csv)。预算表中的最低人数为分析用的假设值，默认训练使用 4 家。
 
+每次联系后的准确率、首次达标以及上下行模型载荷见[随机掉线下的收敛实验](CONVERGENCE.md)。该实验复用 0% 到 50% 的在线名单，并增加 60% 一档。
+
 ## 重试实验
 
 固定每家掉线概率为 20%，对同一轨迹分别记录第 50 次联系和第 50 次成功更新的指标。以下命令复用上面的掉线对照。

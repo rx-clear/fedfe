@@ -7,6 +7,7 @@
 | 动态与固定范围 | `dynamic`、`fixed` | [六数据集汇总](results/dynamic/summary.csv) | [范围策略和量化](docs/RANGE.md) |
 | FedAvg、FedProx、FedRep 等 | `baselines` | [指标](results/baselines/summary.csv) · [配对差值](results/baselines/paired.csv) | [基线设计](docs/BASELINES.md) |
 | 训练前掉线 | `dropout` | [分组指标](results/dropout/summary.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
+| 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/convergence/summary.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 重试至成功更新 50 次 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
@@ -33,7 +34,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核 12 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid` 和 `audit-dropout-grid` 默认只依赖 Python 标准库。
+`audit` 复核 13 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid` 和 `audit-dropout-grid` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -105,6 +106,15 @@ python -m fedfe audit-compute runs/compute --replay --export runs/compute --plot
 ```sh
 python -S -m fedfe audit-worker-grid
 python -S -m fedfe worker-grid --plan
+```
+
+### 对比随机掉线下的学习曲线
+
+`convergence` 比较 FedAvg、FedProx、FedRep 和 Dynamic5。在相同的随机在线名单下，跟踪每次联系后的准确率、首次达到共同目标的进度、更新完成率和累计模型载荷。安装仓库依赖后可直接复核[六个数据集的记录](docs/CONVERGENCE.md)，无需下载图片。
+
+```sh
+python -S -m fedfe convergence --plan
+python -m fedfe audit-convergence
 ```
 
 ### 测量验收后的掉线恢复

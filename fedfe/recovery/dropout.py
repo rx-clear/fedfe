@@ -8,7 +8,7 @@ METHODS=['FedAvg','FedProx','FedRep','Dynamic5']
 RATES=[0,10,20,30,40,50]
 def availability(seed,p,n=50):
     return np.random.default_rng([20261225,seed,447]).random((n,5))>=p/100
-def round_step(sites,groups,w,online):
+def round_step(sites,groups,w,online,*,on_exchange=None):
     ids=np.flatnonzero(online)
     if len(ids)<4:return groups,0,0
     inputs={}
@@ -37,6 +37,8 @@ def round_step(sites,groups,w,online):
     j,sc,limit,q=batch.profile,batch.scale,batch.limit,batch.values
     check=np.max(np.abs(q),axis=1)<=limit
     verify(check.all() and len(check)>=4,'Unexpected range rejection')
+    if on_exchange is not None:
+        on_exchange(groups, inputs, batch)
     head=h+((active@q)/(active.sum()*sc)).reshape(h.shape)
     result['Dynamic5']=[(head,*(inputs[i]['Dynamic5'][1:] if online[i] else v[1:]))
                         for i,v in enumerate(groups['Dynamic5'])]
