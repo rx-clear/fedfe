@@ -120,3 +120,42 @@ def draw_directory(rows, path):
     rect(30, bottom, 1175, 1, LINE)
     text(30, bottom+35, "双向 TLS 字节数从模型下发计至聚合解密校验结束，不含握手。补发场景单独运行。", 16, MUTED)
     _write(canvas, path)
+
+
+def draw_compute(rows, path):
+    """Same time scale for all rows. Stage durations overlap and must not be stacked."""
+    metrics = (
+        ("round_ms", "整轮"), ("admission_ms", "发出上传请求至名单冻结"),
+        ("client_crypto_mean_ms", "客户端生成与签名（均值）"),
+        ("upload_ms", "收到全部上传所用时间"),
+        ("verification_and_freeze_ms", "收齐上传后至冻结"),
+        ("proof_active_ms", "范围证明验证活动时间"),
+        ("proof_overlap_ms", "其中与上传重叠"),
+        ("decryption_ms", "聚合解密"),
+    )
+    table = {r["metric"]: r for r in rows}
+    modes = [("batch", "批量验收", "#4265AF"), ("pipeline", "流水线验收", "#00786C")]
+    title = "加密训练的分阶段耗时"
+    bottom = 148 + 52 * len(metrics)
+    canvas, rect, text = _chart(path, title, bottom)
+    text(30, 44, title, 28, weight=700)
+    text(1205, 42, "FedFE    /    TLS 1.3", 19, MUTED, 700, "end")
+    text(30, 84, f"每种流程 {rows[0]['pairs']} 次，排除预热。条形表示均值，右侧为均值 ± 样本标准差，单位为秒。", 17, MUTED)
+    rect(30, 103, 1175, 1, LINE)
+    text(30, 133, "计时范围", 16, weight=700)
+    top = max(table[k][m + "_mean_ms"] for k, _ in metrics for m, _, _ in modes)
+    for x, (_, name, color) in zip((844, 1049), modes, strict=True):
+        rect(x, 119, 14, 14, color)
+        text(x+23, 132, name, 16, color, 700)
+    for i, (key, label) in enumerate(metrics):
+        y = 148 + i * 52
+        row = table[key]
+        rect(30, y, 1175, 1, LINE)
+        text(30, y+32, label, 17, weight=600 if i < 2 else 400)
+        for j, (mode, _, color) in enumerate(modes):
+            avg, sd = row[mode + "_mean_ms"], row[mode + "_sd_ms"]
+            rect(278, y+11+j*17, 510 * avg/top, 13, color)
+            text(994+205*j, y+32, f"{avg/1000:.2f} ± {sd/1000:.2f}", 18, color, 600, "end")
+    rect(30, bottom, 1175, 1, LINE)
+    text(30, bottom+36, "验证活动时间只计算至少一个进程在执行验证的时间。各项存在重叠，不可直接相加。", 16, MUTED)
+    _write(canvas, path)

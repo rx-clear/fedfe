@@ -15,6 +15,8 @@ COMMANDS = {
     "multiclient": ("experiments.multiclient", "Train across 5, 10 or 20 clients over TLS"),
     "audit-multiclient": ("fedfe.analysis.multiclient", "Check encrypted training and its reference"),
     "audit-directory": ("fedfe.analysis.directory", "Compare signed directory traffic over TLS"),
+    "compute": ("experiments.compute", "Repeat matched batch and pipelined TLS admissions"),
+    "audit-compute": ("fedfe.analysis.compute", "Recompute paired compute-stage statistics"),
     "scaling": ("experiments.scaling", "Measure server verification scaling"),
     "audit-scaling": ("fedfe.analysis.scaling", "Check the verification scaling measurements"),
     "fixtures": ("experiments.fixture", "Regenerate the first-round public vectors"),

@@ -8,6 +8,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PublicKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 from fedfe.recovery import manifest, wire
+from fedfe.recovery.admission import admit
 import ssl,socket,sys,tempfile,time,multiprocessing as mp,platform,json,random,csv,msgpack,cryptography,py_ecc
 import os
 from secrets import token_bytes
@@ -339,7 +340,7 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
                proof_per_client_B=len(pkgs[S[0]][0][3][1]))
     return out
 
-def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None):
+def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None,admission=None):
     U=P.U
     f=FIX[ds] if training is None else training.fixture
     P.DIM=f['dim'];P.SCALE=f['scale']
@@ -402,31 +403,43 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
             require(label=='ready' and valid(pk[i],ack,'accepted-cache',gamma,i),'cache ready')
         row['preparation_ms']=ms(start)
         b=wire.snapshot(ch);wire.metrics(row,'preparation',wire.minus(b,a))
-        tick=ns()
-        for i in range(1,m+1):ch[i].send(['upload'])
-        packets={i:ch[i].recv() for i in range(1,m+1)}
-        row['upload_ms']=ms(tick)
-        if training is not None:
-            costs=[int.from_bytes(v[1],'big')/1e6 for v in packets.values()]
-            row.update(client_crypto_median_ms=median(costs),client_crypto_max_ms=max(costs))
-            packets={i:v[0] for i,v in packets.items()}
-        tick=ns();pkgs={}
-        if full:
-            V=compute_v(gamma)
-            jobs=[]
-            for i,packet in packets.items():
-                pkg=authenticate_upload(packet,i,gamma,A,keys,C,V,f['w'][i-1],pk)
-                pkgs[i]=pkg
-                jobs.append((public(P.DIM,regid,sid,gamma,i,A,keys[i]),*pkg[0][3]))
-            proofs=verifier.check(jobs)
-            require(proofs.accepted==tuple(packets),'Block proof validation')
-            row.update(proofs.metrics())
-            pkgs['bases']=public(P.DIM,regid,sid,gamma,1,A,keys[1]).bases(range(P.DIM))
+        roster=tuple(range(1,m+1))
+        V=None
+        def prepare(i,packet):
+            nonlocal V
+            if V is None:
+                V=compute_v(gamma)
+            pkg=authenticate_upload(packet,i,gamma,A,keys,C,V,f['w'][i-1],pk)
+            return pkg,(public(P.DIM,regid,sid,gamma,i,A,keys[i]),*pkg[0][3])
+
+        if admission is not None:
+            require(full and training is not None,'Scheduled admission requires live training')
+            pkgs,tick=admit(ch,roster,verifier,prepare,admission,row)
         else:
-            for i,packet in packets.items():
-                require(valid(pk[i],packet[0],'recovery-only',gamma,i),'recovery fixture')
-                pkgs[i]=packet
-        S=tuple(packets)
+            tick=ns()
+            for i in roster:ch[i].send(['upload'])
+            packets={i:ch[i].recv() for i in roster}
+            row['upload_ms']=ms(tick)
+            if training is not None:
+                costs=[int.from_bytes(v[1],'big')/1e6 for v in packets.values()]
+                row.update(client_crypto_median_ms=median(costs),client_crypto_max_ms=max(costs))
+                packets={i:v[0] for i,v in packets.items()}
+            tick=ns();pkgs={}
+            if full:
+                jobs=[]
+                for i,packet in packets.items():
+                    pkgs[i],job=prepare(i,packet)
+                    jobs.append(job)
+                proofs=verifier.check(jobs)
+                require(proofs.accepted==roster,'Block proof validation')
+                row.update(proofs.metrics())
+            else:
+                for i,packet in packets.items():
+                    require(valid(pk[i],packet[0],'recovery-only',gamma,i),'recovery fixture')
+                    pkgs[i]=packet
+        if full:
+            pkgs['bases']=public(P.DIM,regid,sid,gamma,1,A,keys[1]).bases(range(P.DIM))
+        S=roster
         require(len(S)>=max(T,P.F+2),'upload quorum')
         weights=tuple(f['w'][i-1] if i in S else 0 for i in U)
         ids=[(i,digest(pkgs[i])) for i in S]
@@ -437,6 +450,8 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
             ack,=ch[i].recv()
             require(valid(pk[i],ack,'ack',tau,i),'freeze acknowledgement')
         row['verification_and_freeze_ms']=ms(tick)
+        if admission is not None:
+            row['admission_ms']=row['upload_ms']+row['verification_and_freeze_ms']
         wire.metrics(row,'submission',wire.minus(wire.snapshot(ch),b))
         vec=recover(ch,case,S,tau,pk,sk,C,cache,timeout,row)
         if full and vec is not None:

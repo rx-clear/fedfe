@@ -35,7 +35,8 @@ def run_cohort(root, args, n):
         for t, case in enumerate(args.cases, 1):
             ref = TrainingRound(args.dataset, case, t, sites, head, private, directory=args.directory)
             row = session.trial(*network, args.dataset, case, True, t, t,
-                                args.timeout_ms, verifier, training=ref)
+                                args.timeout_ms, verifier, training=ref,
+                                admission=args.admission if args.verify_workers > 1 else None)
             head, private = ref.committed
             rows.append(row)
             save(folder, "rounds.csv", rows)
@@ -56,6 +57,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--clients", nargs="+", type=int, choices=(5, 10, 20), default=[5, 10, 20])
+    ap.add_argument("--admission", choices=("batch", "pipeline"), default="batch",
+                    help="Verify together after upload or dispatch as each upload is authenticated")
     ap.add_argument("--directory", choices=("full", "compact"), default="full",
                     help="Full signed manifests or recipient-specific signed tree views")
     ap.add_argument("--dataset", choices=("BreastMNIST", "PneumoniaMNIST"), default="BreastMNIST")
@@ -68,6 +71,8 @@ def main():
     args = ap.parse_args()
     if len(set(args.clients)) != len(args.clients) or args.seed < 0 or args.timeout_ms < 50:
         ap.error("Use distinct cohort sizes, a nonnegative seed and a timeout of at least 50 ms")
+    if args.admission == "pipeline" and args.verify_workers < 2:
+        ap.error("Pipelined verification requires at least two workers")
     if args.reference_rounds < len(args.cases):
         ap.error("Reference must cover all encrypted rounds")
     if args.out.exists():

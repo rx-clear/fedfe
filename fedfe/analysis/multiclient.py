@@ -47,12 +47,31 @@ def check_reference(folder, cfg, sizes, replay, encrypted):
     return trace
 
 
-def check_round(row, t, cfg, weights, trace):
+def check_admission(row, mode, workers):
+    check(mode in ("batch", "pipeline") and row.get("admission", "batch") == mode, "Admission mode")
+    if "admission" not in row:
+        return  # Original batch sessions have no worker interval counters.
+    early = int(row["early_checks"])
+    covered, span = row["proof_overlap_ms"], row["dispatch_overlap_ms"]
+    active = row["proof_active_ms"]
+    check(workers >= 2 and 0 <= early < int(row["clients"]) and (early > 0) == (covered > 0)
+          and 0 <= covered <= span <= row["upload_ms"] and covered <= active
+          and 0 < active <= row["proof_verification_ms"] + 1e-6 and row["proof_cpu_ms"] > 0
+          and 0 < row["client_crypto_mean_ms"] <= row["client_crypto_max_ms"]
+          and abs(row["admission_ms"] - row["upload_ms"] - row["verification_and_freeze_ms"]) < 1e-6,
+          "Admission timing")
+    if mode == "batch":
+        check(early == 0 and span == 0, "Batch must wait for the last upload")
+
+
+def check_round(row, t, cfg, weights, trace, *, order=None, admission=None):
     n = len(weights)
     case = cfg["cases"][t-1]
+    check_admission(row, admission or cfg.get("admission", "batch"), cfg["verify_workers"])
     offline = {"all_on": 0, "drop20": n // 5, "repair": n - 3}[case]
     check(row["dataset"] == cfg["dataset"] and row["mode"] == "end_to_end" and
-          int(row["clients"]) == n and row["case"] == case and row["iteration"] == row["order"] == t,
+          int(row["clients"]) == n and row["case"] == case and row["iteration"] == t and
+          row["order"] == (t if order is None else order),
           "Unexpected training schedule")
     check(row["cutoff_ms"] == cfg["timeout_ms"] and
           row["disconnect"] == ("tcp_close" if offline else "none"), "Disconnect schedule")

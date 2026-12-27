@@ -89,8 +89,9 @@ def check_session(a, scenario, dim, weights, full, workers, extra_phases=()):
         expected_ids=' '.join(map(str,range(1,m+1)))
         check(a['verify_workers']==str(workers) and
               a['proof_checked_ids']==a['proof_accepted_ids']==expected_ids,'Verified proof roster')
+        overlap = a['dispatch_overlap_ms'] if 'training' in extra_phases and a.get('admission') == 'pipeline' else 0
         check(a['proof_order']==('serial' if workers==1 else 'parallel') and
-              0<a['proof_verification_ms']<=a['verification_and_freeze_ms']<=a['session_ms'],
+              0<a['proof_verification_ms']-overlap<=a['verification_and_freeze_ms']<=a['session_ms'],
               'Proof verification timing')
     if full and ok:
         check(a['verified_rows']==2 and a['max_abs_error']==0 and a['coordinates_checked']==dim and a['accepted_weight']==sum(weights[:m]),'Full reference')

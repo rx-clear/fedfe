@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="622" viewBox="0 0 1240 622" style="font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <title>加密训练的分阶段耗时</title>
+  <rect x="0.00" y="0" width="1240.00" height="622" fill="white" />
+  <text x="30" y="44" fill="#142E4B" font-size="28" font-weight="700" text-anchor="start">加密训练的分阶段耗时</text>
+  <text x="1205" y="42" fill="#455E76" font-size="19" font-weight="700" text-anchor="end">FedFE    /    TLS 1.3</text>
+  <text x="30" y="84" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">每种流程 4 次，排除预热。条形表示均值，右侧为均值 ± 样本标准差，单位为秒。</text>
+  <rect x="30.00" y="103" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="133" fill="#142E4B" font-size="16" font-weight="700" text-anchor="start">计时范围</text>
+  <rect x="844.00" y="119" width="14.00" height="14" fill="#4265AF" />
+  <text x="867" y="132" fill="#4265AF" font-size="16" font-weight="700" text-anchor="start">批量验收</text>
+  <rect x="1049.00" y="119" width="14.00" height="14" fill="#00786C" />
+  <text x="1072" y="132" fill="#00786C" font-size="16" font-weight="700" text-anchor="start">流水线验收</text>
+  <rect x="30.00" y="148" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="180" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">整轮</text>
+  <rect x="278.00" y="159" width="510.00" height="13" fill="#4265AF" />
+  <text x="994" y="180" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">39.12 ± 3.03</text>
+  <rect x="278.00" y="176" width="475.77" height="13" fill="#00786C" />
+  <text x="1199" y="180" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">36.49 ± 3.99</text>
+  <rect x="30.00" y="200" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="232" fill="#142E4B" font-size="17" font-weight="600" text-anchor="start">发出上传请求至名单冻结</text>
+  <rect x="278.00" y="211" width="408.25" height="13" fill="#4265AF" />
+  <text x="994" y="232" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">31.31 ± 2.55</text>
+  <rect x="278.00" y="228" width="375.62" height="13" fill="#00786C" />
+  <text x="1199" y="232" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">28.81 ± 3.36</text>
+  <rect x="30.00" y="252" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="284" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">客户端生成与签名（均值）</text>
+  <rect x="278.00" y="263" width="128.30" height="13" fill="#4265AF" />
+  <text x="994" y="284" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">9.84 ± 0.90</text>
+  <rect x="278.00" y="280" width="173.83" height="13" fill="#00786C" />
+  <text x="1199" y="284" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">13.33 ± 1.47</text>
+  <rect x="30.00" y="304" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="336" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">收到全部上传所用时间</text>
+  <rect x="278.00" y="315" width="178.32" height="13" fill="#4265AF" />
+  <text x="994" y="336" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">13.68 ± 2.36</text>
+  <rect x="278.00" y="332" width="250.73" height="13" fill="#00786C" />
+  <text x="1199" y="336" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">19.23 ± 1.34</text>
+  <rect x="30.00" y="356" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="388" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">收齐上传后至冻结</text>
+  <rect x="278.00" y="367" width="229.93" height="13" fill="#4265AF" />
+  <text x="994" y="388" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">17.64 ± 1.98</text>
+  <rect x="278.00" y="384" width="124.89" height="13" fill="#00786C" />
+  <text x="1199" y="388" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">9.58 ± 2.54</text>
+  <rect x="30.00" y="408" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="440" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">范围证明验证活动时间</text>
+  <rect x="278.00" y="419" width="192.79" height="13" fill="#4265AF" />
+  <text x="994" y="440" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">14.79 ± 2.00</text>
+  <rect x="278.00" y="436" width="259.46" height="13" fill="#00786C" />
+  <text x="1199" y="440" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">19.90 ± 2.80</text>
+  <rect x="30.00" y="460" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="492" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">其中与上传重叠</text>
+  <rect x="278.00" y="471" width="0.00" height="13" fill="#4265AF" />
+  <text x="994" y="492" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">0.00 ± 0.00</text>
+  <rect x="278.00" y="488" width="136.97" height="13" fill="#00786C" />
+  <text x="1199" y="492" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">10.51 ± 3.10</text>
+  <rect x="30.00" y="512" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="544" fill="#142E4B" font-size="17" font-weight="400" text-anchor="start">聚合解密</text>
+  <rect x="278.00" y="523" width="72.58" height="13" fill="#4265AF" />
+  <text x="994" y="544" fill="#4265AF" font-size="18" font-weight="600" text-anchor="end">5.57 ± 0.85</text>
+  <rect x="278.00" y="540" width="70.86" height="13" fill="#00786C" />
+  <text x="1199" y="544" fill="#00786C" font-size="18" font-weight="600" text-anchor="end">5.44 ± 0.84</text>
+  <rect x="30.00" y="564" width="1175.00" height="1" fill="#DCE5EB" />
+  <text x="30" y="600" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">验证活动时间只计算至少一个进程在执行验证的时间。各项存在重叠，不可直接相加。</text>
+</svg>
