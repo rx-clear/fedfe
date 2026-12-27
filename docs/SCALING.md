@@ -61,3 +61,5 @@ python -S -m fedfe scaling --plan --workers 1 5 --clients 5 --dimensions 16 32 3
 ```
 
 `--dataset` 可指定 [fixtures.json](../configs/fixtures.json) 中的六个数据集。三个医学数据集最多取 16 个坐标，MNIST、Fashion-MNIST 和 CIFAR-10 最多取 160 个坐标。不同维度使用不同的证明实例。
+
+需要让 5、10、20 家客户端各自训练并生成完整提交时，可运行 [worker-grid](WORKER_GRID.md)。它在每种规模下重新分配 BreastMNIST 样本，保留 16 维提交并交叉测量进程数。

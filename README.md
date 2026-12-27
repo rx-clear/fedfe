@@ -14,6 +14,7 @@
 | 5、10、20 家加密训练 | `multiclient` | [逐轮结果](results/multiclient/summary.csv) · [实测图](results/multiclient/costs.svg) | [训练、聚合与掉线恢复](docs/MULTICLIENT.md) |
 | 加密份额目录通信优化 | `multiclient --directory compact` | [配对差值](results/directory/comparison.csv) · [通信量图](results/directory/comparison.svg) | [原版和按接收方分发的对照](docs/DIRECTORY.md) |
 | 批量验收与流水线验收 | `compute` | [均值和标准差](results/compute/summary.csv) · [配对差值](results/compute/paired.csv) · [耗时图](results/compute/compute.svg) | [计时与复现](docs/COMPUTE.md) |
+| 客户端规模与验证进程数 | `worker-grid` | [进程数建议](results/worker_grid/choices.csv) · [耗时图](results/worker_grid/grid.svg) | [交叉实验](docs/WORKER_GRID.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -31,7 +32,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核十组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory` 和 `audit-compute` 默认只依赖 Python 标准库。
+`audit` 复核 11 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute` 和 `audit-worker-grid` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -95,6 +96,15 @@ python -m fedfe audit-compute runs/compute --replay --export runs/compute --plot
 ```
 
 `compute` 对相同初始更新重复计时，先预热一次，随后交替执行两种验收流程。连续训练仍用 `multiclient`，默认 `--admission batch` 收齐后集中验收。添加 `--admission pipeline` 后，每份上传通过身份和密钥份额校验就可提前提交范围证明验证。详见[计算开销对照](docs/COMPUTE.md)。
+
+### 选择服务端验证进程数
+
+`worker-grid` 用 BreastMNIST 分别训练 5、10、20 家客户端，每种规模保留一批完整的 16 维提交。训练结束后，用 1 到 5 个进程对同一批提交各验证 3 次。查看[每组计时和配置建议](docs/WORKER_GRID.md)。
+
+```sh
+python -S -m fedfe audit-worker-grid
+python -S -m fedfe worker-grid --plan
+```
 
 ## 读懂实验结果
 

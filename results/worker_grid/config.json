@@ -1,0 +1,25 @@
+{
+  "workers": [
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "clients": [
+    5,
+    10,
+    20
+  ],
+  "dimension": 16,
+  "repeat": 3,
+  "order_seed": 101,
+  "mode": "joint",
+  "width": 32,
+  "limit": 31,
+  "warmup_dimensions": 1,
+  "python": "3.12.16",
+  "py_ecc": "8.0.0",
+  "platform": "linux",
+  "logical_cpus": 9
+}

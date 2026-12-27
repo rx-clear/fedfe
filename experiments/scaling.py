@@ -57,6 +57,12 @@ def run(folder, cfg, cases, vectors):
     folder.mkdir(parents=True, exist_ok=False)
     (folder / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     batches, fingerprints = prepare(cases, vectors, folder)
+    measure(folder, cfg, cases, batches, fingerprints, bp)
+    finalize(folder)
+
+
+def measure(folder, cfg, cases, batches, fingerprints, bp):
+    """Time identical public submissions across reusable, prewarmed pools."""
     warmup = [make_job((i + 1, [0])) for i in range(max(cfg["workers"]))]
     rows = []
     with ExitStack() as stack:
@@ -83,7 +89,6 @@ def run(folder, cfg, cases, vectors):
             write_csv(folder / "raw.csv", rows)
             print(f"{order}/{len(cases)*cfg['repeat']} trial={trial} workers={w} "
                   f"clients={n} d={d} verified in {elapsed:.2f} ms", flush=True)
-    finalize(folder)
 
 
 def main():

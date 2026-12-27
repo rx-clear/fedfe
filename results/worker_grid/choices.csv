@@ -1,0 +1,4 @@
+clients,repeats,fastest_workers,wins,median_ms,speedup_vs_serial,within_5pct_workers,within_5pct_ms,penalty_pct
+5,3,4,1,11856.95827,2.9411,4,11856.95827,0.0
+10,3,5,3,19390.066957,3.2731,5,19390.066957,0.0
+20,3,5,3,37536.420746,3.6283,5,37536.420746,0.0

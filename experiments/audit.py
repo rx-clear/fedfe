@@ -11,7 +11,8 @@ from fedfe.paths import RESULTS
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     from fedfe.analysis import (
-        analyse, analysis_compare, compute, directory, dropaudit, multiclient, retryaudit, scaling, verification, verify,
+        analyse, analysis_compare, compute, directory, dropaudit, multiclient, retryaudit, scaling,
+        verification, verify, worker_grid,
     )
 
     cases = ("dynamic", "baselines", "dropout", "retry", "recovery")
@@ -41,3 +42,5 @@ def main():
         print("PASS directory")
         compute.audit(RESULTS / "compute", published=True)
         print("PASS compute")
+        worker_grid.audit(RESULTS / "worker_grid", published=True)
+        print("PASS worker_grid")

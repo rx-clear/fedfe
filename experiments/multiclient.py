@@ -16,7 +16,26 @@ from fedfe.recovery import session
 from fedfe.recovery.training import LocalTrainer, TrainingRound, reference_trace
 
 
-def run_cohort(root, args, n):
+class _RetainBatch:
+    """Keep one authenticated public batch for a subsequent verification benchmark."""
+
+    def __init__(self, verifier):
+        self.verifier = verifier
+        self.batch = None
+
+    def check(self, jobs):
+        if self.batch is not None:
+            raise RuntimeError("Expected exactly one batch per cohort")
+        jobs = tuple(jobs)
+        result = self.verifier.check(jobs)
+        if result.checked == result.accepted:
+            self.batch = jobs
+        return result
+
+
+def run_cohort(root, args, n, *, on_batch=None):
+    if on_batch is not None and (args.admission != "batch" or len(args.cases) != 1):
+        raise ValueError("Capturing inputs requires a single batch round")
     folder = root / str(n)
     folder.mkdir()
     sites = meddata.make_data(args.dataset, "iid", args.seed, clients=n)
@@ -32,12 +51,19 @@ def run_cohort(root, args, n):
             session.transport(len(args.cases), clients) as network:
         setup_ms = (perf_counter() - started) * 1000
         print(f"{n} independent clients registered in {setup_ms/1000:.2f} s", flush=True)
+        admission = args.admission if args.verify_workers > 1 else None
+        if on_batch is not None:
+            # Use the ordinary ordered batch API, without per-upload scheduling.
+            verifier = _RetainBatch(verifier)
+            admission = None
         for t, case in enumerate(args.cases, 1):
             ref = TrainingRound(args.dataset, case, t, sites, head, private, directory=args.directory)
             row = session.trial(*network, args.dataset, case, True, t, t,
                                 args.timeout_ms, verifier, training=ref,
-                                admission=args.admission if args.verify_workers > 1 else None)
+                                admission=admission)
             head, private = ref.committed
+            if on_batch is not None:
+                row["batch_sha256"] = on_batch(n, row["session_tag"], verifier.batch)
             rows.append(row)
             save(folder, "rounds.csv", rows)
             print(f"{n} clients round {t} {case}  val={row['accuracy']:.4f}  "
@@ -77,6 +103,10 @@ def main():
         ap.error("Reference must cover all encrypted rounds")
     if args.out.exists():
         ap.error("Choose a new output directory")
+    run(args)
+
+
+def run(args, *, on_batch=None):
     meddata.ensure_file(args.dataset)
     args.out.mkdir(parents=True)
     cfg = {k: v for k, v in vars(args).items() if k != "out"}
@@ -86,5 +116,5 @@ def main():
                python=platform.python_version(), ssl=ssl.OPENSSL_VERSION, cpu_count=os.cpu_count())
     (args.out / "config.json").write_text(json.dumps(cfg, indent=2) + "\n", encoding="utf-8")
     for n in args.clients:
-        run_cohort(args.out, args, n)
+        run_cohort(args.out, args, n, on_batch=on_batch)
     (args.out / "finished.txt").write_text("Complete\n", encoding="utf-8")

@@ -131,6 +131,12 @@ def compute(folder):
     vectors = fixture(cfg["dataset"], cfg["dimensions"])
     inputs = read_csv(folder / "inputs.csv")
     batches = check_inputs(inputs, cases, len(vectors))
+    samples, report = check_trials(folder, cfg, cases, batches, len(inputs))
+    return summarize(samples), report
+
+
+def check_trials(folder, cfg, cases, batches, input_count):
+    """Check every scheduled execution against its own expected batch digest."""
     records = read_csv(folder / "raw.csv")
     plan = schedule(cases, cfg["repeat"], cfg["order_seed"])
     if len(records) != len(cases) * cfg["repeat"]:
@@ -152,11 +158,11 @@ def compute(folder):
         if not math.isfinite(elapsed) or elapsed <= 0:
             raise ValueError("Invalid elapsed time")
         samples[case].append(elapsed)
-    report = dict(status="PASS", scenarios=len(cases), trials=len(records), inputs=len(inputs),
+    report = dict(status="PASS", scenarios=len(cases), trials=len(records), inputs=input_count,
                   proof_checks=sum(n * len(t) for (_, n, _), t in samples.items()),
                   coordinate_checks=sum(n * d * len(t) for (_, n, d), t in samples.items()),
                   raw_sha256=hashlib.sha256((folder / "raw.csv").read_bytes()).hexdigest())
-    return summarize(samples), report
+    return samples, report
 
 
 def finalize(folder):

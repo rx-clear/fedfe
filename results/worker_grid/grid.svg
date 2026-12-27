@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="857" viewBox="0 0 1240 857" style="font-family:'Noto Sans CJK SC','Microsoft YaHei',sans-serif">
+  <title>服务端批量验证耗时与串行加速比</title>
+  <rect x="0.00" y="0" width="1240.00" height="857" fill="white" />
+  <text x="32" y="45" fill="#142E4B" font-size="28" font-weight="700" text-anchor="start">多少个进程能更快验完同一批提交？</text>
+  <text x="1208" y="43" fill="#455E76" font-size="18" font-weight="600" text-anchor="end">FedFE    /    BreastMNIST</text>
+  <text x="32" y="84" fill="#455E76" font-size="17" font-weight="400" text-anchor="start">每家提交 16 维更新    ·    每组重复 3 次</text>
+  <rect x="619.00" y="72" width="22.00" height="11" fill="#00746B" />
+  <text x="650" y="84" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">组内中位数最短</text>
+  <rect x="824.00" y="72" width="22.00" height="11" fill="#4568A1" />
+  <text x="855" y="84" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">其他配置</text>
+  <rect x="979.00" y="76" width="46.00" height="2" fill="#142E4B" />
+  <rect x="979.00" y="71" width="2.00" height="12" fill="#142E4B" />
+  <rect x="1023.00" y="71" width="2.00" height="12" fill="#142E4B" />
+  <text x="1036" y="84" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">最短至最长用时</text>
+  <rect x="32.00" y="104" width="1176.00" height="1" fill="#DCE5EB" />
+  <text x="72" y="139" fill="#455E76" font-size="16" font-weight="400" text-anchor="middle">客户端</text>
+  <text x="155" y="139" fill="#455E76" font-size="16" font-weight="400" text-anchor="middle">进程</text>
+  <text x="924" y="139" fill="#455E76" font-size="16" font-weight="400" text-anchor="middle">中位数 (s)</text>
+  <text x="1053" y="139" fill="#455E76" font-size="16" font-weight="400" text-anchor="middle">较串行加速</text>
+  <text x="1174" y="139" fill="#455E76" font-size="16" font-weight="400" text-anchor="middle">最快次数</text>
+  <text x="212.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">0 s</text>
+  <rect x="212.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="317.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">25 s</text>
+  <rect x="317.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="422.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">50 s</text>
+  <rect x="422.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="527.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">75 s</text>
+  <rect x="527.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="632.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">100 s</text>
+  <rect x="632.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="737.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">125 s</text>
+  <rect x="737.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <text x="842.0" y="139" fill="#455E76" font-size="15" font-weight="400" text-anchor="middle">150 s</text>
+  <rect x="842.00" y="155" width="1.00" height="644" fill="#DCE5EB" />
+  <rect x="32.00" y="155" width="1176.00" height="1" fill="#DCE5EB" />
+  <text x="72" y="267.5" fill="#142E4B" font-size="20" font-weight="700" text-anchor="middle">5 家</text>
+  <text x="155" y="189" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">1</text>
+  <rect x="212.00" y="177" width="146.47" height="12" fill="#4568A1" />
+  <rect x="343.32" y="182" width="20.25" height="2" fill="#142E4B" />
+  <rect x="342.32" y="176" width="2.00" height="14" fill="#142E4B" />
+  <rect x="362.56" y="176" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="358.47" cy="183" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="189" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">34.87</text>
+  <text x="1053" y="189" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1.00×</text>
+  <text x="1174" y="189" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="228" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">2</text>
+  <rect x="212.00" y="216" width="70.53" height="12" fill="#4568A1" />
+  <rect x="278.05" y="221" width="15.80" height="2" fill="#142E4B" />
+  <rect x="277.05" y="215" width="2.00" height="14" fill="#142E4B" />
+  <rect x="292.85" y="215" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="282.53" cy="222" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="228" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">16.79</text>
+  <text x="1053" y="228" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.08×</text>
+  <text x="1174" y="228" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="267" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">3</text>
+  <rect x="212.00" y="255" width="69.42" height="12" fill="#4568A1" />
+  <rect x="259.40" y="260" width="27.12" height="2" fill="#142E4B" />
+  <rect x="258.40" y="254" width="2.00" height="14" fill="#142E4B" />
+  <rect x="285.52" y="254" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="281.42" cy="261" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="267" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">16.53</text>
+  <text x="1053" y="267" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.11×</text>
+  <text x="1174" y="267" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1 / 3</text>
+  <text x="155" y="306" fill="#00746B" font-size="18" font-weight="700" text-anchor="middle">4</text>
+  <rect x="212.00" y="294" width="49.80" height="12" fill="#00746B" />
+  <rect x="256.29" y="299" width="14.61" height="2" fill="#142E4B" />
+  <rect x="255.29" y="293" width="2.00" height="14" fill="#142E4B" />
+  <rect x="269.91" y="293" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="261.80" cy="300" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="306" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">11.86</text>
+  <text x="1053" y="306" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">2.94×</text>
+  <text x="1174" y="306" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">1 / 3</text>
+  <text x="155" y="345" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">5</text>
+  <rect x="212.00" y="333" width="50.28" height="12" fill="#4568A1" />
+  <rect x="257.29" y="338" width="10.40" height="2" fill="#142E4B" />
+  <rect x="256.29" y="332" width="2.00" height="14" fill="#142E4B" />
+  <rect x="266.70" y="332" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="262.28" cy="339" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="345" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">11.97</text>
+  <text x="1053" y="345" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.91×</text>
+  <text x="1174" y="345" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1 / 3</text>
+  <rect x="32.00" y="366" width="1176.00" height="1" fill="#DCE5EB" />
+  <text x="72" y="478.5" fill="#142E4B" font-size="20" font-weight="700" text-anchor="middle">10 家</text>
+  <text x="155" y="400" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">1</text>
+  <rect x="212.00" y="388" width="266.55" height="12" fill="#4568A1" />
+  <rect x="459.40" y="393" width="40.56" height="2" fill="#142E4B" />
+  <rect x="458.40" y="387" width="2.00" height="14" fill="#142E4B" />
+  <rect x="498.96" y="387" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="478.55" cy="394" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="400" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">63.46</text>
+  <text x="1053" y="400" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1.00×</text>
+  <text x="1174" y="400" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="439" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">2</text>
+  <rect x="212.00" y="427" width="151.30" height="12" fill="#4568A1" />
+  <rect x="352.74" y="432" width="37.95" height="2" fill="#142E4B" />
+  <rect x="351.74" y="426" width="2.00" height="14" fill="#142E4B" />
+  <rect x="389.69" y="426" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="363.30" cy="433" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="439" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">36.02</text>
+  <text x="1053" y="439" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1.76×</text>
+  <text x="1174" y="439" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="478" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">3</text>
+  <rect x="212.00" y="466" width="97.51" height="12" fill="#4568A1" />
+  <rect x="301.51" y="471" width="50.84" height="2" fill="#142E4B" />
+  <rect x="300.51" y="465" width="2.00" height="14" fill="#142E4B" />
+  <rect x="351.35" y="465" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="309.51" cy="472" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="478" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">23.22</text>
+  <text x="1053" y="478" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.73×</text>
+  <text x="1174" y="478" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="517" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">4</text>
+  <rect x="212.00" y="505" width="95.28" height="12" fill="#4568A1" />
+  <rect x="293.70" y="510" width="29.28" height="2" fill="#142E4B" />
+  <rect x="292.70" y="504" width="2.00" height="14" fill="#142E4B" />
+  <rect x="321.98" y="504" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="307.28" cy="511" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="517" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">22.69</text>
+  <text x="1053" y="517" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.80×</text>
+  <text x="1174" y="517" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="556" fill="#00746B" font-size="18" font-weight="700" text-anchor="middle">5</text>
+  <rect x="212.00" y="544" width="81.44" height="12" fill="#00746B" />
+  <rect x="292.38" y="549" width="23.46" height="2" fill="#142E4B" />
+  <rect x="291.38" y="543" width="2.00" height="14" fill="#142E4B" />
+  <rect x="314.84" y="543" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="293.44" cy="550" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="556" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">19.39</text>
+  <text x="1053" y="556" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">3.27×</text>
+  <text x="1174" y="556" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">3 / 3</text>
+  <rect x="32.00" y="577" width="1176.00" height="1" fill="#DCE5EB" />
+  <text x="72" y="689.5" fill="#142E4B" font-size="20" font-weight="700" text-anchor="middle">20 家</text>
+  <text x="155" y="611" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">1</text>
+  <rect x="212.00" y="599" width="572.01" height="12" fill="#4568A1" />
+  <rect x="701.61" y="604" width="138.49" height="2" fill="#142E4B" />
+  <rect x="700.61" y="598" width="2.00" height="14" fill="#142E4B" />
+  <rect x="839.11" y="598" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="784.01" cy="605" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="611" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">136.19</text>
+  <text x="1053" y="611" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">1.00×</text>
+  <text x="1174" y="611" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="650" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">2</text>
+  <rect x="212.00" y="638" width="277.41" height="12" fill="#4568A1" />
+  <rect x="484.25" y="643" width="143.28" height="2" fill="#142E4B" />
+  <rect x="483.25" y="637" width="2.00" height="14" fill="#142E4B" />
+  <rect x="626.53" y="637" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="489.41" cy="644" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="650" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">66.05</text>
+  <text x="1053" y="650" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.06×</text>
+  <text x="1174" y="650" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="689" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">3</text>
+  <rect x="212.00" y="677" width="204.31" height="12" fill="#4568A1" />
+  <rect x="411.35" y="682" width="51.85" height="2" fill="#142E4B" />
+  <rect x="410.35" y="676" width="2.00" height="14" fill="#142E4B" />
+  <rect x="462.19" y="676" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="416.31" cy="683" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="689" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">48.65</text>
+  <text x="1053" y="689" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">2.80×</text>
+  <text x="1174" y="689" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="728" fill="#142E4B" font-size="18" font-weight="400" text-anchor="middle">4</text>
+  <rect x="212.00" y="716" width="177.20" height="12" fill="#4568A1" />
+  <rect x="383.28" y="721" width="38.24" height="2" fill="#142E4B" />
+  <rect x="382.28" y="715" width="2.00" height="14" fill="#142E4B" />
+  <rect x="420.52" y="715" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="389.20" cy="722" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="728" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">42.19</text>
+  <text x="1053" y="728" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">3.23×</text>
+  <text x="1174" y="728" fill="#142E4B" font-size="17" font-weight="400" text-anchor="middle">0 / 3</text>
+  <text x="155" y="767" fill="#00746B" font-size="18" font-weight="700" text-anchor="middle">5</text>
+  <rect x="212.00" y="755" width="157.65" height="12" fill="#00746B" />
+  <rect x="358.30" y="760" width="36.32" height="2" fill="#142E4B" />
+  <rect x="357.30" y="754" width="2.00" height="14" fill="#142E4B" />
+  <rect x="393.62" y="754" width="2.00" height="14" fill="#142E4B" />
+  <circle cx="369.65" cy="761" r="4" fill="white" stroke="#142E4B" stroke-width="2" />
+  <text x="924" y="767" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">37.54</text>
+  <text x="1053" y="767" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">3.63×</text>
+  <text x="1174" y="767" fill="#00746B" font-size="17" font-weight="700" text-anchor="middle">3 / 3</text>
+  <rect x="32.00" y="799" width="1176.00" height="1" fill="#DCE5EB" />
+  <text x="32" y="835" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">只计预热后的服务端范围证明验证。各规模分别固定同一批输入，圆点为耗时中位数。</text>
+</svg>
