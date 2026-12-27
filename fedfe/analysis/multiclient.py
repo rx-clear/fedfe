@@ -68,7 +68,8 @@ def check_round(row, t, cfg, weights, trace, *, order=None, admission=None):
     n = len(weights)
     case = cfg["cases"][t-1]
     check_admission(row, admission or cfg.get("admission", "batch"), cfg["verify_workers"])
-    offline = {"all_on": 0, "drop20": n // 5, "repair": n - 3}[case]
+    offline = {"all_on": 0, "drop20": n // 5, "drop40": 2*n // 5,
+               "drop60": 3*n // 5, "repair": n - 3}[case]
     check(row["dataset"] == cfg["dataset"] and row["mode"] == "end_to_end" and
           int(row["clients"]) == n and row["case"] == case and row["iteration"] == t and
           row["order"] == (t if order is None else order),
@@ -81,14 +82,22 @@ def check_round(row, t, cfg, weights, trace, *, order=None, admission=None):
     check(row["quantization"] == "dynamic" and int(row["scale"]) in (64, 128, 256, 512)
           and int(row["clipped_coordinates"]) == 0 and
           0 <= int(row["max_abs_before_clip"]) <= int(row["limit"]) == 31, "Encoding")
-    check(row["before_model"] == trace[t-1]["model_hash"] and
-          row["after_model"] == trace[t]["model_hash"] and
-          all(float(row[k]) == float(trace[t][k]) for k in METRICS), "Model or metric mismatch")
+    check(row["before_model"] == trace[t-1]["model_hash"], "Initial model mismatch")
+    if row["outcome"] == "confirmed":
+        check(row["after_model"] == trace[t]["model_hash"] and
+              all(float(row[k]) == float(trace[t][k]) for k in METRICS), "Model or metric mismatch")
+        decryption = row["decryption_ms"]
+    else:
+        # A threshold stop has no decoded sum, model update or evaluation.
+        absent = ("after_model", "accepted_weight", "verified_rows", "synthesis_ms", "key_check_ms",
+                  "decryption_ms", "ct_per_client_B", "proof_per_client_B", *METRICS)
+        check(all(row[k] == "" for k in absent), "Unexpected result after threshold stop")
+        decryption = 0
     check(all(math.isfinite(v) and v >= 0 for k, v in row.items() if k.endswith("_ms") and v != "")
           and 0 < row["client_crypto_median_ms"] <= row["client_crypto_max_ms"] <= row["upload_ms"]
           and 0 < row["client_train_max_ms"] <= row["training_ms"]
           and row["upload_ms"] + row["verification_and_freeze_ms"] + row["recovery_ms"]
-          + row["decryption_ms"] + row["preparation_ms"] <= row["session_ms"]
+          + decryption + row["preparation_ms"] <= row["session_ms"]
           and row["session_ms"] + row["training_ms"] <= row["round_ms"] + 1e-6,
           "Training timing")
     # After recovery each responder gets one stats request and sends two float64 timings.

@@ -15,6 +15,7 @@
 | 加密份额目录通信优化 | `multiclient --directory compact` | [配对差值](results/directory/comparison.csv) · [通信量图](results/directory/comparison.svg) | [原版和按接收方分发的对照](docs/DIRECTORY.md) |
 | 批量验收与流水线验收 | `compute` | [均值和标准差](results/compute/summary.csv) · [配对差值](results/compute/paired.csv) · [耗时图](results/compute/compute.svg) | [计时与复现](docs/COMPUTE.md) |
 | 客户端规模与验证进程数 | `worker-grid` | [进程数建议](results/worker_grid/choices.csv) · [耗时图](results/worker_grid/grid.svg) | [交叉实验](docs/WORKER_GRID.md) |
+| 验收后掉线与加密恢复 | `dropout-grid` | [分组结果](results/dropout_grid/summary.csv) · [恢复开销图](results/dropout_grid/grid.svg) | [客户端规模与掉线率](docs/DROPOUT_GRID.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
 
 ## 快速开始
@@ -32,7 +33,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核 11 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute` 和 `audit-worker-grid` 默认只依赖 Python 标准库。
+`audit` 复核 12 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid` 和 `audit-dropout-grid` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -104,6 +105,15 @@ python -m fedfe audit-compute runs/compute --replay --export runs/compute --plot
 ```sh
 python -S -m fedfe audit-worker-grid
 python -S -m fedfe worker-grid --plan
+```
+
+### 测量验收后的掉线恢复
+
+`dropout-grid` 先验收全部提交并冻结名单，再让 0%、20%、40%、60% 的客户端关闭连接。5、10、20 家客户端各自按四种掉线率重复 3 次。成功恢复和低于门限时的停止通知分开统计。详见[实验结果与复现方法](docs/DROPOUT_GRID.md)。
+
+```sh
+python -S -m fedfe audit-dropout-grid
+python -S -m fedfe dropout-grid --plan
 ```
 
 ## 读懂实验结果

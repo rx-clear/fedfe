@@ -1,0 +1,16 @@
+{
+  "status": "PASS",
+  "groups": 12,
+  "attempts": 36,
+  "commits": 33,
+  "threshold_stops": 3,
+  "paired_recoveries": 24,
+  "verified_uploads": 420,
+  "coordinates_checked": 528,
+  "max_abs_error": 0,
+  "sessions_sha256": {
+    "5": "fffb423f520d0de95f23f8b4438c7fcfd86aec921cc6091d82addd3f5fed5025",
+    "10": "26c918aa9dae5e7c451994147910b1dc7da51a59a1a2c68a743e2d18bd63d7f5",
+    "20": "6cf1735f831aa5af33a0c7c99a7daf2cdb8762b2d3e97929b97a03befba40b82"
+  }
+}

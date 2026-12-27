@@ -17,6 +17,8 @@ COMMANDS = {
     "audit-directory": ("fedfe.analysis.directory", "Compare signed directory traffic over TLS"),
     "compute": ("experiments.compute", "Repeat matched batch and pipelined TLS admissions"),
     "audit-compute": ("fedfe.analysis.compute", "Recompute paired compute-stage statistics"),
+    "dropout-grid": ("experiments.dropout_grid", "Measure post-freeze dropout across TLS training cohorts"),
+    "audit-dropout-grid": ("fedfe.analysis.dropout_grid", "Audit recovery, threshold stops and paired costs"),
     "worker-grid": ("experiments.worker_grid", "Time verification pools on live TLS training batches"),
     "audit-worker-grid": ("fedfe.analysis.worker_grid", "Check worker timings and matched training inputs"),
     "scaling": ("experiments.scaling", "Measure server verification scaling"),

@@ -34,6 +34,9 @@ _ROSTER_LOCK = Lock()
 
 
 def case_parameters(case, count):
+    if case in ('drop40','drop60'):
+        require(count in (5,10,20),'Expected a supported training cohort')
+        return (count, count * (2 if case=='drop40' else 3) // 5, 0, 0)
     if case in ('all_on','drop20','repair'):
         # A separate stress case forces one retransmission with exactly T responders.
         return (count, {'all_on':0,'drop20':count//5,'repair':count-T}[case],
@@ -340,7 +343,7 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
                proof_per_client_B=len(pkgs[S[0]][0][3][1]))
     return out
 
-def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None,admission=None):
+def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None,admission=None,*,record_abort=False):
     U=P.U
     f=FIX[ds] if training is None else training.fixture
     P.DIM=f['dim'];P.SCALE=f['scale']
@@ -461,10 +464,16 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         row['measured_phases_tls_B']=sum(row[k+'_tls_B'] for k in ('preparation','submission','recovery'))
         row['session_tag']=digest('audit',sid).hex()[:24]
         if training is not None:
-            require(vec is not None,'Training cannot commit without recovery')
+            # Only independent benchmark attempts may record a threshold stop.
+            # A normal training run must still terminate without a recovered sum.
+            require(vec is not None or (record_abort and m-n_off<T and row['outcome']=='below_threshold'),
+                    'Training cannot commit without recovery')
             row['round_ms']=ms(started)
             wire.metrics(row,'round',wire.minus(wire.snapshot(ch),initial))
-            training.commit(aggregate,row)
+            if vec is not None:
+                training.commit(aggregate,row)
+            else:
+                row.update(before_model=f['model_hash'])
             # Only serialized lengths leave this process. Compute after the timed interval.
             def size(value):
                 return len(msgpack.packb(value,use_bin_type=True))
