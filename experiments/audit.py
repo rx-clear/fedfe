@@ -6,6 +6,7 @@ import tempfile
 from pathlib import Path
 
 from fedfe.paths import RESULTS
+from experiments import protocols
 
 
 def main():
@@ -51,3 +52,5 @@ def main():
         print("PASS convergence")
         fixed_updates.audit()
         print("PASS fixed_updates")
+        protocols.audit()
+        print("PASS protocols")

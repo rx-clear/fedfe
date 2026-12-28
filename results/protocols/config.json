@@ -1,0 +1,12 @@
+{
+  "repeat": 30,
+  "clients": 5,
+  "preflight_absent": [
+    0,
+    1
+  ],
+  "warmup": 1,
+  "python": "3.12.16",
+  "cryptography": "50.0.0",
+  "fixture_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a"
+}
