@@ -11,7 +11,7 @@
 | 训练前掉线 | `dropout` | [分组指标](results/paper/dropout.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
 | 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 固定成功更新 50 次，四种方法 | `fixed-updates` | [论文主表](results/fixed_updates/tables.md) · [补足更新前后](results/fixed_updates/changes.svg) · [配对区间](results/fixed_updates/paired.csv) | [公平性实验](docs/FIXED_UPDATES.md) |
-| 聚合协议对照 | `protocols` | [NoEnc 与成对掩码](results/protocols/summary.csv) | [六种候选方案及测量范围](docs/PROTOCOLS.md) |
+| 聚合协议对照 | `protocols` | [NoEnc 与成对掩码](results/protocols/summary.csv) | [Lepcat 论文表 I 与本仓库的测量范围](docs/PROTOCOLS.md) |
 | FedFE 单方案重试 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
