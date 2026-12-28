@@ -12,7 +12,7 @@ from experiments import protocols
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     from fedfe.analysis import (
-        analyse, analysis_compare, compute, convergence, directory, dropaudit, dropout_grid, fixed_updates,
+        aggregation, analyse, analysis_compare, compute, convergence, directory, dropaudit, dropout_grid, fixed_updates,
         multiclient, retryaudit, scaling,
         verification, verify, worker_grid,
     )
@@ -54,3 +54,5 @@ def main():
         print("PASS fixed_updates")
         protocols.audit()
         print("PASS protocols")
+        aggregation.audit()
+        print("PASS aggregation")

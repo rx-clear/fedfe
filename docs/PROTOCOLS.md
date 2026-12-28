@@ -2,6 +2,8 @@
 
 [固定更新次数实验](FIXED_UPDATES.md)比较训练方法。这里把共享层和量化后的客户端更新固定下来，比较传输、保护和汇总这些更新的开销。两类实验分别报告，避免把共享参数量的差异归因于加密。
 
+新实验在 600 次成功更新和 6 组公开首轮输入上核对聚合输出。见[实测结果和通信估算](AGGREGATION.md)。本页保留此前成对掩码小实验的配置和数据。
+
 ## 六种方案的出处
 
 Qian 等人在 [Decentralized Multi-Client Functional Encryption for Inner Product With Applications to Federated Learning](https://doi.org/10.1109/TDSC.2024.3386357)（IEEE Transactions on Dependable and Secure Computing, 2024, 21(6), 5781–5796）中将去中心化多客户端内积函数加密（DMCFE-IP）用于跨机构联邦学习，方案名为 **Lepcat**。第 IV 节介绍方案，第 V 节表 I 比较 BatchCrypt、HybridAlpha、Masking、CryptoFE、Lepcat 和 NoEnc。Lepcat 是该文提出的方案，FedFE (Ours) 是本仓库的方案。
@@ -11,11 +13,11 @@ Qian 等人在 [Decentralized Multi-Client Functional Encryption for Inner Produ
 | 方案 | 对照意义 | 当前证据与范围 |
 |---|---|---|
 | NoEnc | 无加密、无掩码的明文参照 | 本仓库已测。按样本量预加权，每个坐标使用 32 位整数 |
-| [Masking](https://research.google/pubs/practical-secure-aggregation-for-privacy-preserving-machine-learning/) | 表 I 引用的 Bonawitz 等人安全聚合协议，见原文参考文献 [28] | 完整协议未复现。本仓库单列 `Masking-pairwise`，固定参与名单，仅测成对掩码求和 |
-| [BatchCrypt](https://www.usenix.org/conference/atc20/presentation/zhang-chengliang) | 批量编码与同态加密 | 已定位[作者代码](https://github.com/marcoszh/BatchCrypt)，尚未接入。需记录打包位宽、量化和裁剪配置，并把原论文配置与本仓库的无裁剪条件分开报告 |
-| [HybridAlpha](https://research.ibm.com/publications/hybridalpha-an-efficient-approach-for-privacy-preserving-federated-learning) | 用函数加密实现安全多方计算 | 已定位论文，未实测。需明确密钥机构、函数密钥发放、参与名单和掉线阶段 |
-| [CryptoFE](https://doi.org/10.1109/GLOBECOM48099.2022.10001080) | 多客户端函数加密聚合 | 已定位论文，未实测。需对齐权重、精度、密钥服务和解密成本 |
-| [Lepcat](https://doi.org/10.1109/TDSC.2024.3386357) | 支持客户端掉线的去中心化多客户端函数加密聚合 | 已核对原论文，尚未实现或实测。比较时需按掉线发生的阶段对齐参与名单与权重 |
+| [Masking](https://research.google/pubs/practical-secure-aggregation-for-privacy-preserving-machine-learning/) | 表 I 引用的 Bonawitz 等人安全聚合协议，见原文参考文献 [28] | 新实验测成对与个人掩码、签名和秘密分享。下方旧实验 `Masking-pairwise` 仅测成对掩码求和 |
+| [BatchCrypt](https://www.usenix.org/conference/atc20/presentation/zhang-chengliang) | 批量编码与同态加密 | 已测无裁剪的 Paillier 打包组件。与[原作者实现](https://github.com/marcoszh/BatchCrypt)的训练管线不同 |
+| [HybridAlpha](https://research.ibm.com/publications/hybridalpha-an-efficient-approach-for-privacy-preserving-federated-learning) | 用函数加密实现安全多方计算 | 已测多输入函数加密的群元素输出，仅验证编码一致性 |
+| [CryptoFE](https://doi.org/10.1109/GLOBECOM48099.2022.10001080) | 多客户端函数加密聚合 | 采用 Lepcat 表 II 的通信总量公式。原版计时留空，另测独立的 DCR-MCFE 参照 |
+| [Lepcat](https://doi.org/10.1109/TDSC.2024.3386357) | 支持客户端掉线的去中心化多客户端函数加密聚合 | 已测基于第 IV 节的打包、掩码和去中心化密钥份额聚合，未测中途掉线 |
 | FedFE (Ours) | 量化更新、范围检查、加密聚合和验收后恢复 | 已有[完整 TLS 会话](RECOVERY.md)和[验收后掉线实验](DROPOUT_GRID.md)。下方两项只计本地聚合，不能与完整会话直接计算加速比 |
 
 ## 对齐论文实验时要区分的条件

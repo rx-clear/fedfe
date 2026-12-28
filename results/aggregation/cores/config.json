@@ -1,0 +1,22 @@
+{
+  "seed": 101,
+  "updates": 50,
+  "rates": [
+    20,
+    40
+  ],
+  "fixture_round": 1,
+  "warmup_per_worker": 1,
+  "bits": 2048,
+  "workers": 5,
+  "setup_ns": 637645326,
+  "python": "3.12.16",
+  "versions": {
+    "gmpy2": "2.2.1",
+    "phe": "1.5.0",
+    "pycryptodome": "3.23.0",
+    "PyNaCl": "1.6.2",
+    "cryptography": "50.0.0"
+  },
+  "fixture_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a"
+}

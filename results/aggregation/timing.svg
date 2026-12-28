@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1040" height="480" viewBox="0 0 1040 480">
+<title>单机聚合组件每次成功更新的耗时中位数，单位毫秒</title>
+<rect width="1040" height="480" fill="#f8fafc"/>
+<g font-family="sans-serif" font-size="15" fill="#153650">
+<text x="26" y="38" font-size="24" font-weight="bold">每次成功更新的聚合耗时</text>
+<text x="26" y="66" >单机组件中位数（毫秒，对数轴）    每种维度 300 次更新    掉线率 20% 和 40% 合并</text>
+<text x="885" y="100" text-anchor="end" fill="#006c99" font-weight="bold">●  16 维</text>
+<text x="1009" y="100" text-anchor="end" fill="#b24511" font-weight="bold">◆  160 维</text>
+<path d="M248.0 110v298" stroke="#cedce6"/>
+<text x="248.0" y="100" text-anchor="middle" fill="#496780">0.01</text>
+<path d="M350.4 110v298" stroke="#cedce6"/>
+<text x="350.4" y="100" text-anchor="middle" fill="#496780">0.1</text>
+<path d="M452.8 110v298" stroke="#cedce6"/>
+<text x="452.8" y="100" text-anchor="middle" fill="#496780">1</text>
+<path d="M555.2 110v298" stroke="#cedce6"/>
+<text x="555.2" y="100" text-anchor="middle" fill="#496780">10</text>
+<path d="M657.6 110v298" stroke="#cedce6"/>
+<text x="657.6" y="100" text-anchor="middle" fill="#496780">100</text>
+<path d="M760.0 110v298" stroke="#cedce6"/>
+<text x="760.0" y="100" text-anchor="middle" fill="#496780">1000</text>
+<text x="26" y="140" font-weight="bold">NoEnc</text>
+<path d="M312.7 135H380.0" stroke="#96aebf" stroke-width="3"/>
+<circle cx="312.7" cy="135" r="7" fill="#006c99"/>
+<path d="M380.0 127l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="140" text-anchor="end" fill="#006c99" font-family="monospace">0.043</text>
+<text x="1009" y="140" text-anchor="end" fill="#b24511" font-family="monospace">0.194</text>
+<text x="26" y="190" font-weight="bold">Masking</text>
+<path d="M601.5 185H608.5" stroke="#96aebf" stroke-width="3"/>
+<circle cx="601.5" cy="185" r="7" fill="#006c99"/>
+<path d="M608.5 177l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="190" text-anchor="end" fill="#006c99" font-family="monospace">28.348</text>
+<text x="1009" y="190" text-anchor="end" fill="#b24511" font-family="monospace">33.136</text>
+<text x="26" y="240" font-weight="bold">BatchCrypt-packed</text>
+<path d="M657.0 235H688.9" stroke="#96aebf" stroke-width="3"/>
+<circle cx="657.0" cy="235" r="7" fill="#006c99"/>
+<path d="M688.9 227l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="240" text-anchor="end" fill="#006c99" font-family="monospace">98.730</text>
+<text x="1009" y="240" text-anchor="end" fill="#b24511" font-family="monospace">201.925</text>
+<text x="26" y="290" font-weight="bold">Lepcat-packed</text>
+<path d="M722.8 285H721.6" stroke="#96aebf" stroke-width="3"/>
+<circle cx="722.8" cy="285" r="7" fill="#006c99"/>
+<path d="M721.6 277l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="290" text-anchor="end" fill="#006c99" font-family="monospace">433.070</text>
+<text x="1009" y="290" text-anchor="end" fill="#b24511" font-family="monospace">421.514</text>
+<text x="26" y="340" font-weight="bold">DCR-MCFE-reference</text>
+<path d="M718.0 335H750.7" stroke="#96aebf" stroke-width="3"/>
+<circle cx="718.0" cy="335" r="7" fill="#006c99"/>
+<path d="M750.7 327l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="340" text-anchor="end" fill="#006c99" font-family="monospace">388.727</text>
+<text x="1009" y="340" text-anchor="end" fill="#b24511" font-family="monospace">811.504</text>
+<text x="26" y="390" font-weight="bold">HybridAlpha-encoded</text>
+<path d="M643.9 385H747.6" stroke="#96aebf" stroke-width="3"/>
+<circle cx="643.9" cy="385" r="7" fill="#006c99"/>
+<path d="M747.6 377l8 8-8 8-8-8Z" fill="#b24511"/>
+<text x="885" y="390" text-anchor="end" fill="#006c99" font-family="monospace">73.480</text>
+<text x="1009" y="390" text-anchor="end" fill="#b24511" font-family="monospace">756.471</text>
+<text x="26" y="437" >HybridAlpha 仅核对编码结果。DCR-MCFE 为单独的参照，CryptoFE 原版未计时。</text>
+<text x="26" y="461" >各组件的计算范围有差异。图中不含训练、网络和 FedFE 完整 TLS 会话。</text>
+</g></svg>

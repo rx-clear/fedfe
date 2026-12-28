@@ -1,0 +1,5 @@
+-r requirements.txt
+gmpy2==2.2.1
+phe==1.5.0
+pycryptodome==3.23.0
+PyNaCl==1.6.2
