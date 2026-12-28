@@ -1,0 +1,505 @@
+dataset,eval_split,drop_pct,target,metric,method,reference,contrast,n_pairs,delta_pp,ci95_low_pp,ci95_high_pp,wins,ties,losses
+BreastMNIST,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,2.051282,-1.771903,5.874467,4,3,3
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,6.153846,0.792176,11.515516,8,1,1
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,3.974359,-1.075842,9.02456,7,0,3
+BreastMNIST,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,2.051282,-1.771903,5.874467,4,3,3
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-16.282051,-20.13276,-12.431343,0,0,10
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-17.282051,-21.658014,-12.906088,0,0,10
+BreastMNIST,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,8.475424,-0.032997,16.983845,6,2,2
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,18.666609,7.614973,29.718246,9,0,1
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,10.414281,3.549508,17.279055,8,0,2
+BreastMNIST,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,2.051282,-1.722696,5.82526,4,4,2
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,6.282051,0.996748,11.567354,9,0,1
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,4.102564,-1.13567,9.340799,7,1,2
+BreastMNIST,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,2.051282,-1.722696,5.82526,4,4,2
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-16.153846,-19.944626,-12.363066,0,0,10
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-17.153846,-21.757327,-12.550366,0,0,10
+BreastMNIST,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,8.693159,0.675164,16.711154,6,3,1
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,18.928606,8.078744,29.778468,9,0,1
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,10.458543,3.400208,17.516878,8,0,2
+BreastMNIST,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.769231,-0.004156,1.542618,6,3,1
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,-2.179487,-3.800028,-0.558946,0,4,6
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,-3.076923,-5.020034,-1.133812,0,2,8
+BreastMNIST,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.282051,-0.889094,1.453197,8,1,1
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-2.051282,-5.021531,0.918967,4,1,5
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-1.282051,-3.951357,1.387255,4,0,6
+BreastMNIST,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,1.458454,0.150392,2.766517,6,3,1
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,-2.174021,-3.857425,-0.490617,0,2,8
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,-3.40938,-5.179031,-1.639729,0,1,9
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,-0.128205,-1.457244,1.200834,1,7,2
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.051282,-0.459918,2.562482,7,1,2
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.223096,-1.154223,1.600414,2,5,3
+BreastMNIST,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.794872,-4.43177,0.842027,2,3,5
+BreastMNIST,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.794872,-4.43177,0.842027,2,3,5
+BreastMNIST,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-2.01977,-7.420634,3.381094,4,2,4
+BreastMNIST,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-1.923077,-4.665945,0.819791,2,2,6
+BreastMNIST,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-1.923077,-4.665945,0.819791,2,2,6
+BreastMNIST,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.064032,-7.223113,3.09505,4,2,4
+BreastMNIST,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.25641,-0.32363,0.836451,3,6,1
+BreastMNIST,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.358974,-1.051793,0.333844,3,3,4
+BreastMNIST,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,0.319638,-0.428301,1.067577,4,5,1
+BreastMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.641026,-1.805127,0.523076,2,4,4
+BreastMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.076923,-3.114236,3.268082,3,2,5
+BreastMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.045065,-1.410789,1.500918,3,3,4
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,-0.896947,-6.874403,5.080509,4,0,6
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-0.534351,-6.272749,5.204047,5,0,5
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,0.610687,-7.226896,8.44827,5,0,5
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,-0.896947,-6.874403,5.080509,4,0,6
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-18.122137,-22.144363,-14.099911,0,0,10
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-15.580153,-24.816858,-6.343448,1,0,9
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,2.582996,-9.244286,14.410278,4,0,6
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,-1.013373,-15.592831,13.566084,5,0,5
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,-2.202822,-15.022778,10.617135,5,0,5
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,0.534351,-7.806272,8.874974,6,0,4
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,0.343511,-4.716807,5.40383,4,0,6
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,0.057252,-6.412646,6.52715,4,0,6
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,0.534351,-7.806272,8.874974,6,0,4
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-17.244275,-22.034945,-12.453605,0,0,10
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-16.133588,-25.796278,-6.470898,1,0,9
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,5.102484,-10.038963,20.243931,6,0,4
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,1.322549,-11.175805,13.820903,5,0,5
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,-2.386388,-13.68623,8.913455,4,0,6
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,-2.232824,-3.919686,-0.545963,2,0,8
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,-1.316794,-6.931395,4.297808,5,0,5
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.164122,-4.271322,6.599566,5,0,5
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,-1.328244,-6.648766,3.992278,4,0,6
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-1.20229,-4.796465,2.391885,3,0,7
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,1.770992,-6.606911,10.148896,4,0,6
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,-4.390849,-10.240132,1.458434,3,0,7
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,-3.222798,-17.404958,10.959362,6,0,4
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,2.561599,-12.170971,17.294168,6,0,4
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.248092,-3.784304,4.280487,4,0,6
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.645038,-3.541889,6.831966,5,0,5
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.393548,-10.767938,13.555034,4,0,6
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.908397,-9.352794,5.536,6,0,4
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.908397,-9.352794,5.536,6,0,4
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.293623,-10.09881,7.511563,5,0,5
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.576336,-9.174965,4.022293,5,0,5
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.576336,-9.174965,4.022293,5,0,5
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.924543,-11.941147,6.092062,5,0,5
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-2.5,-5.55905,0.55905,2,1,7
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.259542,-6.045896,6.56498,5,0,5
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-6.38829,-14.656691,1.880111,2,0,8
+PneumoniaMNIST,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.343511,-1.926147,2.61317,6,0,4
+PneumoniaMNIST,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.790076,-4.032427,5.61258,6,0,4
+PneumoniaMNIST,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-1.148454,-8.475922,6.179015,6,0,4
+VesselMNIST3D,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,-0.104712,-0.529916,0.320492,3,4,3
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,1.727749,-0.222779,3.678276,7,0,3
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,1.937173,-0.037181,3.911527,7,1,2
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,-0.104712,-0.529916,0.320492,3,4,3
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-14.942408,-19.789841,-10.094976,0,0,10
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-14.900524,-20.166052,-9.634995,0,0,10
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,0.753699,-2.315786,3.823184,4,1,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,11.556501,4.994107,18.118894,9,0,1
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,11.268623,3.6626,18.874645,8,0,2
+VesselMNIST3D,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,-0.104712,-0.448884,0.239459,2,5,3
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,1.727749,-0.222779,3.678276,7,0,3
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,1.937173,0.051654,3.822691,7,1,2
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,-0.104712,-0.448884,0.239459,2,5,3
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-14.942408,-19.789841,-10.094976,0,0,10
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-14.900524,-20.135773,-9.665274,0,0,10
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,1.002473,-1.559329,3.564275,4,1,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,11.556501,4.994107,18.118894,9,0,1
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,11.019849,3.76346,18.276238,8,0,2
+VesselMNIST3D,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.209424,-0.381446,0.800294,4,3,3
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.52356,-1.272625,0.225505,2,3,5
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.628272,-1.699316,0.442771,2,3,5
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.136126,-0.27118,0.543431,5,1,4
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-1.706806,-3.05005,-0.363562,1,1,8
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-1.905759,-2.728443,-1.083075,0,0,10
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,2.52168,0.042864,5.000496,6,2,2
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,2.08409,-0.064996,4.233176,7,1,2
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,0.028231,-3.052789,3.10925,5,1,4
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.104712,-0.053205,0.262629,2,8,0
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,-0.062827,-0.542073,0.416418,2,3,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.465821,-0.919872,1.851513,3,6,1
+VesselMNIST3D,validation,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.209424,-0.571257,0.152409,2,3,5
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.209424,-0.571257,0.152409,2,3,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.575922,-3.436973,2.28513,1,3,6
+VesselMNIST3D,validation,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.209424,-0.471299,0.052451,1,4,5
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.209424,-0.471299,0.052451,1,4,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.327148,-2.715214,2.060918,1,3,6
+VesselMNIST3D,validation,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.209424,-0.525258,0.106409,1,5,4
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.052356,-0.202888,0.3076,3,2,5
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.806023,-1.947205,0.335159,1,5,4
+VesselMNIST3D,validation,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.0,-0.0,0.0,0,10,0
+VesselMNIST3D,validation,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.146597,-0.433901,0.140707,2,4,4
+VesselMNIST3D,validation,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.156669,-0.19774,0.511078,1,9,0
+MNIST,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.571,1.256416,1.885584,10,0,0
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-1.989,-2.800736,-1.177264,1,0,9
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,-1.315,-1.973882,-0.656118,1,0,9
+MNIST,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.571,1.256416,1.885584,10,0,0
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-34.0392,-36.994241,-31.084159,0,0,10
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-31.9058,-34.729609,-29.081991,0,0,10
+MNIST,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.635128,1.306963,1.963292,10,0,0
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,-1.982679,-2.84026,-1.125098,1,0,9
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,-1.291443,-1.970644,-0.612242,1,0,9
+MNIST,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,1.587,1.258783,1.915217,10,0,0
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,-1.932,-2.750547,-1.113453,1,0,9
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,-1.274,-1.932251,-0.615749,1,0,9
+MNIST,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,1.587,1.258783,1.915217,10,0,0
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-33.9822,-36.926678,-31.037722,0,0,10
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-31.8648,-34.687463,-29.042137,0,0,10
+MNIST,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,1.652633,1.312181,1.993085,10,0,0
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,-1.922827,-2.787011,-1.058643,1,0,9
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,-1.249096,-1.927668,-0.570523,1,0,9
+MNIST,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,2.82,2.195191,3.444809,10,0,0
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,1.755,1.042006,2.467994,9,0,1
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.18,0.805546,1.554454,10,0,0
+MNIST,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,3.958,3.161504,4.754496,10,0,0
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,0.2102,-1.368904,1.789304,7,0,3
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.0434,-1.044514,0.957714,7,0,3
+MNIST,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,2.931036,2.316417,3.545656,10,0,0
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,1.841494,1.126104,2.556884,10,0,0
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,1.236821,0.857754,1.615889,10,0,0
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.245,1.926789,2.563211,10,0,0
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,3.7044,3.256248,4.152552,10,0,0
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.326364,2.008784,2.643943,10,0,0
+MNIST,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.083,-0.163373,-0.002627,2,1,7
+MNIST,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.083,-0.163373,-0.002627,2,1,7
+MNIST,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.093968,-0.179023,-0.008912,2,0,8
+MNIST,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.077,-0.153383,-0.000617,2,0,8
+MNIST,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.077,-0.153383,-0.000617,2,0,8
+MNIST,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.087605,-0.17047,-0.00474,1,0,9
+MNIST,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.369,-0.473237,-0.264763,0,0,10
+MNIST,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.4202,-0.69838,-0.14202,1,0,9
+MNIST,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.383609,-0.490337,-0.276882,0,0,10
+MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.495,-0.592284,-0.397716,0,0,10
+MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.8472,-1.020926,-0.673474,0,0,10
+MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.516226,-0.619716,-0.412735,0,0,10
+Fashion-MNIST,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.919,1.301676,2.536324,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,5.22,3.705593,6.734407,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,4.735,3.617805,5.852195,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.919,1.301676,2.536324,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-25.1474,-27.440043,-22.854757,0,0,10
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-24.547,-26.947613,-22.146387,0,0,10
+Fashion-MNIST,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,2.345561,1.350222,3.340899,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,6.074858,4.145463,8.004254,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,5.222952,4.032895,6.41301,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,1.931,1.327669,2.534331,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,5.291,3.78174,6.80026,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,4.794,3.666611,5.921389,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,1.931,1.327669,2.534331,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-25.0764,-27.366616,-22.786184,0,0,10
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-24.488,-26.881262,-22.094738,0,0,10
+Fashion-MNIST,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,2.367919,1.385169,3.35067,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,6.161709,4.23472,8.088698,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,5.287444,4.090844,6.484045,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,1.521,1.295075,1.746925,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,1.232,0.889644,1.574356,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.145,0.812802,1.477198,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,2.5954,2.125054,3.065746,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.189,-1.256282,0.878282,3,0,7
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.265,-1.27541,0.74541,4,0,6
+Fashion-MNIST,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,1.594409,1.338605,1.850213,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,1.292484,0.883994,1.700974,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,1.191729,0.808425,1.575033,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.434,1.237999,1.630001,10,0,0
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.5194,2.165368,2.873432,10,0,0
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.493655,1.260877,1.726432,10,0,0
+Fashion-MNIST,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.212,-0.432689,0.008689,3,0,7
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.212,-0.432689,0.008689,3,0,7
+Fashion-MNIST,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.168427,-0.613035,0.27618,3,0,7
+Fashion-MNIST,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.22,-0.435136,-0.004864,3,0,7
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.22,-0.435136,-0.004864,3,0,7
+Fashion-MNIST,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.174927,-0.613656,0.263802,3,0,7
+Fashion-MNIST,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.202,-0.246712,-0.157288,0,0,10
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.3676,-0.503119,-0.232081,0,0,10
+Fashion-MNIST,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.213824,-0.251969,-0.175678,0,0,10
+Fashion-MNIST,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.426,-0.488654,-0.363346,0,0,10
+Fashion-MNIST,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.7034,-0.869407,-0.537393,0,0,10
+Fashion-MNIST,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.438914,-0.506542,-0.371286,0,0,10
+CIFAR-10,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.366,-0.426886,3.158886,5,0,5
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,14.345,11.348033,17.341967,10,0,0
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,13.954,9.936978,17.971022,10,0,0
+CIFAR-10,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.366,-0.426886,3.158886,5,0,5
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-7.7286,-9.14043,-6.31677,0,0,10
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-8.7656,-10.30353,-7.22767,0,0,10
+CIFAR-10,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,1.605224,-1.43659,4.647039,7,0,3
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,15.831105,12.543506,19.118704,10,0,0
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,15.281377,10.524019,20.038736,10,0,0
+CIFAR-10,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,2.272,0.205256,4.338744,8,0,2
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,16.857,14.339892,19.374108,10,0,0
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,15.56,10.790806,20.329194,10,0,0
+CIFAR-10,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,2.272,0.205256,4.338744,8,0,2
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-5.2166,-6.816151,-3.617049,0,0,10
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-7.1596,-9.167118,-5.152082,0,0,10
+CIFAR-10,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,2.798741,-0.577874,6.175357,7,0,3
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,19.37376,16.415856,22.331664,10,0,0
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,17.630516,11.896441,23.364591,10,0,0
+CIFAR-10,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,-0.678,-2.329742,0.973742,4,0,6
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,0.62,-1.122837,2.362837,6,0,4
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,2.273,-0.117513,4.663513,7,0,3
+CIFAR-10,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.1896,-0.700366,1.079566,6,0,4
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,0.2252,-0.80759,1.25799,6,0,4
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,0.3646,-0.893742,1.622942,5,0,5
+CIFAR-10,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,-0.645392,-2.916932,1.626148,4,0,6
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,1.244872,-1.102761,3.592505,6,0,4
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,2.945762,-0.309255,6.200778,7,0,3
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.975,-0.207768,2.157768,7,0,3
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.329,-0.387636,1.045636,7,0,3
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.055497,-0.773285,2.884279,6,0,4
+CIFAR-10,test,20,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.096,-3.127919,0.935919,3,0,7
+CIFAR-10,test,20,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.096,-3.127919,0.935919,3,0,7
+CIFAR-10,test,20,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-1.953311,-4.27437,0.367748,2,0,8
+CIFAR-10,test,20,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.676,-4.858362,-0.493638,2,0,8
+CIFAR-10,test,20,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.676,-4.858362,-0.493638,2,0,8
+CIFAR-10,test,20,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-3.264086,-6.498584,-0.029588,2,0,8
+CIFAR-10,test,20,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.777,-2.81658,1.26258,4,0,6
+CIFAR-10,test,20,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.2758,-1.586878,1.035278,5,0,5
+CIFAR-10,test,20,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-1.052227,-3.912392,1.807938,4,0,6
+CIFAR-10,test,20,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.246,-1.802428,1.310428,5,0,5
+CIFAR-10,test,20,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.4788,-1.10985,0.15225,3,0,7
+CIFAR-10,test,20,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.382351,-2.549618,1.784917,4,0,6
+BreastMNIST,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,4.358974,2.188662,6.529286,7,3,0
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,8.589744,3.069194,14.110293,9,1,0
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,5.769231,-0.499649,12.03811,6,0,4
+BreastMNIST,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,4.358974,2.188662,6.529286,7,3,0
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-14.717949,-18.367238,-11.06866,0,0,10
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-16.487179,-21.657208,-11.317151,0,0,10
+BreastMNIST,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,15.804463,8.826571,22.782356,8,2,0
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,27.449713,16.469642,38.429784,10,0,0
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,14.499759,3.552435,25.447083,9,0,1
+BreastMNIST,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,4.358974,2.188662,6.529286,7,3,0
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,8.589744,3.069194,14.110293,9,1,0
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,5.769231,-0.499649,12.03811,6,0,4
+BreastMNIST,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,4.358974,2.188662,6.529286,7,3,0
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-14.717949,-18.367238,-11.06866,0,0,10
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-16.487179,-21.657208,-11.317151,0,0,10
+BreastMNIST,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,15.804463,8.826571,22.782356,8,2,0
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,27.449713,16.469642,38.429784,10,0,0
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,14.499759,3.552435,25.447083,9,0,1
+BreastMNIST,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,2.820513,0.945946,4.695079,8,1,1
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,-1.153846,-3.060543,0.752851,2,4,4
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,-2.435897,-4.529496,-0.342299,1,1,8
+BreastMNIST,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,3.948718,2.157363,5.740073,9,1,0
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.794872,-2.654321,1.064577,4,2,4
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-2.153846,-5.079969,0.772277,3,1,6
+BreastMNIST,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,4.169213,1.28947,7.048956,8,1,1
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,-1.391735,-3.84167,1.0582,2,3,5
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,-2.706438,-4.670524,-0.742353,1,1,8
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.538462,-1.481711,4.558635,3,5,2
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.589744,-0.253769,5.433256,7,1,2
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.854509,-2.193478,7.902497,3,3,4
+BreastMNIST,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-3.205128,-5.198101,-1.212155,0,2,8
+BreastMNIST,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-3.205128,-5.198101,-1.212155,0,2,8
+BreastMNIST,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-5.968264,-11.817587,-0.118941,1,1,8
+BreastMNIST,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-3.205128,-5.198101,-1.212155,0,2,8
+BreastMNIST,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-3.205128,-5.198101,-1.212155,0,2,8
+BreastMNIST,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-5.968264,-11.817587,-0.118941,1,1,8
+BreastMNIST,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.0,-0.864673,0.864673,2,5,3
+BreastMNIST,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.102564,-0.378719,0.17359,2,2,6
+BreastMNIST,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.24632,-1.365987,0.873346,2,5,3
+BreastMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.25641,-2.27501,1.762189,3,4,3
+BreastMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.538462,-5.443109,4.366186,3,2,5
+BreastMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.182048,-1.515137,1.879233,3,3,4
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,7.328244,-2.633179,17.289667,8,1,1
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,7.003817,2.091659,11.915975,9,0,1
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,-1.316794,-11.569617,8.936029,5,0,5
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,7.328244,-2.633179,17.289667,8,1,1
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-14.717557,-21.846759,-7.588355,0,0,10
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-19.965649,-28.347508,-11.583789,0,0,10
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,24.674113,7.358184,41.990041,8,1,1
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,24.397188,11.916489,36.877888,9,0,1
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,-1.141462,-16.008983,13.726059,5,0,5
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.396947,-0.92771,17.721603,8,1,1
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,7.824427,3.242971,12.405884,9,0,1
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,-1.564885,-11.229735,8.099964,5,0,5
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.396947,-0.92771,17.721603,8,1,1
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-13.896947,-20.998737,-6.795156,0,0,10
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-20.21374,-28.456234,-11.971247,0,0,10
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,26.998826,10.537317,43.460335,8,1,1
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,27.149133,15.401873,38.896393,8,0,2
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,-0.714231,-15.315729,13.887266,5,0,5
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,2.21374,-3.59403,8.021511,7,0,3
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,0.534351,-2.118935,3.187638,5,2,3
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,-2.671756,-9.238849,3.895337,2,0,8
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,2.980916,-5.265509,11.227341,8,0,2
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-1.083969,-6.614902,4.446963,4,1,5
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-1.984733,-11.0625,7.093034,3,0,7
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,6.461501,-0.612301,13.535304,8,0,2
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,3.229804,-2.923037,9.382645,6,2,2
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,-4.096235,-11.702454,3.509984,3,0,7
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,-0.992366,-4.986449,3.001717,5,0,5
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,2.080153,-4.823602,8.983907,6,0,4
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,-0.864538,-6.112026,4.38295,5,0,5
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-3.034351,-11.753373,5.68467,6,0,4
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-3.034351,-11.753373,5.68467,6,0,4
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-3.306665,-17.889806,11.276475,6,0,4
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-4.007634,-12.126117,4.11085,5,0,5
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-4.007634,-12.126117,4.11085,5,0,5
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-5.548381,-18.694906,7.598143,5,0,5
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-1.717557,-7.678691,4.243577,4,0,6
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-1.496183,-10.313289,7.320923,6,0,4
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.682139,-9.81529,8.451012,3,0,7
+PneumoniaMNIST,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-2.709924,-6.766256,1.346409,2,1,7
+PneumoniaMNIST,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-4.721374,-11.139015,1.696267,5,0,5
+PneumoniaMNIST,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-2.100136,-9.77226,5.571987,3,1,6
+VesselMNIST3D,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,0.994764,0.71841,1.271119,10,0,0
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,2.303665,0.17618,4.43115,7,1,2
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,1.937173,0.059939,3.814407,8,0,2
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,0.994764,0.71841,1.271119,10,0,0
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-14.628272,-20.120625,-9.135919,0,0,10
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-14.848168,-19.768712,-9.927623,0,0,10
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,10.529536,7.102446,13.956625,10,0,0
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,19.430931,12.646892,26.214971,10,0,0
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,10.423337,4.266212,16.580463,9,0,1
+VesselMNIST3D,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,0.994764,0.71841,1.271119,10,0,0
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,2.303665,0.17618,4.43115,7,1,2
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,1.937173,0.059939,3.814407,8,0,2
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,0.994764,0.71841,1.271119,10,0,0
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-14.628272,-20.120625,-9.135919,0,0,10
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-14.848168,-19.768712,-9.927623,0,0,10
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,10.529536,7.102446,13.956625,10,0,0
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,19.430931,12.646892,26.214971,10,0,0
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,10.423337,4.266212,16.580463,9,0,1
+VesselMNIST3D,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,1.04712,0.200386,1.893855,8,1,1
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.471204,-1.187292,0.244883,2,4,4
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.890052,-2.113907,0.333802,2,2,6
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,0.722513,-0.576082,2.021108,8,0,2
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-2.0,-4.258941,0.258941,2,0,8
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-1.947644,-2.743676,-1.151612,0,0,10
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,8.007849,2.634588,13.381111,9,1,0
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,5.367583,0.779874,9.955293,8,1,1
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,-1.118324,-5.02854,2.791892,5,1,4
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.628272,-0.196077,1.452622,8,1,1
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,0.774869,-0.613631,2.163369,6,0,4
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,1.521942,-1.206674,4.250558,7,1,2
+VesselMNIST3D,validation,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.209424,-0.683174,0.264326,2,3,5
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.209424,-0.683174,0.264326,2,3,5
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,0.093679,-1.558492,1.74585,4,3,3
+VesselMNIST3D,validation,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.209424,-0.683174,0.264326,2,3,5
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.209424,-0.683174,0.264326,2,3,5
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,0.093679,-1.558492,1.74585,4,3,3
+VesselMNIST3D,validation,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.052356,-0.396041,0.500753,2,5,3
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,0.146597,-0.120465,0.413658,6,1,3
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,0.164846,-1.707705,2.037398,2,4,4
+VesselMNIST3D,validation,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,0.0,-0.0,0.0,0,10,0
+VesselMNIST3D,validation,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.094241,-0.342552,0.15407,3,5,2
+VesselMNIST3D,validation,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.019016,-0.580135,0.542103,1,8,1
+MNIST,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,9.568,8.022171,11.113829,10,0,0
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-4.471,-5.805023,-3.136977,0,0,10
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,-1.531,-2.161926,-0.900074,1,0,9
+MNIST,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,9.568,8.022171,11.113829,10,0,0
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-38.9162,-41.02526,-36.80714,0,0,10
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-32.3518,-35.317108,-29.386492,0,0,10
+MNIST,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,10.632753,8.665511,12.599995,10,0,0
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,-4.104149,-5.505995,-2.702304,0,0,10
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,-1.541409,-2.178125,-0.904693,1,0,9
+MNIST,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,9.611,8.063474,11.158526,10,0,0
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,-4.376,-5.703566,-3.048434,0,0,10
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,-1.479,-2.105013,-0.852987,1,0,9
+MNIST,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,9.611,8.063474,11.158526,10,0,0
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-38.8212,-40.933318,-36.709082,0,0,10
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-32.2998,-35.266991,-29.332609,0,0,10
+MNIST,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,10.688404,8.721269,12.65554,10,0,0
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,-3.993304,-5.386696,-2.599913,1,0,9
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,-1.486215,-2.116756,-0.855675,1,0,9
+MNIST,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,13.938,11.926223,15.949777,10,0,0
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,2.583,1.500274,3.665726,10,0,0
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.153,0.736792,1.569208,10,0,0
+MNIST,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,15.8582,14.072779,17.643621,10,0,0
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.476,-2.598734,1.646734,5,0,5
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.2018,-1.283911,0.880311,6,0,4
+MNIST,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,14.694516,12.758078,16.630954,10,0,0
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,2.712304,1.569719,3.854889,10,0,0
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,1.213281,0.789326,1.637236,10,0,0
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,12.508,10.297042,14.718958,10,0,0
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,16.1324,13.79214,18.47266,10,0,0
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,13.195493,11.048478,15.342508,10,0,0
+MNIST,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.046,-0.228013,0.136013,5,0,5
+MNIST,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.046,-0.228013,0.136013,5,0,5
+MNIST,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.026159,-0.215578,0.163261,5,0,5
+MNIST,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.051,-0.240609,0.138609,6,0,4
+MNIST,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.051,-0.240609,0.138609,6,0,4
+MNIST,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.032643,-0.229807,0.164521,6,0,4
+MNIST,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.521,-0.668473,-0.373527,0,0,10
+MNIST,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.6708,-1.017894,-0.323706,1,0,9
+MNIST,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.542227,-0.698955,-0.385499,0,0,10
+MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.674,-0.805092,-0.542908,0,0,10
+MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-1.2562,-1.423554,-1.088846,0,0,10
+MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.698383,-0.843597,-0.553169,0,0,10
+Fashion-MNIST,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,8.732,7.753324,9.710676,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,5.758,3.531755,7.984245,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,4.893,4.007908,5.778092,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,8.732,7.753324,9.710676,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-27.2706,-29.428386,-25.112814,0,0,10
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-24.5818,-27.026407,-22.137193,0,0,10
+Fashion-MNIST,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,11.495651,10.049038,12.942263,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,8.575615,6.156971,10.994259,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,5.272732,4.122351,6.423113,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.748,7.778975,9.717025,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,5.828,3.616603,8.039397,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,4.947,4.059374,5.834626,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.748,7.778975,9.717025,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-27.2006,-29.36828,-25.03292,0,0,10
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-24.5278,-26.97344,-22.08216,0,0,10
+Fashion-MNIST,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,11.5372,10.087199,12.987201,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,8.673629,6.262051,11.085207,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,5.329197,4.171459,6.486935,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,8.195,6.22262,10.16738,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,1.463,0.77789,2.14811,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.135,0.7458,1.5242,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,11.3456,9.021964,13.669236,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,-0.4728,-1.48763,0.54203,4,0,6
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,-0.3976,-1.581336,0.786136,4,0,6
+Fashion-MNIST,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,8.693975,6.561115,10.826834,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,1.686364,0.912812,2.459915,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,1.185157,0.748808,1.621505,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,7.867,6.215429,9.518571,10,0,0
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,11.4208,9.570071,13.271529,10,0,0
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,8.192768,6.480822,9.904714,10,0,0
+Fashion-MNIST,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.471,-0.983616,0.041616,1,0,9
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.471,-0.983616,0.041616,1,0,9
+Fashion-MNIST,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-0.308709,-1.016027,0.398609,6,0,4
+Fashion-MNIST,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.474,-0.982404,0.034404,2,0,8
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.474,-0.982404,0.034404,2,0,8
+Fashion-MNIST,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-0.307181,-1.008542,0.394179,5,0,5
+Fashion-MNIST,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.293,-0.428017,-0.157983,0,0,10
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.5288,-0.735189,-0.322411,0,0,10
+Fashion-MNIST,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.297753,-0.435745,-0.15976,0,0,10
+Fashion-MNIST,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.527,-0.626526,-0.427474,0,0,10
+Fashion-MNIST,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.9972,-1.168726,-0.825674,0,0,10
+Fashion-MNIST,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.529416,-0.636933,-0.421898,0,0,10
+CIFAR-10,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,7.45,5.658958,9.241042,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,contacts,10,18.569,15.751895,21.386105,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedAvg,updates,10,15.437,12.364896,18.509104,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_contacts,10,7.45,5.658958,9.241042,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,contacts,10,-2.4228,-4.198122,-0.647478,1,0,9
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedAvg,updates,10,-6.6756,-8.363783,-4.987417,0,0,10
+CIFAR-10,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_contacts,10,8.631112,6.182798,11.079425,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,contacts,10,21.274411,18.745293,23.803529,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedAvg,updates,10,18.603077,15.133658,22.072497,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.44,6.016337,10.863663,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedProx,contacts,10,19.072,16.355366,21.788634,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedProx,updates,10,14.95,12.106703,17.793297,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_contacts,10,8.44,6.016337,10.863663,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,contacts,10,-1.9198,-4.080999,0.241399,2,0,8
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedProx,updates,10,-7.1626,-9.140837,-5.184363,0,0,10
+CIFAR-10,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_contacts,10,10.062366,6.931916,13.192816,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,contacts,10,22.001653,20.016355,23.986951,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedProx,updates,10,17.899064,14.820924,20.977204,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,5.762,2.601416,8.922584,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedRep,contacts,10,2.988,0.741798,5.234202,9,0,1
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedRep,updates,10,1.544,-0.527516,3.615516,7,0,3
+CIFAR-10,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_contacts,10,3.4902,2.349128,4.631272,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,contacts,10,1.2334,0.654066,1.812734,9,0,1
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedRep,updates,10,0.9404,-0.141914,2.022714,8,0,2
+CIFAR-10,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_contacts,10,8.42045,4.891604,11.949297,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,contacts,10,4.833138,2.357173,7.309103,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedRep,updates,10,2.372465,-0.333665,5.078595,7,0,3
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,4.318,2.886751,5.749249,10,0,0
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,3.1972,2.123426,4.270974,10,0,0
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_contacts,10,5.959777,3.704654,8.214901,10,0,0
+CIFAR-10,test,40,50,accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-2.946,-4.576708,-1.315292,1,0,9
+CIFAR-10,test,40,50,common_accuracy_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-2.946,-4.576708,-1.315292,1,0,9
+CIFAR-10,test,40,50,macro_f1_pct,FedAvg,FedAvg,updates_minus_no_drop,10,-5.446181,-7.907104,-2.985259,1,0,9
+CIFAR-10,test,40,50,accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.433,-5.08471,0.21871,3,0,7
+CIFAR-10,test,40,50,common_accuracy_pct,FedProx,FedProx,updates_minus_no_drop,10,-2.433,-5.08471,0.21871,3,0,7
+CIFAR-10,test,40,50,macro_f1_pct,FedProx,FedProx,updates_minus_no_drop,10,-3.703805,-7.557977,0.150367,2,0,8
+CIFAR-10,test,40,50,accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.415,-2.867874,2.037874,2,0,8
+CIFAR-10,test,40,50,common_accuracy_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.6116,-1.729794,0.506594,2,0,8
+CIFAR-10,test,40,50,macro_f1_pct,FedRep,FedRep,updates_minus_no_drop,10,-0.650101,-4.29432,2.994118,4,0,6
+CIFAR-10,test,40,50,accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.613,-2.206347,0.980347,4,0,6
+CIFAR-10,test,40,50,common_accuracy_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.2388,-1.180449,0.702849,4,0,6
+CIFAR-10,test,40,50,macro_f1_pct,FedFE (Ours),FedFE (Ours),updates_minus_no_drop,10,-0.553521,-2.443963,1.33692,5,0,5

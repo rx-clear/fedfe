@@ -11,7 +11,7 @@ from fedfe.paths import RESULTS
 def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     from fedfe.analysis import (
-        analyse, analysis_compare, compute, convergence, directory, dropaudit, dropout_grid,
+        analyse, analysis_compare, compute, convergence, directory, dropaudit, dropout_grid, fixed_updates,
         multiclient, retryaudit, scaling,
         verification, verify, worker_grid,
     )
@@ -49,3 +49,5 @@ def main():
         print("PASS dropout_grid")
         convergence.audit(RESULTS / "convergence", published=True)
         print("PASS convergence")
+        fixed_updates.audit()
+        print("PASS fixed_updates")

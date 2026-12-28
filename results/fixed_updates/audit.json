@@ -1,0 +1,40 @@
+{
+  "status": "PASS",
+  "target": 50,
+  "rates": [
+    20,
+    40
+  ],
+  "schedules": 20,
+  "trajectories": 480,
+  "successful_updates": 24000,
+  "contacts": 53040,
+  "matched_contacts": 480,
+  "matched_retry_endpoints": 120,
+  "raw_sha256": {
+    "20/BreastMNIST/rounds.csv": "47e15ac3f369dae499cd18a97ce95427029574f1d7307c7d0cf5cd609be5dc0f",
+    "20/BreastMNIST/endpoints.csv": "df95a9aa7378ce0b7ac94046ca3750424385d57817ac08a3d388da53f623fa0f",
+    "20/PneumoniaMNIST/rounds.csv": "1c6bdf5b5df866cd9069670e850c15385128f9f390a17285208aa031fcff72c6",
+    "20/PneumoniaMNIST/endpoints.csv": "054e575847133de903f9d6bdfbb8c5ebc991fb2caa4ab8e9f057bd55f8e60c69",
+    "20/VesselMNIST3D/rounds.csv": "39dab8d069f6d9f3b998241b3fa0377b9e0224815a2f66cb4729a74bcd0b109b",
+    "20/VesselMNIST3D/endpoints.csv": "54205ba698f6b211ad44dc4fd0050f6209ee0d8bb5ae8d935b4e2a88a4f8b889",
+    "20/MNIST/rounds.csv": "8a9114ba768e04a36a7492ff9a2fab8f7a438e2b72f5bfbef4ba1b4ea8f21bb7",
+    "20/MNIST/endpoints.csv": "5675e18a8a4dbbb6ceee90081590d4f16010e14349913864b737c45d6243d5a1",
+    "20/Fashion-MNIST/rounds.csv": "a07dbcfb7b0c777e43dacb4febfff7dd7e5571c77d386c37a26c486000423500",
+    "20/Fashion-MNIST/endpoints.csv": "1773b940833eaff336b9d26b8740e044e866bc28c1a48a7b032e71ec002ef5ed",
+    "20/CIFAR-10/rounds.csv": "e9afd8ddfa25f4ae8db783778b631ef9c939be5c8e9c6da687ae6ee9e6a3eeed",
+    "20/CIFAR-10/endpoints.csv": "360be3be10cbca6f9c80d38dc1facccd7274a0336199ef10018a58cc45fb0f8f",
+    "40/BreastMNIST/rounds.csv": "496711752d83cc612ed4657a5e9bf4b14a688073e9db5c1b4c74cce9e60ab5a7",
+    "40/BreastMNIST/endpoints.csv": "2e5d3f1df28c0c7b116664bbb2852972c2c7ce7e515e706ba444964b9eee34d6",
+    "40/PneumoniaMNIST/rounds.csv": "9d9996b6905bc39028490dd1f928fd1bbbf66ad49dda1a4278eeaf389b925b7c",
+    "40/PneumoniaMNIST/endpoints.csv": "5144ce63cabf415e779d4b1792c3c478e59f96589ddefecd3d8842afe545a7c4",
+    "40/VesselMNIST3D/rounds.csv": "6f6a87e7abc98349458cdab5a268515d3cf0ce39d9663009d695e9d94a594753",
+    "40/VesselMNIST3D/endpoints.csv": "af7f8bb623ee254ba14e979bf5941bd8a1e7dae042044f76f2781f7c2866ba65",
+    "40/MNIST/rounds.csv": "34dd3716cc2c21884dc8d3ea594a6671073e1d1261b609e1433d4a368c7bd0b7",
+    "40/MNIST/endpoints.csv": "c24763167c8316bffaf467d60565f7636783365158557e21cbbcf8047d830a57",
+    "40/Fashion-MNIST/rounds.csv": "1736fc4684f23c31ed31d685256af71ba7061ecc7b05a77ea0c1b44e4548bfc5",
+    "40/Fashion-MNIST/endpoints.csv": "b85b90b69b1e987c9105149406b8e66fa789f47dad1c272b782ebfade3e88869",
+    "40/CIFAR-10/rounds.csv": "ad1db8812ce382fece66d0977dd2caade6dc99396184960da6bc14f41c528b6a",
+    "40/CIFAR-10/endpoints.csv": "e31e6b3e365d2cf66ddaad63a7658fdacd01b3ef6c4d5a894cfb7643f456efaa"
+  }
+}

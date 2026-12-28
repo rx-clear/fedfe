@@ -1,0 +1,40 @@
+{
+  "datasets": [
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D",
+    "MNIST",
+    "Fashion-MNIST",
+    "CIFAR-10"
+  ],
+  "seeds": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110
+  ],
+  "rate": 20,
+  "target": 50,
+  "cap": 2000,
+  "workers": 5,
+  "methods": [
+    "FedAvg",
+    "FedProx",
+    "FedRep",
+    "Dynamic5"
+  ],
+  "scenario": "preflight_unavailable",
+  "clients": 5,
+  "quorum": 4,
+  "alpha": 0.5,
+  "mu": 0.1,
+  "no_clipping": true,
+  "numpy": "2.3.5",
+  "payload": "native_dense_int8_profile_v1"
+}

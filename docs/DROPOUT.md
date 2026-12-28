@@ -22,6 +22,8 @@ python -m fedfe audit-dropout runs/dropout-demo --datasets BreastMNIST
 
 每次联系后的准确率、首次达标以及上下行模型载荷见[随机掉线下的收敛实验](CONVERGENCE.md)。该实验复用 0% 到 50% 的在线名单，并增加 60% 一档。
 
+要比较四种方法各自成功更新 50 次后的表现，见[固定成功更新次数的公平性实验](FIXED_UPDATES.md)。该实验在 20% 和 40% 掉线率下逐种子配对，沿用上面的在线名单。
+
 ## 重试实验
 
 [重试结果](../results/retry/summary.csv)仅包含 FedFE (Ours)。固定每家掉线概率为 20%，对同一轨迹分别记录第 50 次联系和第 50 次成功更新的指标。以下命令复用上面的掉线对照。

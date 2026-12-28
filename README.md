@@ -10,7 +10,8 @@
 | FedAvg、FedProx、FedRep 等 | `baselines` | [指标](results/paper/baselines.csv) · [配对差值](results/baselines/paired.csv) | [基线设计](docs/BASELINES.md) |
 | 训练前掉线 | `dropout` | [分组指标](results/paper/dropout.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
 | 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
-| 重试至成功更新 50 次 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
+| 固定成功更新 50 次，四种方法 | `fixed-updates` | [论文主表](results/fixed_updates/tables.md) · [补足更新前后](results/fixed_updates/changes.svg) · [配对区间](results/fixed_updates/paired.csv) | [公平性实验](docs/FIXED_UPDATES.md) |
+| FedFE 单方案重试 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
 | 验证可扩展性 | `scaling` | [三项对照](results/scaling/summary.csv) · [耗时图](results/scaling/scaling.svg) | [测量边界与重跑](docs/SCALING.md) |
@@ -38,7 +39,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核 13 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid` 和 `audit-dropout-grid` 默认只依赖 Python 标准库。
+`audit` 复核 14 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid` 和 `audit-dropout-grid` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 
@@ -119,6 +120,15 @@ python -S -m fedfe worker-grid --plan
 ```sh
 python -S -m fedfe convergence --plan
 python -m fedfe audit-convergence
+```
+
+### 按成功更新次数对齐训练
+
+[固定更新实验](docs/FIXED_UPDATES.md)让四种方法在相同的在线名单下训练，达到 50 次成功更新才停止。每个种子同时保留第 50 次联系的成绩。可对照 20% 和 40% 掉线率下的[主表](results/fixed_updates/tables.md)，查看准确率、宏平均 F1、联系次数和明文模型载荷。
+
+```sh
+python -S -m fedfe fixed-updates --plan
+python -m fedfe audit-fixed-updates
 ```
 
 ### 测量验收后的掉线恢复
