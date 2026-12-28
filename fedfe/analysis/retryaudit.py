@@ -2,6 +2,7 @@
 import argparse, json
 from pathlib import Path
 from fedfe.analysis.workspace import analysis_dir
+from fedfe.analysis.paper_tables import FEDFE_LABEL
 import numpy as np
 import pandas as pd
 from scipy.stats import t
@@ -64,6 +65,7 @@ def retry_audit(retries,main):
     summary=dict(status='PASS',max_replay_delta_pp=table.replay_vs_main_max_abs_pp.max(),
                  retry_trajectories=len(rows)//2,client_confusion_matrices_verified=2*len(matrix))
     (retries/'audit.json').write_text(json.dumps(summary,indent=2)+'\n')
+    print(FEDFE_LABEL)
     print(table[table.metric=='accuracy_pct'].round(4).to_string(index=False))
     print(summary)
 def main():

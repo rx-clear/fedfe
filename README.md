@@ -2,12 +2,14 @@
 
 本仓库收录联邦学习的动态范围检查、基线比较、客户端掉线和加密聚合实验。训练与复核分开运行。已有结果随仓库提供，离线复核无需下载原始图片。
 
+**FedFE (Ours)** 是本文在六数据集对照中使用的方案。它只共享分类权重，每轮动态选取量化范围，逐坐标检查更新，客户端不裁剪。FedAvg、FedProx 和 FedRep 是对照方法。这里的准确率与模型载荷来自明文模拟，加密训练和掉线恢复开销见[多客户端实测](docs/MULTICLIENT.md)与[TLS 恢复实验](docs/DROPOUT_GRID.md)。
+
 | 实验 | 运行入口 | 已发布结果 | 说明 |
 |---|---|---|---|
-| 动态与固定范围 | `dynamic`、`fixed` | [六数据集汇总](results/dynamic/summary.csv) | [范围策略和量化](docs/RANGE.md) |
-| FedAvg、FedProx、FedRep 等 | `baselines` | [指标](results/baselines/summary.csv) · [配对差值](results/baselines/paired.csv) | [基线设计](docs/BASELINES.md) |
-| 训练前掉线 | `dropout` | [分组指标](results/dropout/summary.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
-| 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/convergence/summary.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
+| 动态与固定范围 | `dynamic`、`fixed` | [六数据集汇总](results/paper/dynamic.csv) | [范围策略和量化](docs/RANGE.md) |
+| FedAvg、FedProx、FedRep 等 | `baselines` | [指标](results/paper/baselines.csv) · [配对差值](results/baselines/paired.csv) | [基线设计](docs/BASELINES.md) |
+| 训练前掉线 | `dropout` | [分组指标](results/paper/dropout.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
+| 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 重试至成功更新 50 次 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
 | 验收后掉线与密文补发 | `recovery` | [中文汇总](results/recovery/FedFE_Recovery.csv) · [完整会话](results/recovery/full_sessions.csv) | [TLS 测量边界](docs/RECOVERY.md) |
 | 服务端并行验收 | `legacy crypto`、`recovery --full` | [同批证明计时](results/verification/paired/crypto_rounds.csv) · [TLS 记录](results/verification/parallel/raw.csv) | [验证方法与复现](docs/VERIFICATION.md) |
@@ -18,6 +20,8 @@
 | 客户端规模与验证进程数 | `worker-grid` | [进程数建议](results/worker_grid/choices.csv) · [耗时图](results/worker_grid/grid.svg) | [交叉实验](docs/WORKER_GRID.md) |
 | 验收后掉线与加密恢复 | `dropout-grid` | [分组结果](results/dropout_grid/summary.csv) · [恢复开销图](results/dropout_grid/grid.svg) | [客户端规模与掉线率](docs/DROPOUT_GRID.md) |
 | WDBC、Digits 原始实验 | `legacy` | [原始记录](results/legacy/) · [历次复现](results/local_runs/) | [迁移说明](docs/MIGRATION.md) |
+
+[论文用表](results/paper/)中的 `FedFE (Ours)` 对应原始记录的 `Dynamic5`（范围实验中为 `dynamic5`）。`dynamic4` 单列为消融对照。用 `python -S -m fedfe paper-tables --out runs/paper` 可从四份 `summary.csv` 离线导出到新目录。只有 `method` 列的方案名变化，统计值与原表一致。
 
 ## 快速开始
 
@@ -110,7 +114,7 @@ python -S -m fedfe worker-grid --plan
 
 ### 对比随机掉线下的学习曲线
 
-`convergence` 比较 FedAvg、FedProx、FedRep 和 Dynamic5。在相同的随机在线名单下，跟踪每次联系后的准确率、首次达到共同目标的进度、更新完成率和累计模型载荷。安装仓库依赖后可直接复核[六个数据集的记录](docs/CONVERGENCE.md)，无需下载图片。
+`convergence` 比较 FedAvg、FedProx、FedRep 和 FedFE (Ours)。在相同的随机在线名单下，跟踪每次联系后的准确率、首次达到共同目标的进度、更新完成率和累计模型载荷。安装仓库依赖后可直接复核[六个数据集的记录](docs/CONVERGENCE.md)，无需下载图片。
 
 ```sh
 python -S -m fedfe convergence --plan

@@ -12,6 +12,7 @@ COMMANDS = {
     "dropout": ("experiments.droptrain", "Measure availability before training"),
     "convergence": ("experiments.convergence", "Trace paired learning curves and model payloads under dropout"),
     "audit-convergence": ("fedfe.analysis.convergence", "Audit per-contact accuracy, completion and payloads"),
+    "paper-tables": ("fedfe.analysis.paper_tables", "Export plaintext training tables with paper labels"),
     "retry": ("experiments.drop_retry", "Compare attempt and commit budgets"),
     "recovery": ("experiments.bench", "Benchmark post-acceptance recovery over TLS"),
     "multiclient": ("experiments.multiclient", "Train across 5, 10 or 20 clients over TLS"),

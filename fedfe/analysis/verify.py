@@ -1,6 +1,7 @@
 """Offline verification and summary for the six-dataset package."""
 from pathlib import Path
 from fedfe.analysis.workspace import analysis_dir
+from fedfe.analysis.paper_tables import method_label
 import argparse,json
 import numpy as np
 import pandas as pd
@@ -164,7 +165,8 @@ def audit(directory,fixed=None):
                 new_fixed_runs=int(v.loc[v.method.str.startswith('fixed'),'runs'].sum()),
                 new_confusion_matrices_checked=len(f[f.dataset.isin(NEW)]))
     (directory/'audit.json').write_text(json.dumps(report,indent=2)+'\n')
-    print(table[['dataset','method','completed','accepted_pct','accuracy_pct','macro_f1_pct','common_accuracy_pct']].round(3).to_string(index=False))
+    view = table.assign(method=table.method.map(method_label))
+    print(view[['dataset','method','completed','accepted_pct','accuracy_pct','macro_f1_pct','common_accuracy_pct']].round(3).to_string(index=False))
     print(report)
 def main():
     p=argparse.ArgumentParser(description=__doc__)

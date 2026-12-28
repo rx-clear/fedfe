@@ -2,17 +2,17 @@
   <title>联系 50 次后，各掉线率下的准确率</title>
   <rect x="0.00" y="0" width="1240.00" height="1038" fill="white" />
   <text x="31" y="43" fill="#142E4B" font-size="28" font-weight="700" text-anchor="start">联系 50 次后，各掉线率下的准确率</text>
-  <text x="1206" y="42" fill="#455E76" font-size="18" font-weight="600" text-anchor="end">FedFE    /    5 家客户端    ·    10 个种子</text>
+  <text x="1206" y="42" fill="#455E76" font-size="18" font-weight="600" text-anchor="end">明文模拟    /    5 家客户端    ·    10 个种子</text>
   <text x="31" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">纵轴为准确率，各图刻度不同</text>
   <text x="1206" y="87" fill="#455E76" font-size="16" font-weight="400" text-anchor="end">横轴为每家掉线概率</text>
-  <polyline points="343.00,81.00 375.00,81.00" fill="none" stroke="#2C568B" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
-  <text x="383" y="87" fill="#2C568B" font-size="16" font-weight="600" text-anchor="start">FedAvg</text>
-  <polyline points="487.00,81.00 519.00,81.00" fill="none" stroke="#B05113" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" />
-  <text x="527" y="87" fill="#B05113" font-size="16" font-weight="600" text-anchor="start">FedProx</text>
-  <polyline points="631.00,81.00 663.00,81.00" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
-  <text x="671" y="87" fill="#7955AA" font-size="16" font-weight="600" text-anchor="start">FedRep</text>
-  <polyline points="775.00,81.00 807.00,81.00" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
-  <text x="815" y="87" fill="#007567" font-size="16" font-weight="600" text-anchor="start">Dynamic5</text>
+  <polyline points="309.00,81.00 341.00,81.00" fill="none" stroke="#2C568B" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="349" y="87" fill="#2C568B" font-size="16" font-weight="600" text-anchor="start">FedAvg</text>
+  <polyline points="443.00,81.00 475.00,81.00" fill="none" stroke="#B05113" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="6 4" />
+  <text x="483" y="87" fill="#B05113" font-size="16" font-weight="600" text-anchor="start">FedProx</text>
+  <polyline points="577.00,81.00 609.00,81.00" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="617" y="87" fill="#7955AA" font-size="16" font-weight="600" text-anchor="start">FedRep</text>
+  <polyline points="711.00,81.00 743.00,81.00" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
+  <text x="751" y="87" fill="#007567" font-size="16" font-weight="600" text-anchor="start">FedFE (Ours)</text>
   <rect x="31.00" y="111" width="1175.00" height="1" fill="#DCE5EB" />
   <text x="36" y="151" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">MNIST</text>
   <text x="583" y="151" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">测试集</text>
@@ -46,7 +46,7 @@
   <circle cx="418.67" cy="219.86" r="2.8" fill="#B05113" />
   <circle cx="500.83" cy="244.83" r="2.8" fill="#B05113" />
   <circle cx="583.00" cy="296.44" r="2.8" fill="#B05113" />
-  <text x="180" y="398" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  53.8%</text>
+  <text x="171" y="398" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  53.8%</text>
   <polyline points="90.00,195.56 172.17,198.23 254.33,205.89 336.50,220.36 418.67,242.41 500.83,276.76 583.00,325.13" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="195.56" r="2.8" fill="#7955AA" />
   <circle cx="172.17" cy="198.23" r="2.8" fill="#7955AA" />
@@ -55,7 +55,7 @@
   <circle cx="418.67" cy="242.41" r="2.8" fill="#7955AA" />
   <circle cx="500.83" cy="276.76" r="2.8" fill="#7955AA" />
   <circle cx="583.00" cy="325.13" r="2.8" fill="#7955AA" />
-  <text x="322" y="398" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  44.9%</text>
+  <text x="304" y="398" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  44.9%</text>
   <polyline points="90.00,191.33 172.17,193.78 254.33,200.21 336.50,213.44 418.67,234.04 500.83,267.63 583.00,308.26" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="191.33" r="2.8" fill="#007567" />
   <circle cx="172.17" cy="193.78" r="2.8" fill="#007567" />
@@ -64,7 +64,7 @@
   <circle cx="418.67" cy="234.04" r="2.8" fill="#007567" />
   <circle cx="500.83" cy="267.63" r="2.8" fill="#007567" />
   <circle cx="583.00" cy="308.26" r="2.8" fill="#007567" />
-  <text x="464" y="398" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  50.1%</text>
+  <text x="437" y="398" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  50.1%</text>
   <text x="636" y="151" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">Fashion-MNIST</text>
   <text x="1183" y="151" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">测试集</text>
   <rect x="690.00" y="179" width="493.00" height="1" fill="#DCE5EB" />
@@ -97,7 +97,7 @@
   <circle cx="1018.67" cy="263.15" r="2.8" fill="#B05113" />
   <circle cx="1100.83" cy="284.40" r="2.8" fill="#B05113" />
   <circle cx="1183.00" cy="331.67" r="2.8" fill="#B05113" />
-  <text x="780" y="398" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  52.0%</text>
+  <text x="771" y="398" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  52.0%</text>
   <polyline points="690.00,203.66 772.17,205.79 854.33,211.64 936.50,223.03 1018.67,242.95 1100.83,276.92 1183.00,332.83" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="203.66" r="2.8" fill="#7955AA" />
   <circle cx="772.17" cy="205.79" r="2.8" fill="#7955AA" />
@@ -106,7 +106,7 @@
   <circle cx="1018.67" cy="242.95" r="2.8" fill="#7955AA" />
   <circle cx="1100.83" cy="276.92" r="2.8" fill="#7955AA" />
   <circle cx="1183.00" cy="332.83" r="2.8" fill="#7955AA" />
-  <text x="922" y="398" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  51.8%</text>
+  <text x="904" y="398" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  51.8%</text>
   <polyline points="690.00,197.32 772.17,200.12 854.33,205.93 936.50,216.31 1018.67,236.18 1100.83,268.53 1183.00,319.18" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="197.32" r="2.8" fill="#007567" />
   <circle cx="772.17" cy="200.12" r="2.8" fill="#007567" />
@@ -115,7 +115,7 @@
   <circle cx="1018.67" cy="236.18" r="2.8" fill="#007567" />
   <circle cx="1100.83" cy="268.53" r="2.8" fill="#007567" />
   <circle cx="1183.00" cy="319.18" r="2.8" fill="#007567" />
-  <text x="1064" y="398" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  54.7%</text>
+  <text x="1037" y="398" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  54.7%</text>
   <text x="36" y="435" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">CIFAR-10</text>
   <text x="583" y="435" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">测试集</text>
   <rect x="90.00" y="463" width="493.00" height="1" fill="#DCE5EB" />
@@ -148,7 +148,7 @@
   <circle cx="418.67" cy="598.66" r="2.8" fill="#B05113" />
   <circle cx="500.83" cy="601.11" r="2.8" fill="#B05113" />
   <circle cx="583.00" cy="615.50" r="2.8" fill="#B05113" />
-  <text x="180" y="682" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  12.1%</text>
+  <text x="171" y="682" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  12.1%</text>
   <polyline points="90.00,495.63 172.17,501.78 254.33,496.09 336.50,510.05 418.67,524.22 500.83,527.29 583.00,545.87" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="495.63" r="2.8" fill="#7955AA" />
   <circle cx="172.17" cy="501.78" r="2.8" fill="#7955AA" />
@@ -157,7 +157,7 @@
   <circle cx="418.67" cy="524.22" r="2.8" fill="#7955AA" />
   <circle cx="500.83" cy="527.29" r="2.8" fill="#7955AA" />
   <circle cx="583.00" cy="545.87" r="2.8" fill="#7955AA" />
-  <text x="322" y="682" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  27.1%</text>
+  <text x="304" y="682" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  27.1%</text>
   <polyline points="90.00,487.56 172.17,492.93 254.33,493.22 336.50,505.41 418.67,510.39 500.83,530.25 583.00,539.29" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="487.56" r="2.8" fill="#007567" />
   <circle cx="172.17" cy="492.93" r="2.8" fill="#007567" />
@@ -166,7 +166,7 @@
   <circle cx="418.67" cy="510.39" r="2.8" fill="#007567" />
   <circle cx="500.83" cy="530.25" r="2.8" fill="#007567" />
   <circle cx="583.00" cy="539.29" r="2.8" fill="#007567" />
-  <text x="464" y="682" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  28.5%</text>
+  <text x="437" y="682" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  28.5%</text>
   <text x="636" y="435" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">BreastMNIST</text>
   <text x="1183" y="435" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">验证集</text>
   <rect x="690.00" y="463" width="493.00" height="1" fill="#DCE5EB" />
@@ -199,7 +199,7 @@
   <circle cx="1018.67" cy="579.31" r="2.8" fill="#B05113" />
   <circle cx="1100.83" cy="599.04" r="2.8" fill="#B05113" />
   <circle cx="1183.00" cy="599.04" r="2.8" fill="#B05113" />
-  <text x="780" y="682" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  73.2%</text>
+  <text x="771" y="682" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  73.2%</text>
   <polyline points="690.00,477.54 772.17,477.54 854.33,481.69 936.50,483.77 1018.67,500.38 1100.83,506.62 1183.00,534.65" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="477.54" r="2.8" fill="#7955AA" />
   <circle cx="772.17" cy="477.54" r="2.8" fill="#7955AA" />
@@ -208,7 +208,7 @@
   <circle cx="1018.67" cy="500.38" r="2.8" fill="#7955AA" />
   <circle cx="1100.83" cy="506.62" r="2.8" fill="#7955AA" />
   <circle cx="1183.00" cy="534.65" r="2.8" fill="#7955AA" />
-  <text x="922" y="682" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  81.2%</text>
+  <text x="904" y="682" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  81.2%</text>
   <polyline points="690.00,495.19 772.17,487.92 854.33,499.35 936.50,502.46 1018.67,509.73 1100.83,502.46 1183.00,517.00" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="495.19" r="2.8" fill="#007567" />
   <circle cx="772.17" cy="487.92" r="2.8" fill="#007567" />
@@ -217,7 +217,7 @@
   <circle cx="1018.67" cy="509.73" r="2.8" fill="#007567" />
   <circle cx="1100.83" cy="502.46" r="2.8" fill="#007567" />
   <circle cx="1183.00" cy="517.00" r="2.8" fill="#007567" />
-  <text x="1064" y="682" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  83.3%</text>
+  <text x="1037" y="682" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  83.3%</text>
   <text x="36" y="719" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">PneumoniaMNIST</text>
   <text x="583" y="719" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">验证集</text>
   <rect x="90.00" y="747" width="493.00" height="1" fill="#DCE5EB" />
@@ -250,7 +250,7 @@
   <circle cx="418.67" cy="863.74" r="2.8" fill="#B05113" />
   <circle cx="500.83" cy="885.01" r="2.8" fill="#B05113" />
   <circle cx="583.00" cy="880.68" r="2.8" fill="#B05113" />
-  <text x="180" y="966" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  74.4%</text>
+  <text x="171" y="966" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  74.4%</text>
   <polyline points="90.00,791.02 172.17,795.85 254.33,792.76 336.50,806.61 418.67,816.50 500.83,820.70 583.00,835.54" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="791.02" r="2.8" fill="#7955AA" />
   <circle cx="172.17" cy="795.85" r="2.8" fill="#7955AA" />
@@ -259,7 +259,7 @@
   <circle cx="418.67" cy="816.50" r="2.8" fill="#7955AA" />
   <circle cx="500.83" cy="820.70" r="2.8" fill="#7955AA" />
   <circle cx="583.00" cy="835.54" r="2.8" fill="#7955AA" />
-  <text x="322" y="966" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  81.3%</text>
+  <text x="304" y="966" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  81.3%</text>
   <polyline points="90.00,801.91 172.17,803.14 254.33,801.29 336.50,811.18 418.67,813.04 500.83,824.54 583.00,832.70" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="90.00" cy="801.91" r="2.8" fill="#007567" />
   <circle cx="172.17" cy="803.14" r="2.8" fill="#007567" />
@@ -268,7 +268,7 @@
   <circle cx="418.67" cy="813.04" r="2.8" fill="#007567" />
   <circle cx="500.83" cy="824.54" r="2.8" fill="#007567" />
   <circle cx="583.00" cy="832.70" r="2.8" fill="#007567" />
-  <text x="464" y="966" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  81.8%</text>
+  <text x="437" y="966" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  81.8%</text>
   <text x="636" y="719" fill="#142E4B" font-size="20" font-weight="700" text-anchor="start">VesselMNIST3D</text>
   <text x="1183" y="719" fill="#455E76" font-size="15" font-weight="400" text-anchor="end">验证集</text>
   <rect x="690.00" y="747" width="493.00" height="1" fill="#DCE5EB" />
@@ -301,7 +301,7 @@
   <circle cx="1018.67" cy="845.81" r="2.8" fill="#B05113" />
   <circle cx="1100.83" cy="846.66" r="2.8" fill="#B05113" />
   <circle cx="1183.00" cy="853.45" r="2.8" fill="#B05113" />
-  <text x="780" y="966" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  88.4%</text>
+  <text x="771" y="966" fill="#B05113" font-size="14" font-weight="600" text-anchor="start">FedProx  88.4%</text>
   <polyline points="690.00,784.74 772.17,791.53 854.33,791.53 936.50,798.31 1018.67,800.86 1100.83,803.40 1183.00,815.28" fill="none" stroke="#7955AA" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="784.74" r="2.8" fill="#7955AA" />
   <circle cx="772.17" cy="791.53" r="2.8" fill="#7955AA" />
@@ -310,7 +310,7 @@
   <circle cx="1018.67" cy="800.86" r="2.8" fill="#7955AA" />
   <circle cx="1100.83" cy="803.40" r="2.8" fill="#7955AA" />
   <circle cx="1183.00" cy="815.28" r="2.8" fill="#7955AA" />
-  <text x="922" y="966" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  90.8%</text>
+  <text x="904" y="966" fill="#7955AA" font-size="14" font-weight="600" text-anchor="start">FedRep  90.8%</text>
   <polyline points="690.00,798.31 772.17,798.31 854.33,800.01 936.50,801.71 1018.67,808.49 1100.83,800.86 1183.00,855.99" fill="none" stroke="#007567" stroke-width="2.7" stroke-linejoin="round" stroke-linecap="round" />
   <circle cx="690.00" cy="798.31" r="2.8" fill="#007567" />
   <circle cx="772.17" cy="798.31" r="2.8" fill="#007567" />
@@ -319,7 +319,7 @@
   <circle cx="1018.67" cy="808.49" r="2.8" fill="#007567" />
   <circle cx="1100.83" cy="800.86" r="2.8" fill="#007567" />
   <circle cx="1183.00" cy="855.99" r="2.8" fill="#007567" />
-  <text x="1064" y="966" fill="#007567" font-size="14" font-weight="600" text-anchor="start">Dynamic5  88.3%</text>
+  <text x="1037" y="966" fill="#007567" font-size="14" font-weight="600" text-anchor="start">FedFE (Ours)  88.3%</text>
   <rect x="31.00" y="980" width="1175.00" height="1" fill="#DCE5EB" />
   <text x="31" y="1015" fill="#455E76" font-size="16" font-weight="400" text-anchor="start">每个点是各种子在分配给本地客户端的样本上的准确率均值。图下数字对应60% 掉线概率。</text>
 </svg>

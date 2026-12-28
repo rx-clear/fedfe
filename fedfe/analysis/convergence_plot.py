@@ -3,6 +3,7 @@ import math
 from xml.etree import ElementTree as ET
 
 from fedfe.analysis.convergence import METHODS, VISION
+from fedfe.analysis.paper_tables import method_label
 from fedfe.analysis.multiclient_plot import INK, MUTED, LINE, _chart, _write
 
 COLORS = {"FedAvg": "#2C568B", "FedProx": "#B05113", "FedRep": "#7955AA", "Dynamic5": "#007567"}
@@ -19,7 +20,7 @@ def draw(summary, curves, pct, path):
     bottom = 128 + 284 * math.ceil(len(names)/2)
     canvas, rect, text = _chart(path, title, bottom)
     text(31, 43, title, 28, INK, 700)
-    text(1206, 42, f"FedFE    /    5 家客户端    ·    {summary[0]['seeds']} 个种子", 18, MUTED, 600, "end")
+    text(1206, 42, f"明文模拟    /    5 家客户端    ·    {summary[0]['seeds']} 个种子", 18, MUTED, 600, "end")
     text(31, 87, "纵轴为准确率，各图刻度不同", 16, MUTED)
     text(1206, 87, "横轴为每家掉线概率" if by_rate else "横轴为累计联系次数，包含未更新的轮次",
          16, MUTED, anchor="end")
@@ -31,9 +32,9 @@ def draw(summary, curves, pct, path):
                       "stroke-linejoin": "round", "stroke-linecap": "round"}, **style)
 
     for j, method in enumerate(METHODS):
-        x = 343 + 144*j
+        x = 309 + 134*j
         line([(x, 81), (x+32, 81)], method)
-        text(x+40, 87, method, 16, COLORS[method], 600)
+        text(x+40, 87, method_label(method), 16, COLORS[method], 600)
     rect(31, 111, 1175, 1, LINE)
     for i, ds in enumerate(names):
         left, top = 90 + (i % 2)*600, 179 + (i//2)*284
@@ -60,7 +61,8 @@ def draw(summary, curves, pct, path):
             if by_rate:
                 for x, y in points:
                     ET.SubElement(canvas, "circle", cx=f"{x:.2f}", cy=f"{y:.2f}", r="2.8", fill=COLORS[method])
-            text(left-52+142*j, top+219, f"{method}  {vals[-1]:.1f}%", 14, COLORS[method], 600)
+            text(left-52+133*j, top+219, f"{method_label(method)}  {vals[-1]:.1f}%",
+                 14, COLORS[method], 600)
     rect(31, bottom, 1175, 1, LINE)
     label = f"{rates[-1]}% 掉线概率" if by_rate else f"第 {n} 次联系后"
     text(31, bottom+35, f"每个点是各种子在分配给本地客户端的样本上的准确率均值。图下数字对应{label}。", 16, MUTED)

@@ -1,6 +1,7 @@
 """Offline audit, strict-quorum results and independent outage budgets."""
 from pathlib import Path
 from fedfe.analysis.workspace import analysis_dir
+from fedfe.analysis.paper_tables import method_label
 import argparse,json,math
 import numpy as np
 import pandas as pd
@@ -139,7 +140,8 @@ def audit(root,tasks):
         committed_model_updates=int(runs.commits.sum()),client_confusion_matrices_verified=total,seed_rate_pairs=len(config[0])*len(config[2]),
         clean_reference_max_absolute_pp=float(delta[FIELDS].max().max()) if delta is not None else None)
     (root/'audit.json').write_text(json.dumps(counts,indent=2)+'\n')
-    print(summary.pivot(index=['dataset','method'],columns='drop_pct',values='accuracy_pct').round(3).to_string(),flush=True)
+    view = summary.pivot(index=['dataset', 'method'], columns='drop_pct', values='accuracy_pct')
+    print(view.rename(index=method_label, level='method').round(3).to_string(), flush=True)
     print(counts,flush=True)
 def main():
     ap=argparse.ArgumentParser(description=__doc__)

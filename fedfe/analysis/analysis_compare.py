@@ -1,6 +1,7 @@
 """Verify client-level confusion matrices and pair the six added methods with the frozen Dynamic5 runs."""
 from pathlib import Path
 from fedfe.analysis.workspace import analysis_dir
+from fedfe.analysis.paper_tables import method_label
 import numpy as np
 import pandas as pd
 import argparse,json
@@ -120,8 +121,9 @@ def report(path,tasks=TASKS):
       additional_medical_dynamic5_replays=int(((~runs.dataset.isin(NEW))&(runs.method=='Dynamic5')).sum()),client_confusion_matrices_checked=cm,
       comparison_pairs=len(runs)-len(runs[runs.method=='Dynamic5']))
     (path/'audit.json').write_text(json.dumps(status,indent=2)+'\n')
-    print(table.pivot(index='dataset',columns='method',values='accuracy_pct')[ORDER].round(3).to_string())
-    print(table.pivot(index='dataset',columns='method',values='common_accuracy_pct')[ORDER].round(3).to_string())
+    for metric in ('accuracy_pct', 'common_accuracy_pct'):
+        view = table.pivot(index='dataset', columns='method', values=metric)[ORDER]
+        print(view.rename(columns=method_label).round(3).to_string())
     print(status)
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
