@@ -260,20 +260,26 @@ def hybrid_encoded(rows):
     return tuple(results), len(rows)*len(results)*3*32
 
 
+def aggregate(mode, rows, weights, setup):
+    """Run one component on preweighted, checked integer inputs."""
+    check(mode in MODES, "Unknown component")
+    if mode in ("Masking", "NoEnc"):
+        return words(rows, mode == "Masking")
+    elif mode == "BatchCrypt-packed":
+        return batchcrypt(rows, weights, setup[1])
+    elif mode == "HybridAlpha-encoded":
+        return hybrid_encoded(rows)
+    else:
+        return dcr(rows, weights, setup[0], mode == "Lepcat-packed")
+
+
 def measure(mode, rows, weights, setup):
     """Time online code. Verify the output independently, outside the timed interval."""
     check(mode in MODES and 4 <= len(rows) == len(weights) <= 5, "Mode or cohort mismatch")
     expected = tuple(map(sum, zip(*rows, strict=True)))
     check(len(expected) in (16, 160) and sum(weights)*31 < WORD//2, "Shape or range mismatch")
     start = perf_counter_ns()
-    if mode in ("Masking", "NoEnc"):
-        actual, size = words(rows, mode == "Masking")
-    elif mode == "BatchCrypt-packed":
-        actual, size = batchcrypt(rows, weights, setup[1])
-    elif mode == "HybridAlpha-encoded":
-        actual, size = hybrid_encoded(rows)
-    else:
-        actual, size = dcr(rows, weights, setup[0], mode == "Lepcat-packed")
+    actual, size = aggregate(mode, rows, weights, setup)
     elapsed = perf_counter_ns()-start
     if mode == "HybridAlpha-encoded":
         expected = tuple(map(point, expected))

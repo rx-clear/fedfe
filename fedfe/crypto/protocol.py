@@ -3,7 +3,7 @@
 from hashlib import sha256, sha512
 from math import isqrt
 from secrets import randbelow, token_bytes
-from time import perf_counter
+from time import perf_counter, process_time
 from cryptography.exceptions import InvalidSignature, InvalidTag
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
@@ -371,7 +371,8 @@ class LocalSlots:
 
 
 def secure_round(theta, updates, registration, gt, stores, parent, round_no, incident,
-                 *, scale, previous_scale, verifier, compare_verification=False):
+                 *, scale, previous_scale, verifier, compare_verification=False,
+                 proof_module=bp, timing=None):
     require(scale in SCALES, "未知的量化缩放系数")
     case = "fault" if incident else "clean"
     sk, pk, reg_id = registration
@@ -522,7 +523,10 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     mark("R1 承诺登记、密封与首发验收")
 
     def upload(i, x):
-        cipher, proof = bp.prove(public(i), s[i], x)
+        begin = perf_counter()
+        cipher, proof = proof_module.prove(public(i), s[i], x)
+        if timing is not None:
+            timing["generation_s"] = timing.get("generation_s", 0.0) + perf_counter() - begin
         if incident and i == 5:
             # 在签名前模拟一份错误的分块证明，长度不变，密文与密钥份额保持原样。
             proof = proof[:-1] + bytes([proof[-1] ^ 1])
@@ -661,6 +665,9 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     for k in range(DIM):
         agg = gsum(mul(readers[i].point(), W[i]) for i in S)
         z.append(decode(pairing_diff(agg, u[k], dk)))
+    if timing is not None:
+        timing["sum_ready"] = perf_counter()
+        timing["sum_ready_cpu"] = process_time()
     mark("解密与有界解码")
     require(len(eligible) >= T and len(set(eligible)) == len(eligible), "响应者错误")
 

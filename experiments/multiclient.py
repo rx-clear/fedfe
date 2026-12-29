@@ -47,8 +47,9 @@ def run_cohort(root, args, n, *, on_batch=None):
     rows = []
     print(f"{n} clients, starting {len(args.cases)} full TLS rounds", flush=True)
     started = perf_counter()
-    with verification_pool(session.bp, args.verify_workers) as verifier, \
-            session.transport(len(args.cases), clients) as network:
+    backend = getattr(args, "proof_backend", "py_ecc")
+    with verification_pool(session.proof_engine(backend), args.verify_workers) as verifier, \
+            session.transport(len(args.cases), clients, proof_backend=backend) as network:
         setup_ms = (perf_counter() - started) * 1000
         print(f"{n} independent clients registered in {setup_ms/1000:.2f} s", flush=True)
         admission = args.admission if args.verify_workers > 1 else None
@@ -92,6 +93,8 @@ def main():
                     default=["all_on", "drop20"], help="One ordered case per encrypted round")
     ap.add_argument("--reference-rounds", type=int, default=50)
     ap.add_argument("--seed", type=int, default=101)
+    ap.add_argument("--proof-backend", choices=("py_ecc", "pyblst"), default="py_ecc",
+                    help="G1 implementation for generation and verification of range proofs")
     ap.add_argument("--verify-workers", type=int, choices=range(1, 6), default=4)
     ap.add_argument("--timeout-ms", type=int, default=2000)
     args = ap.parse_args()
@@ -107,6 +110,7 @@ def main():
 
 
 def run(args, *, on_batch=None):
+    session.proof_engine(getattr(args, "proof_backend", "py_ecc"))
     meddata.ensure_file(args.dataset)
     args.out.mkdir(parents=True)
     cfg = {k: v for k, v in vars(args).items() if k != "out"}

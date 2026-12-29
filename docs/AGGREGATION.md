@@ -1,5 +1,7 @@
 # 固定成功更新次数下的安全聚合对照
 
+后续的[统一计时实验](MATCHED.md)把 FedFE 和能返回明文整数和的组件放在同一计时边界下比较，同时单列新旧证明实现的 TLS 配对测量。
+
 [六种方案的论文出处](PROTOCOLS.md) · [逐组统计](../results/aggregation/summary.csv) · [原始组件计时](../results/aggregation/cores/) · [完整 TLS 会话](../results/aggregation/fedfe/) · [核对计数和文件摘要](../results/aggregation/audit.json)
 
 本实验固定 FedFE 的训练轨迹，研究保护同一批更新时的聚合开销。训练方法的准确率排名见[四种训练方法、十个种子的公平性实验](FIXED_UPDATES.md)。这里使用其中的种子 101，独立重跑六个数据集、两档训练前掉线率，每组获得 50 次成功更新。另取六组五家全在线的[公开首轮输入](../configs/fixtures.json)，单独测试聚合组件和 FedFE 完整加密会话。

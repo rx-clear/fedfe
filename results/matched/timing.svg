@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="668" viewBox="0 0 1080 668">
+<title>FedFE 新旧范围证明实现的配对 TLS 会话耗时</title>
+<rect width="1080" height="668" fill="#f7fafc"/>
+<g font-family="sans-serif" fill="#143047" font-size="16">
+<text x="30" y="39" font-weight="bold" font-size="26">FedFE 完整 TLS 会话耗时</text>
+<text x="30" y="69" >每条代表 5 家全在线的一次实测，两个数据集分别使用独立的秒数刻度。</text>
+<rect x="30" y="91" width="16" height="16" rx="2" fill="#1c5b94"/>
+<text x="55" y="105" >等待客户端上传</text>
+<rect x="282" y="91" width="16" height="16" rx="2" fill="#168880"/>
+<text x="307" y="105" >服务端验证范围证明</text>
+<rect x="534" y="91" width="16" height="16" rx="2" fill="#cf602a"/>
+<text x="559" y="105" >聚合解密与解码</text>
+<rect x="786" y="91" width="16" height="16" rx="2" fill="#becbd6"/>
+<text x="811" y="105" >其余阶段</text>
+<text x="30" y="154" font-weight="bold" font-size="20">BreastMNIST</text>
+<text x="1020" y="154" text-anchor="end">总计（秒）</text>
+<text x="212" y="154" text-anchor="middle" fill="#536d82">0</text>
+<path d="M212 164V444" stroke="#d6e0e8"/>
+<text x="389" y="154" text-anchor="middle" fill="#536d82">7</text>
+<path d="M389 164V444" stroke="#d6e0e8"/>
+<text x="566" y="154" text-anchor="middle" fill="#536d82">14</text>
+<path d="M566 164V444" stroke="#d6e0e8"/>
+<text x="743" y="154" text-anchor="middle" fill="#536d82">21</text>
+<path d="M743 164V444" stroke="#d6e0e8"/>
+<text x="920" y="154" text-anchor="middle" fill="#536d82">28</text>
+<path d="M920 164V444" stroke="#d6e0e8"/>
+<text x="30" y="193" >第 1 组</text>
+<text x="108" y="193" font-weight="bold">py_ecc</text>
+<text x="1020" y="193" text-anchor="end" font-weight="bold">23.23</text>
+<rect x="212.000" y="175" width="149.309" height="25" fill="#1c5b94"/>
+<rect x="361.309" y="175" width="209.501" height="25" fill="#168880"/>
+<rect x="570.811" y="175" width="136.483" height="25" fill="#cf602a"/>
+<rect x="707.294" y="175" width="92.119" height="25" fill="#becbd6"/>
+<text x="30" y="236" >第 1 组</text>
+<text x="108" y="236" font-weight="bold">pyblst</text>
+<text x="1020" y="236" text-anchor="end" font-weight="bold">12.34</text>
+<rect x="212.000" y="218" width="28.751" height="25" fill="#1c5b94"/>
+<rect x="240.751" y="218" width="28.339" height="25" fill="#168880"/>
+<rect x="269.090" y="218" width="145.735" height="25" fill="#cf602a"/>
+<rect x="414.825" y="218" width="109.158" height="25" fill="#becbd6"/>
+<text x="30" y="289" >第 2 组</text>
+<text x="108" y="289" font-weight="bold">py_ecc</text>
+<text x="1020" y="289" text-anchor="end" font-weight="bold">25.15</text>
+<rect x="212.000" y="271" width="210.732" height="25" fill="#1c5b94"/>
+<rect x="422.732" y="271" width="200.978" height="25" fill="#168880"/>
+<rect x="623.710" y="271" width="114.789" height="25" fill="#cf602a"/>
+<rect x="738.499" y="271" width="109.354" height="25" fill="#becbd6"/>
+<text x="30" y="332" >第 2 组</text>
+<text x="108" y="332" font-weight="bold">pyblst</text>
+<text x="1020" y="332" text-anchor="end" font-weight="bold">11.66</text>
+<rect x="212.000" y="314" width="35.023" height="25" fill="#1c5b94"/>
+<rect x="247.023" y="314" width="20.972" height="25" fill="#168880"/>
+<rect x="267.994" y="314" width="134.790" height="25" fill="#cf602a"/>
+<rect x="402.784" y="314" width="104.094" height="25" fill="#becbd6"/>
+<text x="30" y="385" >第 3 组</text>
+<text x="108" y="385" font-weight="bold">py_ecc</text>
+<text x="1020" y="385" text-anchor="end" font-weight="bold">23.71</text>
+<rect x="212.000" y="367" width="174.419" height="25" fill="#1c5b94"/>
+<rect x="386.419" y="367" width="185.328" height="25" fill="#168880"/>
+<rect x="571.747" y="367" width="137.923" height="25" fill="#cf602a"/>
+<rect x="709.670" y="367" width="101.868" height="25" fill="#becbd6"/>
+<text x="30" y="428" >第 3 组</text>
+<text x="108" y="428" font-weight="bold">pyblst</text>
+<text x="1020" y="428" text-anchor="end" font-weight="bold">13.79</text>
+<rect x="212.000" y="410" width="40.761" height="25" fill="#1c5b94"/>
+<rect x="252.761" y="410" width="25.985" height="25" fill="#168880"/>
+<rect x="278.746" y="410" width="159.818" height="25" fill="#cf602a"/>
+<rect x="438.564" y="410" width="122.135" height="25" fill="#becbd6"/>
+<text x="30" y="494" font-weight="bold" font-size="20">MNIST</text>
+<text x="1020" y="494" text-anchor="end">总计（秒）</text>
+<text x="212" y="494" text-anchor="middle" fill="#536d82">0</text>
+<path d="M212 504V592" stroke="#d6e0e8"/>
+<text x="389" y="494" text-anchor="middle" fill="#536d82">70</text>
+<path d="M389 504V592" stroke="#d6e0e8"/>
+<text x="566" y="494" text-anchor="middle" fill="#536d82">140</text>
+<path d="M566 504V592" stroke="#d6e0e8"/>
+<text x="743" y="494" text-anchor="middle" fill="#536d82">210</text>
+<path d="M743 504V592" stroke="#d6e0e8"/>
+<text x="920" y="494" text-anchor="middle" fill="#536d82">280</text>
+<path d="M920 504V592" stroke="#d6e0e8"/>
+<text x="30" y="533" >第 1 组</text>
+<text x="108" y="533" font-weight="bold">py_ecc</text>
+<text x="1020" y="533" text-anchor="end" font-weight="bold">279.04</text>
+<rect x="212.000" y="515" width="204.520" height="25" fill="#1c5b94"/>
+<rect x="416.520" y="515" width="294.384" height="25" fill="#168880"/>
+<rect x="710.904" y="515" width="190.248" height="25" fill="#cf602a"/>
+<rect x="901.152" y="515" width="16.413" height="25" fill="#becbd6"/>
+<text x="30" y="576" >第 1 组</text>
+<text x="108" y="576" font-weight="bold">pyblst</text>
+<text x="1020" y="576" text-anchor="end" font-weight="bold">78.92</text>
+<rect x="212.000" y="558" width="6.021" height="25" fill="#1c5b94"/>
+<rect x="218.021" y="558" width="7.811" height="25" fill="#168880"/>
+<rect x="225.831" y="558" width="172.275" height="25" fill="#cf602a"/>
+<rect x="398.107" y="558" width="13.441" height="25" fill="#becbd6"/>
+<text x="30" y="640" >上传等待包含客户端生成密文和证明的时间。各组重新建立会话，计时不含 TLS 握手。</text>
+</g></svg>

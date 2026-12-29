@@ -82,9 +82,19 @@ def declare(parties,config,pk,compact=False):
     return reg,manifests,stamps,keys,C,gamma
 def aad(config,i,j,reg,ek):
     return enc(('vss-v2',config,i,j,j,reg,ek[i].public_bytes_raw(),ek[j].public_bytes_raw()))
-def ecc_upload(i,x,regid,sid,gamma,A,K,batch,w,sk):
+def proof_engine(name):
+    """Only local experiment configuration can select a range proof implementation."""
+    if name == "py_ecc":
+        return bp
+    if name != "pyblst" or bp.__name__ != "fedfe.crypto.block_proof":
+        raise ValueError("pyblst requires the bundled proof backend")
+    from fedfe.crypto import native_proof
+    return native_proof
+
+
+def ecc_upload(i,x,regid,sid,gamma,A,K,batch,w,sk,proof_module=bp):
     pub=public(len(x),regid,sid,gamma,i,A,K)
-    cts=bp.prove(pub,batch['s'],x)
+    cts=proof_module.prove(pub,batch['s'],x)
     v=compute_v(gamma)
     s=batch['s'];vec=batch['m']
     D=tuple(P.add(P.mul(P.G2,w*s[j]),m) for j,m in enumerate(P.mask(vec,v)))
@@ -102,7 +112,7 @@ def authenticate_upload(data,i,gamma,A,K,C,V,w,pk):
     require(len(cts)==2 and all(type(x) is bytes for x in cts),'Ciphertext and proof encoding')
     return body,sig
 
-def client_round(ch,i,sk,pk,system,regid,trainer=None):
+def client_round(ch,i,sk,pk,system,regid,trainer=None,proof_module=bp):
     U=P.U
     if trainer is not None:
         f=trainer.begin(ch,i,sk,pk,regid)
@@ -178,7 +188,7 @@ def client_round(ch,i,sk,pk,system,regid,trainer=None):
     if full:
         values=f['q'][i-1] if trainer is None else trainer.encoded
         started=ns()
-        packet=ecc_upload(i,values,regid,sid,gamma,A,K,batch,w,sk)
+        packet=ecc_upload(i,values,regid,sid,gamma,A,K,batch,w,sk,proof_module)
         # Fixed-width telemetry stays outside the signed upload. It is never a decision input.
         ch.send(packet if trainer is None else [packet,(ns()-started).to_bytes(8,'big')])
     else:ch.send([signed(sk,'recovery-only',gamma,i)])
@@ -227,7 +237,8 @@ def client_round(ch,i,sk,pk,system,regid,trainer=None):
     require(cmd==['stats'],'stats control')
     ch.send([verify_cost,spent])
 
-def worker(i,port,pem,pipe,count,roster,trainer):
+def worker(i,port,pem,pipe,count,roster,trainer,proof_backend):
+    engine=proof_engine(proof_backend)
     P.U=roster
     ctx=wire.client_context(pem)
     system,_=P.setup_system()
@@ -240,7 +251,7 @@ def worker(i,port,pem,pipe,count,roster,trainer):
         with socket.create_connection(('127.0.0.1',port),timeout=120) as raw:
             ch=wire.Channel(raw,ctx,False)
             ch.send([i])
-            client_round(ch,i,sk,pk,system,regid,trainer)
+            client_round(ch,i,sk,pk,system,regid,trainer,engine)
     pipe.close()
 
 def recover(ch,case,S,tau,pk,sk,C,cache,deadline,row):
@@ -490,7 +501,10 @@ def run(args):
     count=getattr(args,'verify_workers',1)
     if count!=1 and not args.full:
         raise ValueError('Parallel proof verification requires a full encrypted session')
-    with verification_pool(bp,count) as verifier:
+    name=getattr(args,'proof_backend','py_ecc')
+    if name!='py_ecc' and not args.full:
+        raise ValueError('Proof acceleration requires a full encrypted session')
+    with verification_pool(proof_engine(name),count) as verifier:
         _run(args,verifier)
 
 
@@ -504,7 +518,7 @@ def _run(args,verifier):
         items=[(d,k) for d in (args.datasets[:1] if r<=0 else args.datasets) for k in args.cases]
         rng.shuffle(items)
         seq.extend((d,k,r) for d,k in items)
-    with transport(len(seq)) as network:
+    with transport(len(seq),proof_backend=getattr(args,'proof_backend','py_ecc')) as network:
         cfg=dict(vars(args),source_revision=REV,platform=platform.platform(),python=sys.version,
             cpu_count=os.cpu_count(),cryptography=cryptography.__version__,msgpack=msgpack.__version__,
             py_ecc=py_ecc.__version__,ssl=ssl.OPENSSL_VERSION,processes=6,transport='TLS1.3/TCP/127.0.0.1',
@@ -527,7 +541,7 @@ def _run(args,verifier):
 
 
 @contextmanager
-def transport(count, trainers=None):
+def transport(count, trainers=None, *, proof_backend="py_ecc"):
     """One server roster per process, with a fresh process and TLS endpoint for each client."""
     # The pinned protocol stores its active roster and quantization settings globally.
     if not _ROSTER_LOCK.acquire(blocking=False):
@@ -537,7 +551,7 @@ def transport(count, trainers=None):
         if trainers is not None:
             require(len(trainers) in (5,10,20),'Unsupported training roster')
             P.U=tuple(range(1,len(trainers)+1))
-        with _network(count,trainers) as network:
+        with _network(count,trainers,proof_backend) as network:
             yield network
     finally:
         P.U,P.DIM,P.SCALE=previous
@@ -545,7 +559,7 @@ def transport(count, trainers=None):
 
 
 @contextmanager
-def _network(count,trainers):
+def _network(count,trainers,proof_backend):
     U=P.U
     system,gt=P.setup_system()
     sk=Ed25519PrivateKey.generate()
@@ -557,7 +571,7 @@ def _network(count,trainers):
         try:
             for i in U:
                 pipe,other=sp.Pipe()
-                task=sp.Process(target=worker,args=(i,ls.getsockname()[1],pem,other,count,U,None if trainers is None else trainers[i-1]),name='client-'+str(i))
+                task=sp.Process(target=worker,args=(i,ls.getsockname()[1],pem,other,count,U,None if trainers is None else trainers[i-1],proof_backend),name='client-'+str(i))
                 task.start();other.close()
                 workers.append(task);pipes.append(pipe)
             names=[sk.public_key().public_bytes_raw()];ids=[os.getpid()]

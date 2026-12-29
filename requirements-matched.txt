@@ -1,0 +1,2 @@
+-r requirements-aggregation.txt
+pyblst==0.3.15

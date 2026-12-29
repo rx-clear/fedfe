@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "training_rounds": 2,
+  "local_sums": 108,
+  "integer_coordinates": 9504,
+  "proof_packets": 12,
+  "proof_checks": 24,
+  "tls_sessions": 8,
+  "tls_coordinates": 416,
+  "recovery_sessions": 1,
+  "recovery_coordinates": 16,
+  "recovery_resends": 1,
+  "max_abs_error": 0,
+  "sha256": {
+    "config.json": "e77db38695b6be3dd832e6f46a3b7f510efbf6f541bc54b3aac30ff4098291cf",
+    "local/sums.csv": "929591140a6d70ca35f5f05e675db20dfc647416554884239a754b9993818bf7",
+    "proof/proofs.csv": "41fc732f91c25183a38a7b0c8c2b46d1deb167aa049b62ea2bb74550f81ff729",
+    "tls/raw.csv": "6f513f1529d5267d2d8325da4d698c071e3b6adad753b8d95b0d784217290928",
+    "recovery/config.json": "eab9a47686e0493e79500510dff35cb1b11ba69ad26a7b163598f75e0944f198",
+    "recovery/finished.txt": "f1c4a79ea861839fce7b9e8bb9ed42fbef9d1376c75f98fb65900bedc05f6d4e",
+    "recovery/raw.csv": "34b518e1b9c2225eae34bfaf984b679dc3da219b0b2bece7db7e53af53af182b",
+    "training/config.json": "dfe18d272b7d848051ce574a8ccdd94450d6ef001763d4b0a606c5df65dc6e3c",
+    "training/finished.txt": "f1c4a79ea861839fce7b9e8bb9ed42fbef9d1376c75f98fb65900bedc05f6d4e",
+    "training/5/sites.csv": "5e30bc2906567bdacd719f04d6e14ff29bd72f38dee1b06ae34649dc88ab0a52",
+    "training/5/setup.csv": "674627a26ee5c5a3ccdca6f916163d1746208044fc0b28e34235cdafaafa0a34",
+    "training/5/rounds.csv": "1692ed46548e2eff70ed50e4dd55bd5c5244d8f907756657d3692c9b33038862",
+    "training/5/reference.csv": "0573368929cb4877670bae2ae4e6a0a27e386e471bc87b2b7a69c108c2180c9b"
+  }
+}

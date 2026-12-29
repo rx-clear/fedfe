@@ -11,6 +11,7 @@
 | 训练前掉线 | `dropout` | [分组指标](results/paper/dropout.csv) · [通信预算](results/dropout/schedule.csv) | [可用性实验](docs/DROPOUT.md) |
 | 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 固定成功更新 50 次，四种方法 | `fixed-updates` | [论文主表](results/fixed_updates/tables.md) · [补足更新前后](results/fixed_updates/changes.svg) · [配对区间](results/fixed_updates/paired.csv) | [公平性实验](docs/FIXED_UPDATES.md) |
+| 统一聚合计时与范围证明加速 | `matched` | [单机整数和](results/matched/summary.csv) · [配对 TLS 实测](results/matched/tls_pairs.csv) · [耗时图](results/matched/timing.svg) | [测量边界和双向验证](docs/MATCHED.md) |
 | 固定更新下的安全聚合 | `aggregation` | [逐组计时](results/aggregation/summary.csv) · [FedFE 实测](results/aggregation/tls.csv) · [通信估算](results/aggregation/communication_model.csv) | [六种方案的复现范围和结果](docs/AGGREGATION.md) |
 | 成对掩码小实验 | `protocols` | [NoEnc 与成对掩码](results/protocols/summary.csv) | [Lepcat 论文表 I 与本仓库的测量范围](docs/PROTOCOLS.md) |
 | FedFE 单方案重试 | `retry` | [重试结果](results/retry/summary.csv) | [重试方法](docs/DROPOUT.md#重试实验) |
@@ -41,7 +42,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核 16 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid`、`audit-dropout-grid` 和 `audit-aggregation` 默认只依赖 Python 标准库。
+`audit` 复核 17 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid`、`audit-dropout-grid`、`audit-aggregation` 和 `audit-matched` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 

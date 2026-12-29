@@ -93,8 +93,28 @@ def bits(x):
     return tuple((v >> b) & 1 for b in range(5)) + (high,)
 
 
+class ReferenceGroup:
+    """Default G1 operations. The server chooses the implementation locally."""
+    generator = G1
+    add = staticmethod(add)
+    mul = staticmethod(mul)
+    sub = staticmethod(sub)
+    dot = staticmethod(dot)
+    pt = staticmethod(pt)
+    eq = staticmethod(eq)
+    base = staticmethod(base)
+
+    @staticmethod
+    def decode(raw):
+        q = decompress_G1(int.from_bytes(raw, "big"))
+        if pt(q) != raw or not eq(multiply(q, P), Z1):
+            raise ValueError("群点编码或子群检查失败")
+        return q
+
+
 @dataclass(frozen=True)
 class Public:
+    group = ReferenceGroup
     mode: str
     d: int
     width: int
@@ -120,11 +140,12 @@ class Public:
             yield range(start, min(self.d, start + self.width))
 
     def bases(self, indexes):
-        return tuple(tuple(base(self.ready, "data", k, ell) for ell in range(2)) for k in indexes)
+        return tuple(tuple(self.group.base(self.ready, "data", k, ell) for ell in range(2)) for k in indexes)
 
     def statement(self, j, indexes, U, C, B):
+        g = self.group
         cols = tuple(
-            (k, pt(row[0]), pt(row[1]), pt(c), tuple(map(pt, bs)))
+            (k, g.pt(row[0]), g.pt(row[1]), g.pt(c), tuple(map(g.pt, bs)))
             for k, row, c, bs in zip(indexes, U, C, B, strict=True)
         )
         return h(
@@ -141,10 +162,10 @@ class Public:
             -31,
             31,
             W,
-            pt(G1),
-            pt(self.J),
-            tuple(tuple(map(pt, row)) for row in self.A),
-            tuple(map(pt, self.K)),
+            g.pt(g.generator),
+            g.pt(self.J),
+            tuple(tuple(map(g.pt, row)) for row in self.A),
+            tuple(map(g.pt, self.K)),
             cols,
         )
 
@@ -165,52 +186,56 @@ def new_example(d, width=32, mode="joint"):
 
 def linear(pub, U, z):
     """顺序为两行密钥承诺，随后各坐标的密文与带权承诺。"""
-    out = [dot(row, z) for row in pub.A]
+    g = pub.group
+    out = [g.dot(row, z) for row in pub.A]
     for a, row in enumerate(U):
         x, r = z[2 + 2 * a : 4 + 2 * a]
-        out.extend((add(dot(row, z), mul(G1, x)), add(mul(G1, x), mul(pub.J, r))))
+        out.extend((g.add(g.dot(row, z), g.mul(g.generator, x)),
+                    g.add(g.mul(g.generator, x), g.mul(pub.J, r))))
     return tuple(out)
 
 
 def challenge(pub, digest, T, pairs):
-    first = tuple(map(pt, T))
+    first = tuple(map(pub.group.pt, T))
     if pub.mode == "joint":
         return fs("ct-joint-v1", digest, first, tuple(pairs))
     return fs("ct-linear-v1", digest, first)
 
 
 def targets(pub, C, B):
+    g = pub.group
     out = list(pub.K)
     for c, row in zip(C, B, strict=True):
-        star = mul(G1, -31)
+        star = g.mul(g.generator, -31)
         for weight, point in zip(W, row, strict=True):
-            star = add(star, mul(point, weight))
+            star = g.add(star, g.mul(point, weight))
         out.extend((c, star))
     return tuple(out)
 
 
 def prove_block(pub, secret, values, j, indexes, _open=None):
     """所有随机量仅用于当前证明，示例在调用时生成，未计离线加速。"""
+    g = pub.group
     U = pub.bases(indexes)
     C, B, states, pairs = [], [], [], []
     witness = list(secret)
     for k, row in zip(indexes, U, strict=True):
         x = values[k]
         bitrow = bits(x)
-        C.append(add(dot(row, secret), mul(G1, x)))
+        C.append(g.add(g.dot(row, secret), g.mul(g.generator, x)))
         bs, star = [], 0
         for bit, weight in zip(bitrow, W, strict=True):
             r, nu, ef, zf = sample(), sample(), sample(), sample()
             star = (star + weight * r) % P
-            b = mul(pub.J, r)
+            b = g.mul(pub.J, r)
             if bit:
-                b = add(b, G1)
+                b = g.add(b, g.generator)
             bs.append(b)
-            y_false = b if bit else sub(b, G1)
-            Rtrue = mul(pub.J, nu)
-            Rfalse = sub(mul(pub.J, zf), mul(y_false, ef))
+            y_false = b if bit else g.sub(b, g.generator)
+            Rtrue = g.mul(pub.J, nu)
+            Rfalse = g.sub(g.mul(pub.J, zf), g.mul(y_false, ef))
             pair = (Rfalse, Rtrue) if bit else (Rtrue, Rfalse)
-            pairs.append(tuple(map(pt, pair)))
+            pairs.append(tuple(map(g.pt, pair)))
             states.append((bit, r, nu, ef, zf))
         B.append(bs)
         witness.extend((x, star))
@@ -221,7 +246,7 @@ def prove_block(pub, secret, values, j, indexes, _open=None):
     T = linear(pub, U, masks)
     e = challenge(pub, digest, T, pairs)
     z = tuple((a + e * w) % P for a, w in zip(masks, witness, strict=True))
-    out = bytearray(b"".join(pt(b) for row in B for b in row))
+    out = bytearray(b"".join(g.pt(b) for row in B for b in row))
     out.extend(scalar(e))
     out.extend(b"".join(map(scalar, z)))
     for n, (bit, r, nu, ef, zf) in enumerate(states):
@@ -231,7 +256,7 @@ def prove_block(pub, secret, values, j, indexes, _open=None):
         e0, e1, z0, z1 = (ef, et, zf, zt) if bit else (et, ef, zt, zf)
         entry = (e0, z0, z1) if pub.mode == "joint" else (e0, e1, z0, z1)
         out.extend(b"".join(map(scalar, entry)))
-    return b"".join(map(pt, C)), bytes(out)
+    return b"".join(map(g.pt, C)), bytes(out)
 
 
 def prove(pub, secret, values, _open=None):
@@ -239,14 +264,15 @@ def prove(pub, secret, values, _open=None):
         raise ValueError("维度错误")
     for x in values:
         bits(x)
-    if not all(eq(dot(row, secret), k) for row, k in zip(pub.A, pub.K, strict=True)):
+    if not all(pub.group.eq(pub.group.dot(row, secret), k) for row, k in zip(pub.A, pub.K, strict=True)):
         raise ValueError("会话秘密与登记值不匹配")
     chunks = [prove_block(pub, secret, values, j, ix, _open) for j, ix in enumerate(pub.blocks())]
     return tuple(b"".join(parts) for parts in zip(*chunks, strict=True))
 
 
 class Reader:
-    def __init__(self, buf):
+    def __init__(self, buf, group=ReferenceGroup):
+        self.group = group
         self.buf = buf
         self.pos = 0
 
@@ -264,11 +290,7 @@ class Reader:
         return val
 
     def point(self):
-        raw = self.take(48)
-        q = decompress_G1(int.from_bytes(raw, "big"))
-        if pt(q) != raw or not eq(multiply(q, P), Z1):
-            raise ValueError("群点编码或子群检查失败")
-        return q
+        return self.group.decode(self.take(48))
 
 
 def length(mode, d, width):
@@ -280,6 +302,7 @@ def length(mode, d, width):
 
 
 def verify_block(pub, j, ix, cr, pr, _stars=None):
+    g = pub.group
     U = pub.bases(ix)
     C = [cr.point() for _ in ix]
     B = [[pr.point() for _ in W] for _ in ix]
@@ -289,15 +312,15 @@ def verify_block(pub, j, ix, cr, pr, _stars=None):
     tgt = targets(pub, C, B)
     if _stars is not None:  # 仅在整包通过后供验证者复用，不接收外部群点。
         _stars.extend(tgt[3::2])
-    T = tuple(sub(t, mul(y, e)) for t, y in zip(linear(pub, U, z), tgt, strict=True))
+    T = tuple(g.sub(t, g.mul(y, e)) for t, y in zip(linear(pub, U, z), tgt, strict=True))
     pairs = []
     for n, b in enumerate(itertools.chain.from_iterable(B)):
         e0 = pr.field()
         e1 = (e - e0) % P if pub.mode == "joint" else pr.field()
         z0, z1 = pr.field(), pr.field()
-        R0 = sub(mul(pub.J, z0), mul(b, e0))
-        R1 = sub(mul(pub.J, z1), mul(sub(b, G1), e1))
-        pair = (pt(R0), pt(R1))
+        R0 = g.sub(g.mul(pub.J, z0), g.mul(b, e0))
+        R1 = g.sub(g.mul(pub.J, z1), g.mul(g.sub(b, g.generator), e1))
+        pair = (g.pt(R0), g.pt(R1))
         if pub.mode != "joint" and (e0 + e1) % P != fs("ct-bit-v1", digest, n, pair):
             return False
         pairs.append(pair)
@@ -314,7 +337,7 @@ def verify(pub, ciphertexts, proofs, _stars=None):
             or len(proofs) != length(pub.mode, pub.d, pub.width)
         ):
             return False
-        cr, pr = Reader(ciphertexts), Reader(proofs)
+        cr, pr = Reader(ciphertexts, pub.group), Reader(proofs, pub.group)
         for j, ix in enumerate(pub.blocks()):
             if not verify_block(pub, j, ix, cr, pr, _stars):
                 return False

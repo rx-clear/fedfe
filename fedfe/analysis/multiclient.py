@@ -124,8 +124,11 @@ def audit(root, *, replay=False, published=False):
           and cfg["dimension"] == 16 and cfg["client_clipping"] is False
           and cfg["clients_per_process"] == 1 and cfg["transport"] == "TLS1.3/TCP/127.0.0.1"
           and 1 <= cfg["verify_workers"] <= 5 and cfg["timeout_ms"] >= 50, "Protocol settings")
+    backend = cfg.get("proof_backend", "py_ecc")
+    check(backend in ("py_ecc", "pyblst"), "Unknown proof implementation")
     if published:
-        check(cfg.get("directory", "full") == "full" and groups == [5, 10, 20] and cfg["cases"] == ["all_on", "drop20"] and
+        check(backend == "py_ecc" and cfg.get("directory", "full") == "full" and groups == [5, 10, 20]
+              and cfg["cases"] == ["all_on", "drop20"] and
               cfg["dataset"] == "BreastMNIST" and cfg["seed"] == 101 and
               cfg["reference_rounds"] == 50 and cfg["verify_workers"] == 4 and
               cfg["timeout_ms"] == 2000, "Published design")

@@ -1,0 +1,13 @@
+dim,mode,n,median_wall_ms,median_cpu_ms,median_generation_ms,median_verification_ms,median_decrypt_ms,median_generation_pct,median_verification_pct,median_decrypt_pct
+16,FedFE,9,17393.41019,17375.512128,456.112573,545.15829,6589.070206,2.6654,3.4134,39.6979
+16,NoEnc,9,0.099831,0.098406,,,,,,
+16,Masking,9,23.512612,23.515334,,,,,,
+16,BatchCrypt-packed,9,97.270359,97.275174,,,,,,
+16,Lepcat-packed,9,442.371545,442.360836,,,,,,
+16,DCR-MCFE-reference,9,407.442556,407.435765,,,,,,
+160,FedFE,9,100774.854176,100150.926003,4426.315643,5204.421574,80098.917859,4.2924,5.7424,79.1525
+160,NoEnc,9,0.537263,0.534473,,,,,,
+160,Masking,9,26.224607,26.227268,,,,,,
+160,BatchCrypt-packed,9,197.240777,197.238656,,,,,,
+160,Lepcat-packed,9,450.018882,449.999157,,,,,,
+160,DCR-MCFE-reference,9,874.282123,869.598425,,,,,,
