@@ -1,0 +1,30 @@
+name: Tag the verified BlockSys snapshot
+
+on:
+  push:
+    branches: ['release/v1.0-blocksys']
+
+permissions: {}
+
+jobs:
+  tag:
+    if: github.repository == 'rx-clear/fedfe' && github.ref == 'refs/heads/release/v1.0-blocksys' && github.event.created == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions:
+      contents: write
+    steps:
+      - name: Create v1.0-blocksys at the tested main commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TARGET: 'fed71fe8ac69aa7e659ae9f220a4aa12230ea1a5'
+        run: |
+          set -eu
+          repo='repos/rx-clear/fedfe'
+          tag='refs/tags/v1.0-blocksys'
+          current="$(gh api "$repo/git/ref/heads/main" --jq '.object.sha')"
+          test "$current" = "$TARGET"
+          # Create only. GitHub rejects an existing reference.
+          gh api --method POST "$repo/git/refs" -f ref="$tag" -f sha="$TARGET" --silent
+          test "$(gh api "$repo/git/ref/tags/v1.0-blocksys" --jq '.object.sha')" = "$TARGET"
+          echo "$tag -> $TARGET"
