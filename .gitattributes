@@ -3,3 +3,4 @@
 *.yml text eol=lf
 configs/*.json text eol=lf
 results/** -text
+results/blocksys/**/*.csv whitespace=cr-at-eol

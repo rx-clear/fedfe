@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedFE · 分块证明的维度与开销</title>
+<style>
+:root{--ink:#102f32;--dim:#4c6363;--teal:#007364;--amber:#ac5626;--line:#d7e2df;--bg:#f2f5f2;--accent:#dbf1e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Microsoft YaHei","PingFang SC",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:25px;margin:auto}
+article,header,section{padding:26px 30px;border-radius:18px;background:white;margin-bottom:18px;border:1px solid var(--line)}
+header{background:#113d40;color:#fff;border:0;padding:29px 34px}
+h1,h2,h3,p{margin:0}p{margin:8px 0;color:var(--dim)}h1{font-size:clamp(26px,3.7vw,38px);line-height:1.35;letter-spacing:.02em;margin:10px 0 12px}h2{font-size:22px;line-height:1.5}
+h2 span{font-size:16px;color:var(--teal);margin-right:12px}h3{margin:20px 0 8px;font-size:17px}
+header p{color:#e3f2ee}.tag{color:#a5e8d3;letter-spacing:.15em;font-weight:600;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.metrics div{border-top:1px solid #497575;padding-top:12px}.metrics strong{display:block;color:#a6efd6;font-size:31px;line-height:1.4}
+.metrics div:last-child strong{color:#ffce9f}.metrics small{font-size:14px}
+.scroll{overflow-x:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}
+td,th{padding:10px;border-bottom:1px solid var(--line)}th{color:#415857;background:#edf3ef;font-weight:600}td:first-child,th:first-child{text-align:left}
+td:first-child{font-weight:600}tr.active td,.static tr:last-child td{background:#f1faf7;font-weight:600;color:#006c5d}
+.note,.warn{font-size:14px;background:#eff8f5;border-radius:10px;padding:13px 15px;color:#245c52}
+.warn{background:#fff4e5;color:#81441c}.tools{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+label{font-weight:600;font-size:15px}select,button{font:inherit;background:white;color:#006653;border:1px solid #94b4ab;border-radius:8px;padding:6px 9px;max-width:100%}
+select{margin-left:6px}button{cursor:pointer;font-size:14px}button:hover{background:var(--accent)}
+.legend{display:flex;gap:12px 24px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:600}
+#chart svg{display:block;width:100%;height:auto}#chart{max-width:960px;margin:10px auto 5px;color:var(--dim)}
+small,summary,footer,.sub{font-size:14px}summary{cursor:pointer;color:#006558;font-weight:600;margin:12px 0}
+b{color:var(--teal)}footer{text-align:center;padding:0 0 22px;color:var(--dim)}.sub{margin:10px 0;color:var(--dim)}
+@media(max-width:700px){main{padding:10px}section,header,article{padding:18px 15px}h2{font-size:19px}.metrics{grid-template-columns:1fr;gap:7px}.metrics strong{font-size:23px}.metrics div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-top:6px}.metrics small{font-size:12px}.tools{gap:10px 15px}body{font-size:15px}select{font-size:14px;padding:5px}.legend{font-size:13px;gap:7px}.scroll{margin:10px 0}}
+@media print{main{padding:0}*{print-color-adjust:exact}article,header,section{break-inside:avoid}.scroll{overflow:visible}td,th{padding:5px;font-size:10px}button{display:none}}
+</style></head>
+<body><main>
+<header><div class="tag">FEDFE　 /　 05　　 MEDMNIST</div>
+<h1>模型更新变长后，分块证明能省多少？</h1>
+<p>以 ${dim} 维更新、块宽 ${width} 为例。每家的一份证明从 ${base} B 缩短至 ${joint} B。下列降幅均以逐坐标方式为基准。</p>
+<div class="metrics"><div><strong>−${saving}%</strong><small>证明长度</small></div>
+<div><strong>−${total_saving}%</strong><small>密文与证明合计</small></div>
+<div><strong>${saved_bytes} B</strong><small>每份节省的字节</small></div></div>
+</header>
+<article><h2><span>01</span>先把两部分节省分开</h2>
+<p>块宽上限固定为 ${width}。每个坐标的密文均为 48 B。逐坐标方式每个坐标各有一份块级数据，普通分块改成每块共用一份，联合分块还缩短了每个坐标对应的证明。</p>
+<div class="scroll"><table><thead><tr><th>更新维度</th><th>块数</th><th>逐坐标 / B</th><th>普通分块 / B</th><th>联合分块 / B</th><th>证明缩减</th><th>含密文缩减</th></tr></thead>
+<tbody class="static">${table}</tbody></table></div>
+<div class="note">在 ${dim} 维下，普通分块先省 ${grouping} B，联合分块再省 ${marginal} B。每少一个块省 96 B，联合编码每个坐标再省 192 B。分块和联合编码各占多少，可以根据这两项独立核算。</div>
+</article>
+<section><h2><span>02</span>切换指标，对照各个维度</h2>
+<p>以下图表和第 03 节共用选择项。折线连接各维度的实测结果，横轴按测试档位等距排列。表中数值取所选样本的中位数。</p>
+<div class="tools"><label>任务<select id="task"><option value="all">全部任务</option>${task_options}</select></label>
+<label>块宽<select id="width">${width_options}</select></label>
+<label>指标<select id="metric">
+<option value="proof_B">证明长度 / KiB</option><option value="combined_B">密文与证明 / KiB</option>
+<option value="generate_s">加密及生成 / 秒</option><option value="verify_s">验证 / 秒</option>
+<option value="elapsed_s">两阶段合计 / 秒</option><option value="cpu_s">两阶段 CPU / 秒</option>
+<option value="peak_rss_MiB">进程峰值 / MiB</option><option value="hwm_increment_MiB">预热后峰值增量 / MiB</option>
+</select></label><button id="reset">恢复默认</button></div>
+<div class="legend"><span style="color:#4b5f80">● 逐坐标</span><span style="color:#ac5626">■ 普通分块</span><span style="color:#007364">◆ 联合分块</span></div>
+<div id="chart"></div><div class="scroll" id="grid"></div>
+<p class="sub">1 KiB = 1,024 B。1 MiB = 1,048,576 B。加密与证明生成合并计时。两阶段合计逐条相加后取中位数，和分别取中位数再相加可能略有差别。</p>
+<noscript>启用浏览器的 JavaScript 可查看交互图表。第一节保留了静态字节表。</noscript>
+</section>
+<section><h2><span>03</span>同一维度下，增大块宽是否值得？</h2>
+<div class="tools"><label>更新维度<select id="dim">${dim_options}</select></label><small id="scope"></small></div>
+<div id="gain" class="note" aria-live="polite"></div>
+<div class="scroll" id="matrix"></div>
+<p class="warn">同一维度下，当块宽大于或等于维度时，只需一个块。此时不同块宽没有长度收益。每个任务、每种配置运行 ${repeat} 次。小幅时间差可能来自运行波动，不能直接据此认定某个块宽最快。</p>
+<details><summary>查看所选配置的各次采样</summary><div id="observations" class="scroll"></div></details>
+</section>
+<section><h2><span>04</span>数据、计时与复核范围</h2>
+<p>本次选用 ${datasets}。按同一种子 101 做非独立同分布划分，五家依次生成首轮更新。按五家共同可用的档位量化，只取第 1 家的共享分类头更新进行证明测试。不同维度分别初始化模型，不重复拼接向量。量化范围固定为 [−31, 31]。</p>
+<p class="note">共 ${grid} 种配置，${n} 份证明通过验证，覆盖 ${coord} 个坐标计次。对同一输入的不同配置重复计数。程序核对了输入摘要、块数、密文和证明的字节数。</p>
+<p>每次测试启动独立进程，先用一个坐标预热，再用全新的会话材料生成与验证。并发上限为 ${workers} 个独立测试进程，每个进程按顺序执行。经过时间包括系统调度等待。CPU 时间另计。密文与证明的长度未计入签名、密钥份额、其他交互和网络协议。</p>
+<p>内存取预热后、生成后、验证后三次进程峰值读数中的最大值，含解释器和库。本批有 ${peak_dips} 条记录出现后一次读数小于前一次的情况，保留全部读数。峰值增量为观测最大值减去预热后的读数，不能单独代表证明对象的内存占用。</p>
+<p>这里测的是单客户端的证明开销，未启用方向验证。结果不涉及完整联邦训练的准确率、多方聚合、网络测量或密码学安全论证。各组是本项目中的实现对照。</p>
+</section>
+<footer>FedFE　·　${env}</footer></main>
+<script>
+const run=${data};
+const el=id=>document.getElementById(id);
+const fmt=(n,k=0)=>n.toLocaleString('en-US',{minimumFractionDigits:k,maximumFractionDigits:k});
+const modes=['coord','linear','joint'], names=['逐坐标','普通分块','联合分块'];
+const colors=['#4b5f80','#ac5626','#007364'];
+function median(a){
+ const x=[...a].sort((a,b)=>a-b), i=Math.floor(x.length/2);
+ return x.length%2?x[i]:(x[i-1]+x[i])/2;
+}
+const stats=(arr,key)=>median(arr.map(r=>r[key]));
+const title=m=>names[modes.indexOf(m)];
+function table(cols,rows,marked=[]){
+ const tag=(tag,t)=>'<'+tag+'>'+t+'</'+tag+'>';
+ const head=cols.map(x=>tag('th',x)).join('');
+ const body=rows.map((row,i)=>'<tr'+(marked.includes(i)?' class="active"':'')+'>'+row.map(x=>tag('td',x)).join('')+'</tr>').join('');
+ return '<table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table>';
+}
+function plot(data,unit){
+ const mobile=window.innerWidth<650,W=mobile?410:920,H=mobile?290:319;
+ const left=mobile?61:79,right=W-(mobile?22:47),top=29,base=H-50;
+ const high=Math.max(0.0001,...data.flat());
+ const step=Math.pow(10,Math.floor(Math.log10(high/4)));
+ const spacing=[1,1.25,1.5,2,2.5,3,4,5,6,7.5,8,10].find(x=>4*x*step>=high)*step;
+ const max=4*spacing;
+ const x=i=>data.length===1?(left+right)/2:left+(right-left)*i/(data.length-1);
+ const y=v=>base-v/max*(base-top);
+ const label=(x,y,t,a='middle')=>'<text x="'+x+'" y="'+y+'" text-anchor="'+a+'" fill="#476361">'+t+'</text>';
+ let svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+W+' '+H+'" font-size="'+(mobile?14:13)+'" role="img" aria-label="'+unit+'，数据见下表">';
+ const ticks=max>=100?0:max>=10?1:max>=1?2:3;
+ for(let i=0;i<=4;i++){
+  const h=y(i*spacing);
+  svg+='<path d="M'+left+' '+h+'H'+right+'" stroke="#d7e2df"/>'+label(left-10,h+5,fmt(i*spacing,ticks),'end');
+ }
+ svg+=label(left,15,unit,'start');
+ run.dims.forEach((d,i)=>{svg+=label(x(i),base+23,d);});
+ svg+=label((left+right)/2,H-3,'更新维度');
+ for(let j=0;j<3;j++){
+  const coords=data.map((r,i)=>[x(i),y(r[j])]);
+  svg+='<polyline points="'+coords.map(v=>v.join(',')).join(' ')+'" stroke="'+colors[j]+'" stroke-width="2.3" fill="none"/>';
+  coords.forEach(([a,b],i)=>{
+   const shape=j===0?'<circle cx="0" cy="0" r="4.6"/>':j===1?'<rect x="-4" y="-4" width="8" height="8"/>':'<path d="M0 -6 L6 0 L0 6 L-6 0Z"/>';
+   svg+='<g transform="translate('+a+' '+b+')" fill="'+colors[j]+'" stroke="white" stroke-width="1.1"><title>'+names[j]+' · '+run.dims[i]+' 维 · '+fmt(data[i][j],3)+'</title>'+shape+'</g>';
+  });
+ }
+ el('chart').innerHTML=svg+'</svg>';
+}
+function update(){
+ const key=el('metric').value, width=+el('width').value,dim=+el('dim').value,task=el('task').value;
+ const chosen=run.obs.filter(x=>task==='all'||x.dataset===task);
+ const sub=(d,m,w)=>chosen.filter(x=>x.d===d&&x.mode===m&&x.width===(m==='coord'?1:w));
+ const unit=el('metric').selectedOptions[0].textContent;
+ const div=key.endsWith('_B')?1024:1;
+ const points=run.dims.map(d=>modes.map(mode=>stats(sub(d,mode,width),key)/div));
+ plot(points,unit);
+ const digits=key==='hwm_increment_MiB'?3:2;
+ el('grid').innerHTML=table(['维度',...names,'联合减逐坐标（'+unit.split('/ ')[1]+'）'],points.map((p,i)=>
+  [run.dims[i],...p.map(x=>fmt(x,digits)),(p[2]>p[0]?'+':'')+fmt(p[2]-p[0],digits)]),[run.dims.indexOf(dim)]);
+ const sets=[sub(dim,'coord',1)];
+ for(const w of run.widths) for(const m of ['linear','joint']) sets.push(sub(dim,m,w));
+ const detail=sets.map(a=>{
+  const r=a[0];
+  return [title(r.mode),r.width,r.blocks,fmt(r.proof_B),fmt(stats(a,'generate_s'),2),
+          fmt(stats(a,'verify_s'),2),fmt(stats(a,'cpu_s'),2),
+          fmt(stats(a,'peak_rss_MiB'),2),fmt(stats(a,'hwm_increment_MiB'),3)];
+ });
+ el('matrix').innerHTML=table(['方式','块宽','块数','证明 / B','生成 / 秒','验证 / 秒','CPU / 秒','峰值 / MiB','增量 / MiB'],detail,[2+2*run.widths.indexOf(width)]);
+ const a=sub(dim,'joint',width)[0],b=sub(dim,'coord',1)[0];
+ const ix=run.widths.indexOf(width);
+ const right=Math.min(ix+1,run.widths.length-1);
+ const w1=run.widths[Math.max(0,right-1)],w2=run.widths[right];
+ const r1=sub(dim,'joint',w1)[0],r2=sub(dim,'joint',w2)[0];
+ el('scope').textContent=el('task').selectedOptions[0].textContent+' · 每组 '+sets[0].length+' 份记录';
+ el('gain').textContent='在 '+dim+' 维下，块宽 '+width+' 的联合分块证明占 '+fmt(a.proof_B)+' B，相对逐坐标缩短 '+fmt(100*(b.proof_B-a.proof_B)/b.proof_B,2)+'%。'+
+ (w1===w2?'':'块宽从 '+w1+' 提到 '+w2+'，每份再省 '+fmt(r1.proof_B-r2.proof_B)+' B（'+fmt(100*(1-r2.proof_B/r1.proof_B),2)+'%）。');
+ el('observations').innerHTML=table(['任务','重复','方式','证明 / B','生成 / 秒','验证 / 秒','CPU / 秒','峰值 / MiB'],
+   chosen.filter(r=>r.d===dim&&(r.width===width||r.mode==='coord')).map(r=>
+    [r.dataset,r.trial,title(r.mode),fmt(r.proof_B),fmt(r.generate_s,3),fmt(r.verify_s,3),fmt(r.cpu_s,3),fmt(r.peak_rss_MiB,3)]));
+}
+for(const key of ['task','metric','dim','width'])el(key).addEventListener('change',update);
+el('reset').onclick=()=>{el('task').value='all';el('metric').value='proof_B';el('width').value=run.w;el('dim').value=run.dims.at(-1);update();};
+window.onresize=update;
+update();
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "fixtures": [
+    "breast",
+    "pneumonia",
+    "vessel",
+    "retry_failure"
+  ],
+  "workers": 1,
+  "plaintext_warmup": 1,
+  "encrypted_model_step": 2,
+  "policy": "review-v1",
+  "direction_verification": false
+}

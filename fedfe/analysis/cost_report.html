@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedFE · 计算与通信开销</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f5f1;--paper:#fff;--ink:#162f33;--teal:#006e64;--light:#def2ea;--dim:#526566;--line:#dce4e0;--amber:#994914}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.7 "Microsoft YaHei","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1136px;margin:auto;padding:24px}
+header{padding:34px 36px 26px;border-radius:21px;background:#113b40;color:white}
+.kicker,small,footer{font-size:13px;letter-spacing:.04em}header .kicker{color:#a8e9d2;font-weight:600;letter-spacing:.12em}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(27px,4vw,41px);letter-spacing:.025em;margin:9px 0;line-height:1.35}header p{color:#e2efeb;max-width:850px}
+.cards{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:24px;gap:14px}
+.cards>div{border-top:1px solid #487174;padding-top:12px}strong{font-size:31px;font-weight:650;display:block;line-height:1.35;color:#a6efd6}
+.cards div:last-child strong{color:#ffce98}
+section{border:1px solid var(--line);border-radius:18px;margin:18px 0;background:var(--paper);padding:24px 30px}
+h2{font-size:22px;line-height:1.55}h2 span{color:var(--teal);font-size:17px;margin-right:12px}h3{font-size:17px;margin:19px 0 9px}
+p{margin:8px 0;color:var(--dim)}b{color:var(--teal)}
+.scroll{overflow-x:auto;margin:14px 0}table{width:100%;border-collapse:collapse;font-size:14px;white-space:nowrap}
+td,th{padding:10px 12px;text-align:right;border-bottom:1px solid var(--line)}th{color:var(--dim);background:#eff4f1;font-weight:600}
+td:first-child,th:first-child{text-align:left}td:first-child{font-weight:600}
+.em tr:last-child{color:var(--teal);background:#f4fbf7;font-weight:600}
+.note,.caution{border-radius:10px;padding:13px 16px;font-size:14px;background:#edf7f3;color:#235a54}
+.caution{background:#fff4e5;color:#7d441a}.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0 10px;font-weight:600}
+select,input{font:inherit;max-width:100%;color:var(--teal);background:white;border:1px solid #94b4ab;border-radius:8px;padding:5px 10px}input{width:130px}
+.bars{margin:12px 0}.bars>div{display:grid;grid-template-columns:76px 1fr 98px;align-items:center;gap:14px;font-size:14px;margin:9px 0}
+.bars i{height:15px;background:#edf1ee;display:block;border-radius:5px;overflow:hidden}.bars u{display:block;height:100%;background:#739293;border-radius:5px}.bars>div:nth-child(2) u{background:#3b8986}.bars>div:last-child u{background:var(--teal)}
+.bars output{text-align:right}summary{color:var(--teal);cursor:pointer;font-weight:600;margin:15px 0}details p,footer,.sub{font-size:14px}footer{text-align:center;color:var(--dim);padding:6px 0 23px}
+@media(max-width:720px){main{padding:10px}section,header{padding:18px 15px}h2{font-size:19px}strong{font-size:25px}.cards{grid-template-columns:1fr;gap:7px}.cards>div{display:flex;align-items:center;justify-content:space-between;padding-top:7px}small{letter-spacing:0;font-size:12px}body{font-size:15px}.bars>div{grid-template-columns:63px 1fr 91px;gap:6px;font-size:13px}select{font-size:14px}}
+@media print{main{padding:0}header,section{break-inside:avoid}*{print-color-adjust:exact}.scroll{overflow:visible}td,th{font-size:11px;padding:5px}}
+</style>
+<main><header><div class="kicker">FEDFE　/　04　　 MEDMNIST</div>
+<h1>证明缩短了多少？重交要花多少？</h1>
+<p>五家模拟客户端共享一个 16 维分类头。第 5 家提交无效证明后，另外四家继续聚合。如果验收后能用更细的量化档位，四家只重交一次。</p>
+<div class="cards"><div><strong>−${proof_pct}%</strong><small>单份证明字节数</small></div>
+<div><strong>−${ct_pct}%</strong><small>单份密文与证明合计</small></div>
+<div><strong>+${projected}%</strong><small>复核重交的双向增量估算</small></div></div></header>
+<section><h2><span>01</span>同一份更新，换三种证明方式</h2>
+<p>每种方式共 ${layout_trials} 次，覆盖三个数据集的首轮第 1 家更新。下表是单客户端耗时中位数，括号内为最小值和最大值。生成包括加密与生成证明。验证只检查这份密文和证明。</p>
+<div class="scroll"><table><thead><tr><th>证明方式</th><th>证明 / B</th><th>密文与证明 / B</th><th>生成 / 秒</th><th>验证 / 秒</th></tr></thead><tbody class="em">${modes}</tbody></table></div>
+<div class="note">每份密文都是 768 B。相比逐坐标证明，普通分块先省 1,440 B，联合分块再省 3,072 B，共省 ${saved} B。请结合计时区间判断波动。当前维度只用到一个块，暂时无法判断多块下的实际加速幅度。</div>
+<details><summary>按维度估算证明长度</summary>
+<div class="controls"><label for="dim">更新坐标数</label><input type="number" id="dim" min="1" max="1000000" value="16" step="1"><span id="blocks"></span></div>
+<div class="bars" aria-live="polite">
+<div>逐坐标<i><u></u></i><output></output></div><div>普通分块<i><u></u></i><output></output></div><div>联合分块<i><u></u></i><output></output></div></div>
+<p>设维度为 d，块数为向上取整的 d/32。三种证明依次为 1,216d、1,120d + 96 × 块数、928d + 96 × 块数，单位为字节。若计入密文，各加 48d。此处只计算长度，不预测耗时。</p>
+</details></section>
+<section><h2><span>02</span>初始化和注册各做一次</h2>
+<div class="scroll"><table><thead><tr><th>工作</th><th>计量范围</th><th>次数</th><th>中位数 / 毫秒</th><th>最小值至最大值 / 毫秒</th></tr></thead><tbody>${setup}</tbody></table></div>
+<p class="sub">注册包括模拟身份密钥和名册处理，不含机构资质审查。每次尝试都要使用独立的秘密材料。重交时只为合格的四家准备新材料。</p></section>
+<section><h2><span>03</span>验收失败后，保留原档和复核改档的代价</h2>
+<p>两种处理都拒绝第 5 家，最终只聚合第 1 至 4 家。每个数据集选取一个检查点，运行 ${pairs_per_set} 对独立会话。各列分别取中位数，在线时间为单进程串行计算，单位为秒。正差值表示复核版本耗时更长。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>原档 → 复核</th><th>保留原档</th><th>复核合计</th><th>配对差值</th><th>第二次尝试</th><th>所计双向增量 / B</th></tr></thead><tbody>${details}</tbody></table></div>
+<p class="caution">${note}第二次尝试只统计四家重交到最终提交的在线计算，时间差还受两次首次尝试耗时影响。样本按是否改档选取，适合解释流程，不能据此估计总体延迟。</p>
+<div class="controls"><label for="sample">逐项对照</label><select id="sample">${options}</select></div>
+<div id="stages" class="scroll" aria-live="polite"></div>
+<p class="sub">服务器验收包括签名与份额一致性检查、分块证明检查、可选的复核和最终冻结。表中“其中”两项已计入验收。在线合计另含编码、会话准备与提交，不含本地训练、预报生成、离线准备、测试断言和网络等待。</p>
+<p class="note">${attempts} 次尝试共完成 ${n} 次聚合，最终功能密钥的 ${keyrows} 行检查通过。${coords} 个解密坐标分别与本地整数加权和、上一步对应的明文轨迹相符。首次要求改档时没有释放恢复响应。</p></section>
+<section><h2><span>04</span>把重交摊到训练过程里</h2>
+<p>用上一版明文模拟中的重交记录和各家权重估算消息长度。每轮五家先交，只有改档时四家再交。增幅以相同轮次只交一次的双向消息量为分母。统计范围仅含权重确认、承诺与密封份额、签名上传包和两类分发消息。</p>
+<div class="scroll"><table><thead><tr><th>任务</th><th>改档轮 / 受影响轮</th><th>改档率</th><th>额外上传份数</th><th>增加字节 / B</th><th>双向增幅</th></tr></thead><tbody class="em">${activity}</tbody></table></div>
+<p class="caution">若第 5 家始终预报 64 且随后被拒，同一批轨迹上的估计增幅为 ${stress}%。这项压力测试说明，预算对重交频率很敏感。实际调度还需考虑时限和带宽。</p>
+<details open><summary>怎样引用这些数字</summary>
+<p>前两项降幅以逐坐标证明为对照。重交增幅以联合分块且保留原档为对照。两类百分比不能直接相减。每人一次联合分块上传包为 16,260 B，包含密文、范围证明、功能密钥份额与一致性证明、签名及消息封装。</p>
+<p>字节数按消息内容序列化，假定收发方已知会话与发送者。未计入注册、预报、最终名单、恢复响应、回执、传输层和网络重传。训练模拟让第 5 家越界，实测会话让其分块证明无效。估算假定两者均提交等长消息。模型没有做方向验证。范围合规无法说明更新一定无害。</p>
+<p>三组证明使用本项目同一原型的三种编码。数据只反映这份代码和这些测试条件。没有复现其他论文的全部实现，也没有据此证明密码学安全或真实网络性能。</p>
+</details></section>
+<footer>FedFE　·　${env}　·　单进程串行　·　数值范围 [−31, 31]</footer></main>
+<script>
+const rows=${payload};
+const format=(n,p=0)=>n.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p});
+const pick=document.getElementById('sample'),dim=document.getElementById('dim');
+function show(){
+ const k=2*pick.selectedIndex,a=rows[k],b=rows[k+1];
+ let tr='';
+ const fields=[['离线准备 / 秒','offline_ms'],['客户端生成整套提交 / 秒','upload_ms'],['服务器验收 / 秒','server_accept_ms'],['　其中分块证明检查 / 秒','proof_check_ms'],['　其中复核与摘要 / 毫秒','review_ms'],['恢复与密钥合成 / 秒','recover_ms'],['最终双行验钥 / 秒','keycheck_ms'],['聚合解密与解码 / 秒','decode_ms'],['在线合计 / 秒','online_ms'],['签名上传包合计 / B','upload_up_B'],['所计上行 / B','selected_up_B'],['所计下行 / B','selected_down_B'],['所计双向合计 / B','selected_B']];
+ for(const [label,key] of fields){
+  const bytes=key.endsWith('_B'),unit=bytes||key==='review_ms'?1:1000;
+  const f=n=>format(n/unit,bytes?0:3);
+  const diff=b[key]-a[key];
+  tr+='<tr><td>'+label+'</td><td>'+f(a[key])+'</td><td>'+f(b[key])+'</td><td>'+(diff>0?'+':'')+f(diff)+'</td></tr>';
+ }
+ document.getElementById('stages').innerHTML='<table><thead><tr><th>口径</th><th>保留原档</th><th>验收后复核</th><th>差值</th></tr></thead><tbody class="em">'+tr+'</tbody></table>';
+}
+function scale(){
+ const d=dim.valueAsNumber,ok=dim.validity.valid&&Number.isInteger(d),g=Math.ceil(d/32);
+ const lengths=[1216*d,1120*d+96*g,928*d+96*g];
+ document.getElementById('blocks').textContent=ok?'分块方式共 '+format(g)+' 块':'请输入 1 到 1,000,000 的整数';
+ document.querySelectorAll('.bars>div').forEach((el,i)=>{
+   el.querySelector('u').style.width=(ok?lengths[i]/lengths[0]*100:0)+'%';
+   el.querySelector('output').textContent=ok?format(lengths[i])+' B':'—';
+ });
+}
+pick.onchange=show;dim.oninput=scale;show();scale();
+</script></html>

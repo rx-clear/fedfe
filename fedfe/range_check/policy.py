@@ -12,23 +12,23 @@ MODES = ("dynamic", "fixed", "legacy")
 SCALES = tuple(dict.fromkeys(s for s, _ in PROFILES))
 
 
-def first_fit(delta):
+def first_fit(delta, *, profiles=PROFILES):
     """One-based profile index. A non-finite update has no valid profile."""
     x = float(np.max(np.abs(np.asarray(delta, dtype=np.float64))))
     if not np.isfinite(x):
-        return NO_FIT
-    for j, (s, b) in enumerate(PROFILES, 1):
+        return len(profiles) + 1
+    for j, (s, b) in enumerate(profiles, 1):
         if np.rint(s * x) <= b:
             return j
-    return NO_FIT
+    return len(profiles) + 1
 
 
-def select(reports, target=5):
+def select(reports, target=5, *, profiles=PROFILES):
     """Request up to target participants. Return None if fewer than four can fit."""
     if not isinstance(target, (int, np.integer)) or target not in (4, 5, 10, 20):
         raise ValueError("Target must be 4, 5, 10 or 20")
     fit = sorted(i for i in reports if isinstance(i, (int, np.integer))
-                 and not isinstance(i, (bool, np.bool_)) and 1 <= i <= len(PROFILES))
+                 and not isinstance(i, (bool, np.bool_)) and 1 <= i <= len(profiles))
     if len(fit) < MINIMUM:
         return None
     return fit[min(target, len(fit)) - 1]
@@ -65,7 +65,8 @@ class EncodedRound:
                     max_abs_before_clip=self.raw_peak, clipped_coordinates=self.clipped)
 
 
-def encode_round(delta, *, mode="dynamic", target=5, scale=None, limit=None, proof=False):
+def encode_round(delta, *, mode="dynamic", target=5, scale=None, limit=None, proof=False,
+                 profiles=PROFILES):
     """Encode a client-by-coordinate matrix without modifying the input.
 
     The current proof backend validates [-31, 31]. For it the first three
@@ -81,13 +82,13 @@ def encode_round(delta, *, mode="dynamic", target=5, scale=None, limit=None, pro
     profile = None
     reports = ()
     if mode == "dynamic":
-        reports = tuple(first_fit(row) for row in matrix)
-        profile = select(reports, target)
+        reports = tuple(first_fit(row, profiles=profiles) for row in matrix)
+        profile = select(reports, target, profiles=profiles)
         if profile is None:
             raise ValueError("Fewer than four clients can fit a valid profile")
         if proof:
-            profile = max(profile, PROFILES.index((DEFAULT_SCALE, LIMIT)) + 1)
-        scale, limit = PROFILES[profile - 1]
+            profile = max(profile, profiles.index((DEFAULT_SCALE, LIMIT)) + 1)
+        scale, limit = profiles[profile - 1]
     else:
         scale = DEFAULT_SCALE if scale is None else scale
         limit = LIMIT if limit is None else limit

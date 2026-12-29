@@ -372,11 +372,28 @@ class LocalSlots:
 
 def secure_round(theta, updates, registration, gt, stores, parent, round_no, incident,
                  *, scale, previous_scale, verifier, compare_verification=False,
-                 proof_module=bp, timing=None):
+                 proof_module=bp, timing=None,
+                 test_invalid_proofs=(), test_trace=None, scale_review=None, meter=None, distribution=None):
+    """Optional test injection corrupts proof bytes before signing, never the decision."""
+    if meter is not None:
+        from fedfe.crypto.cost_meter import payload_sizes
+        require(not compare_verification, "Cost mode requires one verification pass")
+    require(not (incident and test_invalid_proofs), "Use one fault scenario per round")
+    faulty = (5,) if incident else tuple(test_invalid_proofs)
+    require(set(faulty) <= set(U) and len(faulty) == len(set(faulty)), "Invalid test participants")
+    if test_trace is not None:
+        test_trace.update(uploads=[], responses=[], checked=[], accepted=[])
     require(scale in SCALES, "未知的量化缩放系数")
-    case = "fault" if incident else "clean"
+    case = "fault" if incident else ("invalid_proof" if faulty else "clean")
     sk, pk, reg_id = registration
-    r, attempt = round_no, 1
+    r, attempt, roster = round_no, 1, U
+    if scale_review is not None:
+        # Same model, registration, parent, round and weights across attempts.
+        context = digest("review-model", reg_id, r, parent or b"", tuple(W.items()),
+                         fedparams(theta, SCALES[0]), scale_review.reports)
+        attempt, roster, previous = scale_review.begin(context, scale)
+        require(set(updates) <= set(roster) <= set(U), "Unexpected participant")
+        require(set(faulty) <= set(roster), "Fault outside roster")
     if r == 1:
         require(parent is None, "首轮不接受父记录")
         anchor = digest("initial-model", reg_id, fedparams(theta, scale))
@@ -405,7 +422,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         now = perf_counter()
         times[name] = now - start
         start = now
-        print(f"[{r}] {case} {name}  {times[name]:.3f} s", flush=True)
+        if meter is None:
+            print(f"[{r}] {case} {name}  {times[name]:.3f} s", flush=True)
 
     sid = token_bytes(32)
     base = digest(
@@ -414,7 +432,7 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         r,
         attempt,
         sid,
-        U,
+        roster,
         list(W.items()),
         T,
         F,
@@ -423,27 +441,37 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         "range-only-v1",
         anchor,
     )
+    if scale_review is not None:
+        base = digest("review-v1", base, scale_review.reports, previous)
+        if test_trace is not None:
+            test_trace.update(attempt=attempt, session=sid.hex(), previous=previous.hex(),
+                              roster=list(roster), scale=scale)
+    holders = roster
+    if distribution is not None:
+        holders = distribution.holders(roster,r,attempt)
+        require(len(holders)>=T and set(holders)<=set(roster), "份额接收名单错误")
+        base = digest("distribution-v1",base,distribution.mode,distribution.label,holders)
     require(valid(pk[0], signed(sk[0], "policy", base), "policy", base), "配置签名")
     require(all(1 <= W[i] < P for i in U), "权重错误")
     mark("配置签发")
-    batch = {i: stores[i].take(reg_id, (r, sid)) for i in U}
+    batch = {i: stores[i].take(reg_id, (r, sid)) for i in roster}
     # 下列字典是各客户端本地状态的单进程模拟，不作为服务器的协议输入。
-    eph = {i: batch[i]["eph"] for i in U}
+    eph = {i: batch[i]["eph"] for i in roster}
     ek = {i: k.public_key() for i, k in eph.items()}
-    proposals = [(i, W[i], ek[i].public_bytes_raw()) for i in U]
+    proposals = [(i, W[i], ek[i].public_bytes_raw()) for i in roster]
     votes = [(v, signed(sk[v[0]], "weight", base, *v)) for v in proposals]
 
     def agree(v, sig):
         i, wi, key = v
         return (
-            i in U
+            i in roster
             and wi == W[i]
             and key == ek[i].public_bytes_raw()
             and valid(pk[i], sig, "weight", base, *v)
         )
 
     U1 = tuple(v[0] for v, sig in votes if agree(v, sig))
-    require(U1 == U and len(set(v[2] for v in proposals)) == len(U1), "权重确认失败")
+    require(U1 == roster and len(set(v[2] for v in proposals)) == len(U1), "权重确认失败")
     config = digest("agreed", base, votes)
     certificate = signed(sk[0], "round-0", config)
     require(valid(pk[0], certificate, "round-0", config), "权重表签名")
@@ -466,14 +494,22 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         return nonce + ct
 
     # 缓存中只有密封的字节串，签名清单与其分开保存。自己的份额留本地。
-    cache = {(i, j): seal(i, j) for i in U1 for j in U1 if i != j}
-    manifest = {i: [(j, digest(cache[i, j])) for j in U1 if j != i] for i in U1}
+    cache = {(i, j): seal(i, j) for i in U1 for j in holders if i != j}
+    paths = {}
+    def make_directory(i):
+        if distribution is None:
+            return [(j,digest(cache[i,j])) for j in holders if j!=i],{}
+        return distribution.directory(reg[i],i,holders,cache,digest)
+    manifest = {i: make_directory(i)[0] for i in U1}
     stamps = {i: signed(sk[i], "manifest", reg[i], manifest[i]) for i in U1}
 
     def registered(i):
-        return valid(pk[i], stamps[i], "manifest", reg[i], manifest[i]) and manifest[i] == [
-            (j, digest(cache[i, j])) for j in U1 if j != i
-        ]
+        # The relay derives paths locally from the sealed packets it received.
+        observed,branches = make_directory(i)
+        if manifest[i]!=observed or not valid(pk[i],stamps[i],"manifest",reg[i],manifest[i]):
+            return False
+        paths.update(branches)
+        return True
 
     U2 = tuple(i for i in U1 if registered(i))
     require(U2 == U1, "本次承诺交存不完整")
@@ -487,14 +523,16 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         data = ChaCha20Poly1305(key).decrypt(packet[:12], packet[12:], a)
         return scalar_read(data)
 
-    stored = {(i, i): batch[i]["values"][i] for i in U2}
+    stored = {(i, i): batch[i]["values"][i] for i in holders}
 
     def deliver(i, j, packet):
         if (
             i not in U2
-            or j not in U2
+            or j not in holders
             or i == j
-            or digest(packet) != dict(manifest[i]).get(j)
+            or (distribution is None and digest(packet) != dict(manifest[i]).get(j))
+            or (distribution is not None and not distribution.accepts(
+                reg[i],i,j,holders,packet,manifest[i],paths,digest))
             or not valid(pk[i], stamps[i], "manifest", reg[i], manifest[i])
         ):
             return False
@@ -518,16 +556,20 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     def public(i):
         return bp.Public("joint", DIM, 32, reg_id, digest(r, attempt, sid), gamma, i, A, K[i], J)
 
-    u = public(1).bases(range(DIM))
+    u = public(U2[0]).bases(range(DIM))
     require(any(not eq(point, mul(G2, 0)) for point in V), "零向量")
     mark("R1 承诺登记、密封与首发验收")
+    if meter is not None:
+        meter.mark("preflight_ns")
 
     def upload(i, x):
         begin = perf_counter()
         cipher, proof = proof_module.prove(public(i), s[i], x)
         if timing is not None:
             timing["generation_s"] = timing.get("generation_s", 0.0) + perf_counter() - begin
-        if incident and i == 5:
+        if test_trace is not None:
+            test_trace["uploads"].append(i)
+        if i in faulty:
             # 在签名前模拟一份错误的分块证明，长度不变，密文与密钥份额保持原样。
             proof = proof[:-1] + bytes([proof[-1] ^ 1])
         cts = (cipher, proof)
@@ -554,23 +596,54 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         if i not in updates:
             continue  # This client could not submit at the declared fixed scale.
         packages[i] = upload(i, updates[i])
-        print(f"  round {r} client {i}/{len(U2)} prepared", flush=True)
+        if meter is None:
+            print(f"  round {r} client {i}/{len(U2)} prepared", flush=True)
     del updates
     mark("客户端密文与证明")
+    if meter is not None:
+        meter.mark("upload_ns")
     jobs = [(public(i), *pkg[0][3]) for i, pkg in packages.items() if authenticated(i, pkg)]
+    if meter is not None:
+        meter.mark("authentication_ns")
     proofs = verifier.check(jobs, compare=compare_verification, serial_first=(r % 2 == 1))
+    if meter is not None:
+        meter.mark("proof_check_ns")
     # The optional serial replay is instrumentation, outside the protocol clock.
     start += proofs.serial_seconds or 0
     S = proofs.accepted
-    if incident and 5 in packages:
-        # 独立回归断言，不参与验收规则。
-        body, auth = packages[5]
+    if test_trace is not None:
+        test_trace.update(checked=list(proofs.checked), accepted=list(S))
+    # Test assertions run after ordinary verification. They cannot choose S.
+    for bad in faulty:
+        if bad not in packages:
+            continue
+        body, auth = packages[bad]
         cts, D, pi = body[3:]
         require(
-            valid(pk[5], auth, *body) and check_dk(5, D, pi, W[5]) and not bp.verify(public(5), *cts),
-            "第 5 家应通过签名和份额校验，但分块证明应被拒绝",
+            valid(pk[bad], auth, *body) and check_dk(bad, D, pi, W[bad]) and not bp.verify(public(bad), *cts),
+            "错误证明样本应通过签名和份额校验，且未通过分块证明验证",
         )
-        require(5 not in S, "无效的分块证明被接受")
+        require(bad not in S, "无效的分块证明被接受")
+    if meter is not None:
+        meter.mark("guard_ns")
+        args = votes,K,C,manifest,stamps,cache,packages,certificate,ready_sig
+        meter.data.update(payload_sizes(*args) if distribution is None
+                          else distribution.sizes(holders,paths,*args))
+        meter.mark("accounting_ns")
+    if scale_review is not None:
+        # Neither the first release phase nor recovery runs if the scale changes.
+        evidence = digest("review-decision", gamma, S, scale, attempt,
+                          tuple((i, digest(packages[i])) for i in packages))
+        action = scale_review.decide(S, evidence)
+        if test_trace is not None:
+            test_trace.update(action=action, evidence=evidence.hex(),
+                              ciphertext_proof_bytes=sum(len(ct)+len(pi) for (body, _) in packages.values()
+                                                         for ct,pi in (body[3],)),
+                              sealed_share_bytes=sum(map(len,cache.values())))
+        if meter is not None:
+            meter.mark("review_ns")
+        if action != "release":
+            return None, S, times
     effective = selected_weights(S)
     total = sum(effective)
     if len(S) < max(T, F + 2):
@@ -591,9 +664,11 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     sig = signed(sk[0], "freeze", tau)
     require(valid(pk[0], sig, "freeze", freeze(gamma, selected_weights(S), S)), "冻结签名失败")
     mark("R2 验收与冻结")
+    if meter is not None:
+        meter.mark("accept_ns")
     # 算法 5。补发、响应和门限恢复。
     # Round 3a。只调用在线者。不会请求已离线者的私钥或明文。
-    B = tuple(i for i in S if i not in post)
+    B = tuple(i for i in S if i in holders and i not in post)
 
     def status(j):
         missing = tuple(i for i in S if (i, j) not in stored)
@@ -603,6 +678,10 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
 
     gaps = {j: status(j) for j in B}
     plan = repair_plan(gaps, T)
+    if plan is None and distribution is not None:
+        if test_trace is not None:
+            test_trace.update(action="insufficient_holders")
+        return None,S,times
     require(plan is not None, "门限不足")
     for i, j in plan:
         require(i in S and j in B and deliver(i, j, cache[i, j]), "补发未通过")
@@ -616,6 +695,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     seen = {}
 
     def answer(j, request):
+        if test_trace is not None:
+            test_trace["responses"].append(j)
         require(
             request == digest("release", tau, eligible)
             and j in eligible
@@ -644,12 +725,18 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         return recovered if eq(com(recovered), Csum[0]) else None
 
     records = [answer(j, release) for j in eligible]
+    if meter is not None:
+        meter.mark("recover_ns")
     require(receive(records[: T - 1], release) is None, "不足门限应停止")
+    if meter is not None:
+        meter.mark("guard_ns")
     vec = receive(records, release)
     require(vec is not None, "恢复失败")
     Dsum = tuple(gsum(packages[i][0][4][h] for i in S) for h in range(2))
     dk = tuple(sub(d, m) for d, m in zip(Dsum, mask(vec, V)))
     mark("门限恢复与合成")
+    if meter is not None:
+        meter.mark("recover_ns")
 
     # 算法 6。先校验聚合功能密钥。
     def verify_final(d):
@@ -659,6 +746,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
 
     require(verify_final(dk), "两行密钥校验失败")
     mark("双行验钥")
+    if meter is not None:
+        meter.mark("keycheck_ns")
     decode = make_table(L * total, H * total, gt)
     z = []
     readers = {i: bp.Reader(packages[i][0][3][0]) for i in S}
@@ -669,6 +758,8 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
         timing["sum_ready"] = perf_counter()
         timing["sum_ready_cpu"] = process_time()
     mark("解密与有界解码")
+    if meter is not None:
+        meter.mark("decode_ns")
     require(len(eligible) >= T and len(set(eligible)) == len(eligible), "响应者错误")
 
     z = np.asarray(z, dtype=np.int64)
@@ -677,13 +768,15 @@ def secure_round(theta, updates, registration, gt, stores, parent, round_no, inc
     receipt = (decision, signed(sk[0], *decision))
     require(valid(pk[0], receipt[1], *decision), "决议签名失败")
     mark("签发终态")
+    if meter is not None:
+        meter.mark("terminal_ns")
     first = packages[S[0]][0][3]
     info = dict(
         round=r,
         case=case,
         accepted=" ".join(map(str, S)),
         **proofs.metrics(),
-        rejected_bad_proof="5" if incident and 5 in packages else "",
+        rejected_bad_proof=" ".join(str(i) for i in faulty if i in packages),
         offline_after_accept="4" if incident and 4 in S else "",
         sample_weights=" ".join(str(W[i]) for i in U),
         effective_weights=" ".join(map(str, effective)),

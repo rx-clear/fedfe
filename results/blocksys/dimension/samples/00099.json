@@ -1,0 +1,21 @@
+{
+  "index": 99,
+  "trial": 1,
+  "dataset": "PneumoniaMNIST",
+  "d": 128,
+  "mode": "linear",
+  "width": 32,
+  "input_sha256": "75a81dc1d0bae4479ed7d47066aaaf7a418472e9ca1441d78bd9f9508c8d3756",
+  "scale": 512,
+  "blocks": 4,
+  "ct_B": 6144,
+  "proof_B": 143744,
+  "generate_ns": 37999536646,
+  "verify_ns": 52061469960,
+  "generate_cpu_ns": 33785975197,
+  "verify_cpu_ns": 46225954447,
+  "warm_hwm_B": 31809536,
+  "after_generate_hwm_B": 32051200,
+  "peak_rss_B": 32051200,
+  "verified": 1
+}

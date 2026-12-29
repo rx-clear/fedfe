@@ -2,6 +2,8 @@
 
 本仓库收录联邦学习的动态范围检查、基线比较、客户端掉线和加密聚合实验。训练与复核分开运行。已有结果随仓库提供，离线复核无需下载原始图片。
 
+**会议稿复核**　运行 `python -m fedfe audit-paper` 核对 BlockSys 论文。原主线继续使用 `python -m fedfe audit`。见[统一版使用说明](docs/BLOCKSYS.md)，包括表格导出、四档量化、加密重试与历史主线的区别。
+
 **FedFE (Ours)** 是本文在六数据集对照中使用的方案。它只共享分类权重，每轮动态选取量化范围，逐坐标检查更新，客户端不裁剪。FedAvg、FedProx 和 FedRep 是对照方法。这里的准确率与模型载荷来自明文模拟，加密训练和掉线恢复开销见[多客户端实测](docs/MULTICLIENT.md)与[TLS 恢复实验](docs/DROPOUT_GRID.md)。
 
 | 实验 | 运行入口 | 已发布结果 | 说明 |

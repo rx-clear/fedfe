@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FedFE · 客户端数量与聚合开销</title>
+<style>
+:root{--ink:#102f32;--dim:#4c6363;--teal:#007364;--amber:#ac5626;--line:#d7e2df;--bg:#f2f5f2;--accent:#dbf1e9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Microsoft YaHei","PingFang SC",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;padding:25px;margin:auto}
+article,header,section{padding:26px 30px;border-radius:18px;background:white;margin-bottom:18px;border:1px solid var(--line)}
+header{background:#113d40;color:#fff;border:0;padding:29px 34px}
+h1,h2,h3,p{margin:0}p{margin:8px 0;color:var(--dim)}h1{font-size:clamp(26px,3.7vw,38px);line-height:1.35;letter-spacing:.02em;margin:10px 0 12px}h2{font-size:22px;line-height:1.5}
+h2 span{font-size:16px;color:var(--teal);margin-right:12px}h3{margin:20px 0 8px;font-size:17px}
+header p{color:#e3f2ee}.tag{color:#a5e8d3;letter-spacing:.15em;font-weight:600;font-size:13px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:22px}
+.metrics div{border-top:1px solid #497575;padding-top:12px}.metrics strong{display:block;color:#a6efd6;font-size:31px;line-height:1.4}
+.metrics div:last-child strong{color:#ffce9f}.metrics small{font-size:14px}
+.scroll{overflow-x:auto;margin:15px 0}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap;text-align:right}
+td,th{padding:10px;border-bottom:1px solid var(--line)}th{color:#415857;background:#edf3ef;font-weight:600}td:first-child,th:first-child{text-align:left}
+td:first-child{font-weight:600}tr.active td,.static tr:last-child td{background:#f1faf7;font-weight:600;color:#006c5d}
+.note,.warn{font-size:14px;background:#eff8f5;border-radius:10px;padding:13px 15px;color:#245c52}
+.warn{background:#fff4e5;color:#81441c}.tools{display:flex;gap:12px 20px;align-items:center;flex-wrap:wrap;margin:14px 0 8px}
+label{font-weight:600;font-size:15px}select,button{font:inherit;background:white;color:#006653;border:1px solid #94b4ab;border-radius:8px;padding:6px 9px;max-width:100%}
+select{margin-left:6px}button{cursor:pointer;font-size:14px}button:hover{background:var(--accent)}
+.legend{display:flex;gap:12px 24px;justify-content:center;flex-wrap:wrap;font-size:14px;font-weight:600}
+#chart svg{display:block;width:100%;height:auto}#chart{max-width:960px;margin:10px auto 5px;color:var(--dim)}
+small,summary,footer,.sub{font-size:14px}summary{cursor:pointer;color:#006558;font-weight:600;margin:12px 0}
+b{color:var(--teal)}footer{text-align:center;padding:0 0 22px;color:var(--dim)}.sub{margin:10px 0;color:var(--dim)}
+@media(max-width:700px){main{padding:10px}section,header,article{padding:18px 15px}h2{font-size:19px}.metrics{grid-template-columns:1fr;gap:7px}.metrics strong{font-size:23px}.metrics div{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-top:6px}.metrics small{font-size:12px}.tools{gap:10px 15px}body{font-size:15px}select{font-size:14px;padding:5px}.legend{font-size:13px;gap:7px}.scroll{margin:10px 0}}
+@media print{main{padding:0}*{print-color-adjust:exact}article,header,section{break-inside:avoid}.scroll{overflow:visible}td,th{padding:5px;font-size:10px}button{display:none}}
+:root{--one:#087568;--two:#516C91;--three:#C46829;--four:#9baead}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px}
+.bars{margin:15px 0}.bar{display:grid;grid-template-columns:60px 1fr 108px;align-items:center;gap:10px;font-size:14px;margin:13px 0}
+.bar>div{background:#edf2f0;height:18px;border-radius:4px;overflow:hidden;display:flex}.bar span:last-child{text-align:right}.bar strong{color:var(--teal)}
+#members{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0}
+#members span{width:32px;height:32px;display:inline-grid;place-content:center;border-radius:6px;font-size:14px;font-weight:600;color:#06665b;background:#e0f3eb}
+#members span.bad{background:#ffead8;color:#9a3b1c;text-decoration:line-through}
+@media(max-width:700px){.bar{grid-template-columns:42px 1fr 78px;gap:6px;font-size:12px}#members span{width:26px;height:26px}#members{gap:4px}}
+</style></head>
+<body><main>
+<header><div class="tag">FEDFE　 /　 06　　 MEDMNIST</div>
+<h1>参与者增多后，一轮聚合要花多少？</h1>
+<p>每组让最后一家提交签名有效、分块证明无效的更新。其余客户端在验收后完成加权聚合。${compare}</p>
+<div class="metrics"><div><strong>${sessions} / ${sessions}</strong><small>完成聚合的会话</small></div>
+<div><strong>${coords} / ${coords}</strong><small>与明文一致的坐标</small></div>
+<div><strong>${share}%</strong><small>${n} 家时目录内份额摘要占比</small></div></div>
+</header>
+<article><h2><span>01</span>先看谁参与了最终聚合</h2>
+<p>切换任务或规模，查看模拟客户端编号。绿色表示通过验收且提供恢复响应，橙色划线表示被拒绝。权重按各家实际训练样本数计算。</p>
+<div class="tools"><label>任务<select id="task">${tasks}</select></label>
+<label>候选数<select id="size">${sizes}</select></label>
+<label>重复编号<select id="trial">${trials}</select></label>
+<button id="reset">恢复默认</button></div>
+<div id="members" aria-label="入选和被拒绝的客户端"></div>
+<p class="note" id="who" aria-live="polite"></p>
+<p class="sub">全部会话共检查 ${checked} 份分块证明，拒绝 ${excluded} 份无效提交，最终纳入 ${accepted} 份有效更新。额外重交 ${retries} 次。最终功能密钥共通过 ${keys} 行校验。恢复门限固定为 3，本轮所有合格客户端都响应。</p>
+</article>
+<section><h2><span>02</span>计算时间随人数怎样变化</h2>
+<p>下表单位为秒。每种规模取 ${samples} 次会话的中位数。客户端生成是所有客户端依次生成提交的合计。验收包括签名和份额检查、分块证明验证、复核与冻结。</p>
+<div class="scroll"><table><thead><tr><th>候选</th><th>入选</th><th>共享阶段</th><th>客户端生成</th><th>服务器验收</th><th>恢复与合成</th><th>双行验钥</th><th>在线合计</th></tr></thead>
+<tbody class="static">${online}</tbody></table></div>
+<p class="sub">在线合计还包含配置、权重确认、聚合解密与回执。各列单独取中位数。共享阶段包含承诺登记、份额密封、分发与首次校验。表中未计入模型训练、预报、离线材料生成、重复诊断、字节统计和网络等待。</p>
+<details><summary>查看初始化、注册、离线准备和耗时区间</summary>
+<div class="scroll"><table><thead><tr><th>候选</th><th>初始化 / ms</th><th>注册 / ms</th><th>离线准备 / s</th><th>其中证明验证 / s</th><th>解密 / s</th><th>在线最小至最大 / s</th></tr></thead><tbody>${static}</tbody></table></div>
+<p class="sub">初始化、模拟身份注册每个独立系统执行一次。离线准备为所有参与者生成独立材料。证明验证已计入服务器验收。</p></details>
+<h3>当前任务与重复编号的分阶段耗时</h3>
+<div class="scroll" id="times"></div>
+</section>
+<section><h2><span>03</span>双向消息量主要花在哪里</h2>
+<p>每名客户端的签名提交包仍是 16,260 B。份额要发给所有其他客户端。当前格式还会给每位接收者发一份完整目录，内含每个发送方向其他接收者发送的密封份额摘要。</p>
+<div class="tools"><label>图表口径<select id="view"><option value="absolute">消息总量</option><option value="share">各项占比</option></select></label><small id="label"></small></div>
+<div class="legend"><span><i style="background:var(--one)"></i>签名提交</span><span><i style="background:var(--two)"></i>密封份额双向</span><span><i style="background:var(--three)"></i>目录中下发的摘要</span><span><i style="background:var(--four)"></i>其余所计字段</span></div>
+<div id="bars" class="bars"></div>
+<p class="note" id="bytes"></p>
+<h3>各规模的消息量中位数</h3>
+<div class="scroll"><table><thead><tr><th>候选</th><th>首发份额数</th><th>上行 / B</th><th>下行 / B</th><th>双向 / B</th><th>下发摘要 / B</th><th>摘要占比</th></tr></thead>
+<tbody class="static">${traffic}</tbody></table></div>
+<p class="warn">这里统计实际对象按本项目格式序列化后的长度。上行含权重确认、承诺和密封份额交存、签名提交包。下行含权重列表、完整目录和份额转发。未计注册、初始预报、冻结通知、恢复响应、最终回执、TCP/TLS 和网络重传。摘要已经包含在下行内，不能再加一次。</p>
+</section>
+<section><h2><span>04</span>这组实验能说明什么</h2>
+<p>数据来自 ${datasets} 官方训练集。种子固定为 101，每个客户端先随机分到 4 条样本，其余按类别使用 Dirichlet(0.5) 分配。每个任务在每种人数下独立重新划分，样本不重叠。共享分类头 16 维，块宽上限 32，使用联合分块，整数区间为 [−31,31]。本步未启用方向验证或掉线注入。</p>
+<p>实测覆盖固定一名无效提交者的首轮聚合。每次会话内部按顺序执行，各会话以最多 ${workers} 个独立进程并发运行，实际并发度随任务完成而变化。时间可用于观察规模趋势。暂未测量固定比例的异常参与者、多机网络延迟或模型最终准确率。</p>
+<p>本次核对了入选集合、恢复响应者、样本分母、有效权重、双行验钥和全部解密坐标。通过这些检查可以说明本批会话的计算结果正确，不能替代安全证明。固定门限与人数同比提高门限属于不同实验条件。</p></section>
+<footer>FedFE　·　${environment}</footer></main>
+<script>
+const rows=${data};
+const el=id=>document.getElementById(id);
+const fmt=(x,p=0)=>x.toLocaleString('en-US',{minimumFractionDigits:p,maximumFractionDigits:p});
+const sec=x=>fmt(x,2);
+const levels=['upload_up_B','sealed_both_B','directory_digest_down_B','other_B'];
+const colors=['one','two','three','four'];
+function draw(){
+ const task=el('task').value,n=+el('size').value,t=+el('trial').value;
+ const batch=rows.filter(r=>r.dataset===task&&r.trial===t);
+ const r=batch.find(i=>i.n===n);
+ const share=el('view').value==='share';
+ el('members').innerHTML=Array.from({length:n},(_,i)=>'<span class="'+(i+1===r.invalid?'bad':'ok')+'">'+(i+1)+'</span>').join('');
+ el('who').textContent='第 '+r.invalid+' 家未通过范围证明验证，未提供恢复响应。其余 '+r.accepted+' 家的样本分母为 '+fmt(r.samples)+' − '+fmt(r.excluded_samples)+' = '+fmt(r.accepted_samples)+'。'+(r.scale===r.final_scale?'复核后缩放系数保持为 '+r.scale+'，无需重交。':'缩放系数从 '+r.scale+' 调整至 '+r.final_scale+'。')+'全部 16 个解密坐标与参考值相符。';
+ el('label').textContent=task+' · 第 '+t+' 次';
+ const heads=['候选','共享 / s','生成 / s','验收 / s','恢复与合成 / s','验钥 / s','解密 / s','在线 / s'];
+ el('times').innerHTML='<table><thead><tr>'+heads.map(i=>'<th>'+i+'</th>').join('')+'</tr></thead><tbody>'+batch.map(x=>'<tr class="'+(x.n===n?'active':'')+'">'+[x.n,...[x.sharing_s,x.upload_s,x.server_accept_s,x.recover_s,x.keycheck_s,x.decode_s,x.online_s].map(sec)].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ const max=Math.max(...batch.map(x=>x.selected_B));
+ el('bars').innerHTML=batch.map(x=>{
+  const segments=levels.map((k,i)=>'<i title="'+fmt(x[k])+' B" style="background:var(--'+colors[i]+');width:'+100*x[k]/(share?x.selected_B:max)+'%"></i>').join('');
+  return '<div class="bar"><strong>'+x.n+' 家</strong><div>'+segments+'</div><span>'+fmt(x.selected_B/1048576,3)+' MiB</span></div>';
+ }).join('');
+ el('bytes').textContent=n+' 家的签名提交合计 '+fmt(r.upload_up_B)+' B。所计双向消息为 '+fmt(r.selected_B)+' B，其中仅下发的目录摘要就占 '+fmt(r.directory_digest_down_B)+' B（'+fmt(r.digest_pct,2)+'%）。';
+}
+for(const k of ['task','trial','size','view'])el(k).onchange=draw;
+el('reset').onclick=()=>{for(const id of ['task','trial','view'])el(id).selectedIndex=0;el('size').selectedIndex=el('size').options.length-1;draw();};
+draw();
+</script></body></html>

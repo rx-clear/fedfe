@@ -1,0 +1,7 @@
+﻿dataset,seed,invalid_ids,model_step,session_round,scale,limit,sample_weights,uploads,checked,accepted,responders,committed,key_rows_verified,weight_sum,equal_coordinates,max_abs_error,digest
+BreastMNIST,101,5,2,1,512,31,90 204 132 83 37,1 2 3 4 5,1 2 3 4 5,1 2 3 4,1 2 3 4,1,2,509,16,0,a47184c212ca038982f74418aa604e646159ffd06e39cd112cdd1c0cc1ed2c24
+PneumoniaMNIST,101,5,2,1,512,31,1814 1698 76 178 942,1 2 3 4 5,1 2 3 4 5,1 2 3 4,1 2 3 4,1,2,3766,16,0,8adcae76418099d2b2fc15b8614be38689c5184944a96f081b5094b287c3f3b5
+VesselMNIST3D,101,5,2,1,512,31,432 298 55 139 411,1 2 3 4 5,1 2 3 4 5,1 2 3 4,1 2 3 4,1,2,924,16,0,0c2dec8bef921011cd6cfc8a1c83af09756463d1b63842d5edd127a6ea156469
+BreastMNIST,101,4 5,2,1,512,31,90 204 132 83 37,1 2 3 4 5,1 2 3 4 5,1 2 3,,0,0,0,0,,
+PneumoniaMNIST,101,4 5,2,1,512,31,1814 1698 76 178 942,1 2 3 4 5,1 2 3 4 5,1 2 3,,0,0,0,0,,
+VesselMNIST3D,101,4 5,2,1,512,31,432 298 55 139 411,1 2 3 4 5,1 2 3 4 5,1 2 3,,0,0,0,0,,

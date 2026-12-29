@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "trajectories": 540,
+  "completed": 450,
+  "attempts": 22680,
+  "commits": 22590,
+  "secure_sessions": 6,
+  "secure_commits": 3,
+  "secure_aborts": 3,
+  "matched_coordinates": 48
+}

@@ -1,7 +1,9 @@
 """Clean FedFE simulation. No clipping, no injected values, no change to upstream files."""
 from fedfe.core.backend import md,init,np,model,study
-from fedfe.range_check.policy import apply_personal, encode_round, encode, PROFILES, MINIMUM
+from fedfe.range_check import fixed31, policy
+from fedfe.range_check.policy import apply_personal, encode_round, encode, MINIMUM
 from concurrent.futures import ProcessPoolExecutor
+from functools import partial
 from pathlib import Path
 from fedfe.paths import RUNS
 from fedfe.sources import REV
@@ -11,7 +13,7 @@ from fedfe.datasets import vision
 import pandas as pd
 
 
-def train(job):
+def train(job, *, profiles=policy.PROFILES):
     ds,seed,target,rounds=job
     multi=ds in vision.FILES
     sites,h,states,w=vision.init_vision(ds,seed) if multi else init(ds,'non_iid',seed)
@@ -29,7 +31,7 @@ def train(job):
         # Train once, then reuse exactly these updates when the profile is set.
         delta,candidates=(vision.update10 if multi else model.local_updates)(sites,h,states)
         check(np.max(np.abs(delta))<=3*.15+1e-6,'Update exceeded model-specific bound')
-        batch=encode_round(delta,target=target)
+        batch=encode_round(delta,target=target,profiles=profiles)
         reports,j=batch.reports,batch.profile
         scale,limit,q=batch.scale,batch.limit,batch.values
         hn,sn,ok=apply_personal(h,states,candidates,w,batch)
@@ -37,7 +39,7 @@ def train(job):
         check(np.array_equal(np.asarray(reports)<=j,ok),'Reports disagree with range check')
         check(int(ok.sum())>=target,'Clean data failed to reach target')
         if j>1:
-            prev_s,prev_b=PROFILES[j-2]
+            prev_s,prev_b=profiles[j-2]
             count_prev=int(np.sum(np.abs(encode(delta,prev_s)).max(axis=1)<=prev_b))
         else:
             count_prev=0
@@ -77,12 +79,13 @@ def run_dataset(args,ds):
     directory.mkdir(exist_ok=False)
     vision.ensure(ds)
     start=time.monotonic()
+    profiles = fixed31.PROFILES if args.fixed31 else policy.PROFILES
     jobs=[(ds,seed,k,args.rounds) for seed in args.seeds for k in args.targets]
     if ds in vision.FILES:
         vision.pools(ds)
     logs=[]; finals=[]; alloc={}; cm=[]
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
-        for i,(rows,end,sites,confusion) in enumerate(pool.map(train,jobs),1):
+        for i,(rows,end,sites,confusion) in enumerate(pool.map(partial(train, profiles=profiles),jobs),1):
             logs.extend(rows);finals.append(end);cm.extend(confusion)
             for site in sites:
                 key=(site['seed'],site['client'])
@@ -105,16 +108,20 @@ def main():
     ap.add_argument('--rounds',type=int,default=50)
     ap.add_argument('--workers',type=int,default=3)
     ap.add_argument('--out',type=Path,default=RUNS/('dynamic_'+datetime.now().strftime('%Y%m%d_%H%M%S_%f')))
+    ap.add_argument('--fixed31',action='store_true',help='Use the four BlockSys scales with limit 31')
     a=ap.parse_args()
     if min(a.seeds)<0 or min(a.workers,a.rounds)<1 or any(len(set(x))!=len(x) for x in (a.seeds,a.datasets,a.targets)):
         ap.error('Invalid settings or duplicate arguments')
     for ds in a.datasets: vision.ensure(ds)
     a.out.mkdir(parents=True,exist_ok=False)
-    cfg=dict(vars(a),profiles_scale_limit=PROFILES,minimum=MINIMUM,clients=5,client_clipping=False,
+    cfg=dict(vars(a),profiles_scale_limit=fixed31.PROFILES if a.fixed31 else policy.PROFILES,minimum=MINIMUM,clients=5,client_clipping=False,
           server_check=True,head_steps=3,head_lr=.15,encoder_lr=.1,source_commit=REV,
           scenario='clean',evaluation='new tasks: official test, medical tasks: official validation, pooled by assigned client',
           split='non_iid',alpha=.5,numpy=np.__version__,python=sys.version,local_precision_10_class='float32',
           aggregate_precision='int64 weighted numerator and float64 model update')
+    if a.fixed31:
+        cfg['range_policy'] = fixed31.POLICY_ID
+    del cfg['fixed31']
     (a.out/'config.json').write_text(json.dumps(cfg,indent=2,default=str)+'\n')
     for ds in a.datasets:run_dataset(a,ds)
 

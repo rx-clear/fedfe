@@ -24,12 +24,12 @@
     "protocol": {
       "module": "fedfe.crypto.protocol",
       "upstream_sha256": "36a514fd61a92ca7edebba65cd5565a0a24bc585fb82e5d9e0234845c60c8c3d",
-      "bundled_sha256": "52da3526133f5df88c19c6c8197a6591ce98283c87629d8d7674bade39bcb03a"
+      "bundled_sha256": "763880af54b6de683f259db1c428d01e100438031dc5a3c6acb4a15979ecacb8"
     },
     "block_proof": {
       "module": "fedfe.crypto.block_proof",
       "upstream_sha256": "e481b3fc7bae2e606546f5b7631eece7e9ed2865d2e08cf81890ff7b824068af",
-      "bundled_sha256": "8597f1d22cb4e5e064b58a51d6d22dc93d07390ee495da9480014554da281fff"
+      "bundled_sha256": "b7a831db74c3437652e0f224d8946786c7dd3d7800dec71720aed2a85bbab619"
     }
   }
 }

@@ -1,0 +1,21 @@
+{
+  "index": 117,
+  "trial": 1,
+  "dataset": "BreastMNIST",
+  "d": 256,
+  "mode": "linear",
+  "width": 16,
+  "input_sha256": "e469a410a683f20896c536a2914823da58433f8fab65192483af2938e24c8653",
+  "scale": 256,
+  "blocks": 16,
+  "ct_B": 12288,
+  "proof_B": 288256,
+  "generate_ns": 77932060366,
+  "verify_ns": 93858572534,
+  "generate_cpu_ns": 69326844707,
+  "verify_cpu_ns": 83377387644,
+  "warm_hwm_B": 31789056,
+  "after_generate_hwm_B": 32329728,
+  "peak_rss_B": 32329728,
+  "verified": 1
+}
