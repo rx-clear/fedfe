@@ -13,6 +13,8 @@ COMMANDS = {
     "convergence": ("experiments.convergence", "Trace paired learning curves and model payloads under dropout"),
     "audit-convergence": ("fedfe.analysis.convergence", "Audit per-contact accuracy, completion and payloads"),
     "paper-tables": ("fedfe.analysis.paper_tables", "Export plaintext training tables with paper labels"),
+    "ciphertext": ("experiments.ciphertext", "Compare weighted ciphertext sums on authenticated TLS inputs"),
+    "audit-ciphertext": ("fedfe.analysis.ciphertext", "Verify paired ciphertext sums, timings and traffic"),
     "matched": ("experiments.matched", "Time local integer sums, paired proof engines and TLS sessions"),
     "audit-matched": ("fedfe.analysis.matched", "Check the matched aggregation and proof benchmark"),
     "aggregation": ("experiments.aggregation_study", "Benchmark matched sums after 50 successful updates"),

@@ -17,6 +17,10 @@ def main():
     ap.add_argument('--order-seed',type=int,default=101)
     ap.add_argument('--proof-backend',choices=('py_ecc','pyblst'),default='py_ecc',
                     help='Select the G1 implementation for full-session range proofs')
+    ap.add_argument('--sum-backend',choices=('py_ecc','pyblst'),default='py_ecc',
+                    help='Select the G1 implementation for the server ciphertext sum')
+    ap.add_argument('--pairing-workers',type=int,choices=range(1,6),default=1,
+                    help='Dedicated local server processes for authenticated aggregate pairings')
     ap.add_argument('--verify-workers',type=int,choices=range(1,6),default=1,
                     help='--full 服务端范围证明验证进程数，1 为串行')
     args=ap.parse_args()
@@ -24,6 +28,10 @@ def main():
         ap.error('--verify-workers 并行验收仅适用于 --full 加密会话')
     if not args.full and args.proof_backend!='py_ecc':
         ap.error('--proof-backend pyblst requires --full')
+    if not args.full and args.sum_backend!='py_ecc':
+        ap.error('--sum-backend pyblst requires --full')
+    if not args.full and args.pairing_workers!=1:
+        ap.error('--pairing-workers requires --full')
     run(args)
 
 if __name__ == "__main__":

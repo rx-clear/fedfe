@@ -4,6 +4,7 @@ from pathlib import Path
 from fedfe.analysis.workspace import analysis_dir
 from collections import defaultdict
 from fedfe.paths import RESULTS, CONFIGS
+from fedfe.crypto.ciphertext_sum import BACKENDS, STAGES
 FX=json.loads((CONFIGS/'fixtures.json').read_text())
 SCENARIOS=['all5','off1','off2','off1_gap1','off2_gap1','off2_gap3','silent1','off3','four','four_off1','four_off1_gap1','four_off2','clr1','clr3']
 BASE={'off1':'all5','off2':'all5','off1_gap1':'off1','off2_gap1':'off2','off2_gap3':'off2',
@@ -58,6 +59,19 @@ def read_sessions(path):
     return records
 
 
+def check_sum_times(row, prefix=""):
+    validation, weighting, total = (row[prefix+k] for k in STAGES[:3])
+    check(all(isinstance(t, (int, float)) and math.isfinite(t) and t > 0 for t in (validation, weighting, total))
+          and abs(validation+weighting-total) < 1e-5, "Ciphertext sum timing")
+
+
+def check_sum_config(row, cfg):
+    if "sum_backend" in cfg or "pairing_workers" in cfg:
+        workers = cfg.get("pairing_workers", 1)
+        check(type(workers) is int and 1 <= workers <= 5 and int(row.get("pairing_workers", 1)) == workers
+              and row.get("sum_backend") == cfg.get("sum_backend", "py_ecc"), "Ciphertext backend mismatch")
+
+
 def check_session(a, scenario, dim, weights, full, workers, extra_phases=()):
     """Shared TLS, recovery, roster and decryption checks for fixtures and live training."""
     m,d,g,s=scenario
@@ -93,6 +107,16 @@ def check_session(a, scenario, dim, weights, full, workers, extra_phases=()):
         check(a['proof_order']==('serial' if workers==1 else 'parallel') and
               0<a['proof_verification_ms']-overlap<=a['verification_and_freeze_ms']<=a['session_ms'],
               'Proof verification timing')
+    if "sum_backend" in a or "pairing_workers" in a or any(k in a for k in STAGES):
+        check(full and a.get("sum_backend") in BACKENDS and all(k in a for k in STAGES) and 1 <= int(a.get("pairing_workers", 1)) <= 5,
+              "Unexpected aggregation backend")
+        if ok:
+            check_sum_times(a)
+            pairing, rest = a["pairing_ms"], a["remaining_open_ms"]
+            check(pairing > 0 and rest >= 0 and a["session_ms"] >= a["decryption_ms"]
+                  and abs(a["ct_sum_ms"] + pairing + rest - a["decryption_ms"]) < 1e-5, "Aggregate stage timing")
+        else:
+            check(all(a[key] == "" for key in STAGES), "Aggregation after a threshold stop")
     if full and ok:
         check(a['verified_rows']==2 and a['max_abs_error']==0 and a['coordinates_checked']==dim and a['accepted_weight']==sum(weights[:m]),'Full reference')
         check(a['ct_per_client_B']==48*dim and a['proof_per_client_B']==928*dim+96*math.ceil(dim/32),'Ciphertext or proof length')
@@ -108,14 +132,19 @@ def collect(p):
     check(cfg['transport']=='TLS1.3/TCP/127.0.0.1' and cfg['fixture_sha256']==hashlib.sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest(),'Inputs')
     workers=cfg.get('verify_workers',1)
     check(type(workers) is int and 1<=workers<=5 and (cfg['full'] or workers==1),'Verifier count')
+    pair_workers=cfg.get('pairing_workers',1)
+    check(type(pair_workers) is int and 1<=pair_workers<=5 and (cfg['full'] or pair_workers==1),'Pairing workers')
     if 'verify_workers' in cfg:
-        check(cfg['max_processes']==6+(workers if workers>1 else 0),'Server pool capacity')
+        check(cfg['max_processes']==6+(workers if workers>1 else 0)+(pair_workers if pair_workers>1 else 0),
+              'Server pool capacity')
     records=read_sessions(p/'raw.csv')
     grid={(ds,c,r) for r in range(1-cfg['warmup'],1+cfg['repeat']) for ds in (cfg['datasets'] if r>0 else cfg['datasets'][:1]) for c in cfg['cases']}
     check(len(records)==len(grid) and {(a['dataset'],a['case'],a['iteration']) for a in records}==grid,'Case grid')
     for index,a in enumerate(records,1):
         check(a['order']==index and len(a['session_tag'])==24,'Session')
         fx=FX[a['dataset']]
+        if cfg['full']:
+            check_sum_config(a,cfg)
         check_session(a,cfg['cases_definition'][a['case']],fx['dim'],fx['w'],
                       cfg['full'],cfg.get('verify_workers'))
     return cfg,records
@@ -123,7 +152,8 @@ def collect(p):
 def compare_traffic(full):
     def key(a):
         # Keep a serial baseline separate from a parallel session on the same fixture.
-        return a['dataset'],a['iteration'],int(a.get('verify_workers',1))
+        return (a['dataset'],a['iteration'],int(a.get('verify_workers',1)),
+                a.get('sum_backend','py_ecc'),int(a.get('pairing_workers',1)))
     refs={key(a):a for a in full if a['case']=='off2'}
     out=[]
     for a in full:

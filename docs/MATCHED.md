@@ -1,5 +1,7 @@
 # 一次加权聚合需要多久
 
+后续实验在相同的证明配置下，分开测量服务器密文加权求和与双线性配对。见[六数据集会话与训练核对](CIPHERTEXT.md)。
+
 [六数据集计时](../results/matched/summary.csv) · [证明互验](../results/matched/proof_comparison.csv) · [TLS 配对结果](../results/matched/tls_pairs.csv) · [加密训练核对](../results/matched/training_check.csv) · [原始记录](../results/matched/)
 
 本次把 **FedFE (Ours)** 的范围证明运算接入可选的 pyblst 后端。py_ecc 仍是默认实现。实测分三层，分别回答能否兼容历史证明、相同输入得到整数和需要多久、用户等待一次完整会话需要多久。

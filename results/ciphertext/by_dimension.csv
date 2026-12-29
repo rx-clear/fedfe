@@ -1,0 +1,3 @@
+dim,matched_batches,datasets,median_py_ecc_ct_sum_ms,median_pyblst_ct_sum_ms,median_same_batch_speedup,median_py_ecc_ms,median_pyblst_ms,median_pool_ms,median_sum_change_pct,median_pool_change_pct,median_combined_change_pct,median_combined_speedup,median_py_ecc_pairing_pct,median_pyblst_pairing_pct,median_pool_pairing_pct
+16,6,3,1028.85051,23.197809,44.662801,18461.945807,12930.071847,17522.228635,28.18215,-35.515323,2.675809,1.027494,35.41607,39.769599,41.802912
+160,6,3,13082.306836,315.021653,38.757448,109254.247527,96888.360615,60963.342739,7.345003,40.50966,44.733661,1.80942,55.174717,62.088227,38.869986

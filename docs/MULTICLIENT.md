@@ -1,5 +1,7 @@
 # 5、10、20 家客户端的加密联邦训练
 
+完整加密会话可另行指定 `--sum-backend pyblst` 与 `--pairing-workers 4`，默认用 `py_ecc` 求和与串行配对。使用前请查看[耗时实测和服务器进程的信任边界](CIPHERTEXT.md)。
+
 多客户端训练默认使用 `py_ecc`。安装 `requirements-matched.txt` 后可加 `--proof-backend pyblst`。见[证明加速与两轮训练核对](MATCHED.md)。
 
 在 BreastMNIST 上，三种规模各完成两轮真实加密训练。每组首轮全在线，第二轮在验收后断开 20% 的客户端。**六轮均恢复成功，每轮保留全部 546 条训练记录的权重，全部 96 个聚合坐标与明文参考一致。** 每种规模只跑一次，表中时间为单次实测。

@@ -61,7 +61,8 @@ def run_cohort(root, args, n, *, on_batch=None):
             ref = TrainingRound(args.dataset, case, t, sites, head, private, directory=args.directory)
             row = session.trial(*network, args.dataset, case, True, t, t,
                                 args.timeout_ms, verifier, training=ref,
-                                admission=admission)
+                                admission=admission, sum_backend=getattr(args, "sum_backend", "py_ecc"),
+                                pairing_workers=getattr(args, "pairing_workers", 1))
             head, private = ref.committed
             if on_batch is not None:
                 row["batch_sha256"] = on_batch(n, row["session_tag"], verifier.batch)
@@ -95,6 +96,10 @@ def main():
     ap.add_argument("--seed", type=int, default=101)
     ap.add_argument("--proof-backend", choices=("py_ecc", "pyblst"), default="py_ecc",
                     help="G1 implementation for generation and verification of range proofs")
+    ap.add_argument("--sum-backend", choices=("py_ecc", "pyblst"), default="py_ecc",
+                    help="G1 implementation for the server ciphertext sum")
+    ap.add_argument("--pairing-workers", type=int, choices=range(1, 6), default=1,
+                    help="Server processes used only for aggregate pairing")
     ap.add_argument("--verify-workers", type=int, choices=range(1, 6), default=4)
     ap.add_argument("--timeout-ms", type=int, default=2000)
     args = ap.parse_args()
@@ -111,6 +116,8 @@ def main():
 
 def run(args, *, on_batch=None):
     session.proof_engine(getattr(args, "proof_backend", "py_ecc"))
+    session.ciphertext_sum.select(getattr(args, "sum_backend", "py_ecc"), session.bp)
+    session.ciphertext_sum.check_workers(getattr(args, "pairing_workers", 1), session.P)
     meddata.ensure_file(args.dataset)
     args.out.mkdir(parents=True)
     cfg = {k: v for k, v in vars(args).items() if k != "out"}

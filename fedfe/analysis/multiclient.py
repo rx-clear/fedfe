@@ -6,7 +6,7 @@ import math
 from pathlib import Path
 import re
 
-from fedfe.analysis.analyse import check, check_session, read_sessions
+from fedfe.analysis.analyse import check, check_session, check_sum_config, read_sessions
 from fedfe.analysis.directory_size import check_components
 from fedfe.paths import CONFIGS, RESULTS
 
@@ -78,6 +78,7 @@ def check_round(row, t, cfg, weights, trace, *, order=None, admission=None):
           row["disconnect"] == ("tcp_close" if offline else "none"), "Disconnect schedule")
     check_session(row, (n, offline, int(case == "repair"), 0), 16, weights, True,
                   cfg["verify_workers"], extra_phases=("training", "round"))
+    check_sum_config(row, cfg)
     check_components(row, cfg)
     check(row["quantization"] == "dynamic" and int(row["scale"]) in (64, 128, 256, 512)
           and int(row["clipped_coordinates"]) == 0 and

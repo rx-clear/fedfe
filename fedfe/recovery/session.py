@@ -1,6 +1,7 @@
 """TLS benchmark sessions for the FedFE recovery measurements."""
 from fedfe.paths import CONFIGS
 from fedfe.crypto.verification import verification_pool
+from fedfe.crypto import ciphertext_sum
 from fedfe.sources import REV, crypto_modules
 P, bp = crypto_modules()
 from py_ecc.bls.point_compression import compress_G1,compress_G2,decompress_G1,decompress_G2
@@ -320,7 +321,7 @@ def recover(ch,case,S,tau,pk,sk,C,cache,deadline,row):
                    max_worker_check_ms=max(s[0] for s in stats))
     return v
 
-def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
+def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk,*,sum_backend="py_ecc",capture=None,pairing_workers=1):
     # Authorized aggregate only, using the pinned backend's normal decrypt/validation APIs.
     t=ns()
     weights={i:fx['w'][i-1] for i in S}
@@ -335,13 +336,27 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
     # Decode just the authorized sum, with the unmodified range and routine from protocol.py.
     t=ns()
     read=P.make_table(P.L*total,P.H*total,gt)
-    readers={i:bp.Reader(pkgs[i][0][3][0]) for i in S}
+    uploads={i:pkgs[i][0][3][0] for i in S}
+    sums,costs=ciphertext_sum.weighted_sum(uploads,weights,fx['dim'],sum_backend,P,bp)
     u=pkgs['bases']
     out=[]
-    for k in range(fx['dim']):
-        agg=P.gsum(P.mul(readers[i].point(),weights[i]) for i in S)
-        out.append(read(P.pairing_diff(agg,u[k],dk)))
+    pairing_ns=0
+    if pairing_workers==1:
+        for k,agg in enumerate(sums):
+            begin=ns()
+            value=P.pairing_diff(agg,u[k],dk)
+            pairing_ns+=ns()-begin
+            out.append(read(value))
+    else:
+        begin=ns()
+        values=ciphertext_sum.pair_authorized_sum(sums,u,dk,pairing_workers,P)
+        pairing_ns=ns()-begin
+        out.extend(map(read,values))
     row['decryption_ms']=ms(t)
+    row.update(costs, pairing_ms=pairing_ns/1e6,
+               remaining_open_ms=row['decryption_ms']-costs['ct_sum_ms']-pairing_ns/1e6)
+    if capture is not None:
+        capture.append((uploads,weights,sums))
     # Public test vectors are used for an independent correctness check only.
     expected=[sum(weights[i]*fx['q'][i-1][k] for i in S) for k in range(fx['dim'])]
     max_abs=max(abs(x-y) for x,y in zip(out,expected,strict=True))
@@ -354,8 +369,12 @@ def finish_full(fx,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk):
                proof_per_client_B=len(pkgs[S[0]][0][3][1]))
     return out
 
-def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None,admission=None,*,record_abort=False):
+def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout,verifier,training=None,admission=None,*,record_abort=False,sum_backend="py_ecc",compare_sum=False,pairing_workers=1):
     U=P.U
+    ciphertext_sum.check_workers(pairing_workers,P)
+    if compare_sum:
+        require(full and training is None and case=='all5', 'Sum replay needs a complete all5 fixture')
+    capture=[] if compare_sum else None
     f=FIX[ds] if training is None else training.fixture
     P.DIM=f['dim'];P.SCALE=f['scale']
     m,n_off,n_gap,silent=case_parameters(case,len(U))
@@ -469,11 +488,26 @@ def trial(listener,ctx,pipes,regid,sk,pk,gt,ds,case,full,iteration,order,timeout
         wire.metrics(row,'submission',wire.minus(wire.snapshot(ch),b))
         vec=recover(ch,case,S,tau,pk,sk,C,cache,timeout,row)
         if full and vec is not None:
-            aggregate=finish_full(f,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk)
+            aggregate=finish_full(f,S,pkgs,keys,A,V,vec,gt,row,regid,tau,sk,
+                                  sum_backend=sum_backend,capture=capture,pairing_workers=pairing_workers)
         require((vec is not None)==(m-n_off>=T),'wrong decision')
         row['session_ms']=ms(start)
         row['measured_phases_tls_B']=sum(row[k+'_tls_B'] for k in ('preparation','submission','recovery'))
         row['session_tag']=digest('audit',sid).hex()[:24]
+        if full:
+            row['sum_backend']=sum_backend
+            if pairing_workers>1:
+                row['pairing_workers']=pairing_workers
+            if vec is None:
+                row.update(dict.fromkeys(ciphertext_sum.STAGES,''))
+        if compare_sum:
+            # Replay only authenticated ciphertexts after the timed session. No keys enter the replay.
+            (uploads,weights,expected),=capture
+            other='pyblst' if sum_backend=='py_ecc' else 'py_ecc'
+            points,costs=ciphertext_sum.weighted_sum(uploads,weights,f['dim'],other,P,bp)
+            require(all(P.eq(x,y) for x,y in zip(expected,points,strict=True)), 'Ciphertext sum mismatch')
+            row.update(replay_backend=other,matched_points=len(points),
+                       **{'replay_'+key:value for key,value in costs.items()})
         if training is not None:
             # Only independent benchmark attempts may record a threshold stop.
             # A normal training run must still terminate without a recovered sum.
@@ -501,6 +535,14 @@ def run(args):
     count=getattr(args,'verify_workers',1)
     if count!=1 and not args.full:
         raise ValueError('Parallel proof verification requires a full encrypted session')
+    pairing_workers=getattr(args,'pairing_workers',1)
+    ciphertext_sum.check_workers(pairing_workers,P)
+    if not args.full and pairing_workers!=1:
+        raise ValueError('Parallel pairing requires a full encrypted session')
+    aggregation=getattr(args,'sum_backend','py_ecc')
+    if aggregation!='py_ecc' and not args.full:
+        raise ValueError('Ciphertext aggregation requires a full encrypted session')
+    ciphertext_sum.select(aggregation,bp)
     name=getattr(args,'proof_backend','py_ecc')
     if name!='py_ecc' and not args.full:
         raise ValueError('Proof acceleration requires a full encrypted session')
@@ -525,13 +567,16 @@ def _run(args,verifier):
             threshold=T,quorum=max(T,P.F+2),cases_definition=CASES,
             fixture_sha256=__import__('hashlib').sha256((CONFIGS/'fixtures.json').read_bytes()).hexdigest())
         # The six participant processes are distinct from the server's optional pool.
+        pairing_workers=getattr(args,'pairing_workers',1)
         cfg.update(verify_workers=verifier.workers,
-                   max_processes=6+(verifier.workers if verifier.workers>1 else 0))
+                   max_processes=6+(verifier.workers if verifier.workers>1 else 0)
+                   +(pairing_workers if pairing_workers>1 else 0))
         (folder/'config.json').write_text(json.dumps(cfg,default=str,indent=2)+'\n')
         with (folder/'raw.csv').open('w',newline='') as out:
             writer=None
             for order,(d,k,r) in enumerate(seq,1):
-                row=trial(*network,d,k,args.full,r,order,args.timeout_ms,verifier)
+                row=trial(*network,d,k,args.full,r,order,args.timeout_ms,verifier,
+                          sum_backend=getattr(args,'sum_backend','py_ecc'),pairing_workers=pairing_workers)
                 if writer is None:
                     writer=csv.DictWriter(out,fieldnames=sorted(set(row)|set(['synthesis_ms','key_check_ms','decryption_ms','verified_rows','coordinates_checked','max_abs_error','accepted_weight','ct_per_client_B','proof_per_client_B'])))
                     writer.writeheader()
