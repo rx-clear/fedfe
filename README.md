@@ -14,6 +14,7 @@
 | 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 固定成功更新 50 次，四种方法 | `fixed-updates` | [论文主表](results/fixed_updates/tables.md) · [补足更新前后](results/fixed_updates/changes.svg) · [配对区间](results/fixed_updates/paired.csv) | [公平性实验](docs/FIXED_UPDATES.md) |
 | 统一聚合计时与范围证明加速 | `matched` | [单机整数和](results/matched/summary.csv) · [配对 TLS 实测](results/matched/tls_pairs.csv) · [耗时图](results/matched/timing.svg) | [测量边界和双向验证](docs/MATCHED.md) |
+| PF-FedFE 无配对原型（仅公开数据） | `pf-fedfe` | [六任务耗时](results/pf_fedfe/by_dataset.csv) · [掉线与训练图](results/pf_fedfe/study.svg) · [50 轮训练](results/pf_fedfe/training/raw.csv) | [无配对可行性与缺失的验证环节](docs/PF_FEDFE.md) |
 | 密文加权求和与配对并行 | `ciphertext` | [六数据集耗时](results/ciphertext/summary.csv) · [同批密文](results/ciphertext/paired.csv) · [逐轮模型核对](results/ciphertext/training.csv) | [服务端耗时分解与复现](docs/CIPHERTEXT.md) |
 | 固定更新下的安全聚合 | `aggregation` | [逐组计时](results/aggregation/summary.csv) · [FedFE 实测](results/aggregation/tls.csv) · [通信估算](results/aggregation/communication_model.csv) | [六种方案的复现范围和结果](docs/AGGREGATION.md) |
 | 成对掩码小实验 | `protocols` | [NoEnc 与成对掩码](results/protocols/summary.csv) | [Lepcat 论文表 I 与本仓库的测量范围](docs/PROTOCOLS.md) |
@@ -45,7 +46,7 @@ python -m unittest discover -v
 python -m fedfe audit
 ```
 
-`audit` 复核 18 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid`、`audit-dropout-grid`、`audit-aggregation`、`audit-matched` 和 `audit-ciphertext` 默认只依赖 Python 标准库。
+`audit` 复核 19 组结果，保留原始记录。`analyse`、`audit-verification`、`audit-scaling`、`audit-multiclient`、`audit-directory`、`audit-compute`、`audit-worker-grid`、`audit-dropout-grid`、`audit-aggregation`、`audit-matched`、`audit-ciphertext` 和 `audit-pf-fedfe` 默认只依赖 Python 标准库。
 
 ## 从一组短实验开始
 

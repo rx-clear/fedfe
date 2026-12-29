@@ -1,0 +1,29 @@
+{
+  "status": "PASS",
+  "original_sessions": 18,
+  "lepcat_controls": 18,
+  "pf_attempts": 90,
+  "released": 72,
+  "threshold_stops": 18,
+  "coordinates": 6336,
+  "max_abs_error": 0,
+  "training_updates": 50,
+  "training_final_accuracy": 0.7564102564102564,
+  "unique_pf_tags": 140,
+  "scope": "public_in_process",
+  "range_check": "local_only",
+  "key_row_proof": false,
+  "tls": false,
+  "reference_trace_sha256": "0573368929cb4877670bae2ae4e6a0a27e386e471bc87b2b7a69c108c2180c9b",
+  "sha256": {
+    "reference/config.json": "71abcf05419a7473fdc59355ba716f93fbfa9c9010d4424f360443e63eaf69cd",
+    "reference/finished.txt": "f1c4a79ea861839fce7b9e8bb9ed42fbef9d1376c75f98fb65900bedc05f6d4e",
+    "reference/raw.csv": "70795b2bff469db70853d4a702a670429095814442f48df907fb5247cde54da3",
+    "candidate/config.json": "11e00c898ebd65055c07c467db5c34f8b79ff40cc02f73e572fcb01c93c4165d",
+    "candidate/finished.txt": "f1c4a79ea861839fce7b9e8bb9ed42fbef9d1376c75f98fb65900bedc05f6d4e",
+    "candidate/raw.csv": "d58354cdf0e3078b90944eab5f45dba4272d9c0cf5c63f48e1621a9b54793d2d",
+    "training/config.json": "f28066591f18b498b30120fcad116117528567aef420f26fc446be70b51d837f",
+    "training/finished.txt": "f1c4a79ea861839fce7b9e8bb9ed42fbef9d1376c75f98fb65900bedc05f6d4e",
+    "training/raw.csv": "b6f7eb13c43a99e9ba35ff3faee91475146d91c97f3ed08cf379eac80a886e56"
+  }
+}

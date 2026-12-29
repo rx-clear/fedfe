@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="665" viewBox="0 0 1100 665" role="img">
+<title>PF-FedFE 模拟聚合耗时和 BreastMNIST 验证轨迹</title>
+<rect width="1100" height="665" fill="#F1F5F8"/>
+<g font-family="DejaVu Sans, Noto Sans CJK SC, sans-serif">
+<text x="32" y="42" text-anchor="start" font-size="26" font-weight="700" fill="#162F48">PF-FedFE   /   无配对聚合原型</text>
+<text x="32" y="74" text-anchor="start" font-size="16" font-weight="400" fill="#536A80">五家已提交   ·   单进程模拟各方   ·   本地检查整数范围   ·   不含 TLS、密文范围证明和双行验钥</text>
+<rect x="22" y="96" width="1056" height="261" rx="12" fill="white"/>
+<text x="44" y="130" text-anchor="start" font-size="19" font-weight="700" fill="#162F48">从量化输入到整数和</text>
+<text x="1052" y="130" text-anchor="end" font-size="15" font-weight="400" fill="#536A80">各维度每个场景 9 次，耗时中位数（毫秒）</text>
+<text x="226" y="162" text-anchor="start" font-size="16" font-weight="700" fill="#007C70">16 维</text>
+<text x="44" y="194" text-anchor="start" font-size="15" font-weight="400" fill="#162F48">全在线</text>
+<rect x="226" y="177" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="226" y="177" width="281.35" height="21" fill="#007C70" rx="3"/>
+<text x="603" y="194" text-anchor="end" font-size="15" font-weight="700" fill="#007C70">465.82</text>
+<text x="44" y="235" text-anchor="start" font-size="15" font-weight="400" fill="#162F48">掉线 1 家</text>
+<rect x="226" y="218" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="226" y="218" width="294.10" height="21" fill="#007C70" rx="3"/>
+<text x="603" y="235" text-anchor="end" font-size="15" font-weight="700" fill="#007C70">486.91</text>
+<text x="44" y="276" text-anchor="start" font-size="15" font-weight="400" fill="#162F48">掉线 2 家</text>
+<rect x="226" y="259" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="226" y="259" width="292.53" height="21" fill="#007C70" rx="3"/>
+<text x="603" y="276" text-anchor="end" font-size="15" font-weight="700" fill="#007C70">484.32</text>
+<text x="44" y="317" text-anchor="start" font-size="15" font-weight="400" fill="#162F48">掉线 2 家并补发</text>
+<rect x="226" y="300" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="226" y="300" width="284.65" height="21" fill="#007C70" rx="3"/>
+<text x="603" y="317" text-anchor="end" font-size="15" font-weight="700" fill="#007C70">471.27</text>
+<text x="659" y="162" text-anchor="start" font-size="16" font-weight="700" fill="#3658A8">160 维</text>
+<rect x="659" y="177" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="659" y="177" width="278.04" height="21" fill="#3658A8" rx="3"/>
+<text x="1036" y="194" text-anchor="end" font-size="15" font-weight="700" fill="#3658A8">460.33</text>
+<rect x="659" y="218" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="659" y="218" width="288.58" height="21" fill="#3658A8" rx="3"/>
+<text x="1036" y="235" text-anchor="end" font-size="15" font-weight="700" fill="#3658A8">477.78</text>
+<rect x="659" y="259" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="659" y="259" width="283.00" height="21" fill="#3658A8" rx="3"/>
+<text x="1036" y="276" text-anchor="end" font-size="15" font-weight="700" fill="#3658A8">468.54</text>
+<rect x="659" y="300" width="302" height="21" fill="#EDF2F6" rx="3"/>
+<rect x="659" y="300" width="295.45" height="21" fill="#3658A8" rx="3"/>
+<text x="1036" y="317" text-anchor="end" font-size="15" font-weight="700" fill="#3658A8">489.15</text>
+<rect x="22" y="375" width="1056" height="223" rx="12" fill="white"/>
+<text x="44" y="411" text-anchor="start" font-size="19" font-weight="700" fill="#162F48">BreastMNIST   /   连续 50 次成功更新</text>
+<text x="1052" y="410" text-anchor="end" font-size="15" font-weight="400" fill="#536A80">每轮共享模型哈希与独立明文参考一致</text>
+<text x="44" y="445" text-anchor="start" font-size="15" font-weight="700" fill="#007C70">验证准确率</text>
+<text x="511" y="445" text-anchor="end" font-size="15" font-weight="700" fill="#007C70">第 50 轮   75.64%</text>
+<text x="44" y="469" text-anchor="start" font-size="13" font-weight="400" fill="#536A80">86%</text>
+<path d="M90,464h420" stroke="#DCE5EB"/>
+<text x="44" y="556" text-anchor="start" font-size="13" font-weight="400" fill="#536A80">69%</text>
+<path d="M90,551h420" stroke="#DCE5EB"/>
+<polyline points="90.00,530.14 98.57,530.14 107.14,530.14 115.71,530.14 124.29,530.14 132.86,530.14 141.43,530.14 150.00,523.57 158.57,523.57 167.14,523.57 175.71,517.01 184.29,510.45 192.86,503.89 201.43,503.89 210.00,503.89 218.57,503.89 227.14,503.89 235.71,503.89 244.29,503.89 252.86,497.33 261.43,497.33 270.00,477.65 278.57,477.65 287.14,477.65 295.71,477.65 304.29,477.65 312.86,471.09 321.43,471.09 330.00,471.09 338.57,471.09 347.14,477.65 355.71,490.77 364.29,517.01 372.86,536.70 381.43,536.70 390.00,543.26 398.57,497.33 407.14,497.33 415.71,517.01 424.29,510.45 432.86,523.57 441.43,523.57 450.00,503.89 458.57,517.01 467.14,517.01 475.71,517.01 484.29,530.14 492.86,517.01 501.43,517.01 510.00,517.01" stroke="#007C70" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+<text x="90" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">1</text>
+<text x="167" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">10</text>
+<text x="253" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">20</text>
+<text x="339" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">30</text>
+<text x="424" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">40</text>
+<text x="510" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">50</text>
+<text x="574" y="445" text-anchor="start" font-size="15" font-weight="700" fill="#3658A8">宏平均 F1</text>
+<text x="1041" y="445" text-anchor="end" font-size="15" font-weight="700" fill="#3658A8">第 50 轮   51.55%</text>
+<text x="574" y="469" text-anchor="start" font-size="13" font-weight="400" fill="#536A80">77%</text>
+<path d="M620,464h420" stroke="#DCE5EB"/>
+<text x="574" y="556" text-anchor="start" font-size="13" font-weight="400" fill="#536A80">41%</text>
+<path d="M620,551h420" stroke="#DCE5EB"/>
+<polyline points="620.00,548.05 628.57,548.05 637.14,548.05 645.71,548.05 654.29,548.05 662.86,548.05 671.43,548.05 680.00,536.30 688.57,536.30 697.14,536.30 705.71,525.50 714.29,515.52 722.86,506.26 731.43,506.26 740.00,506.26 748.57,506.26 757.14,506.26 765.71,506.26 774.29,506.26 782.86,497.65 791.43,497.65 800.00,474.95 808.57,474.95 817.14,474.95 825.71,474.95 834.29,474.95 842.86,468.26 851.43,468.26 860.00,468.26 868.57,468.26 877.14,471.66 885.71,485.19 894.29,486.91 902.86,512.93 911.43,497.79 920.00,515.23 928.57,484.42 937.14,497.65 945.71,484.38 954.29,515.52 962.86,484.92 971.43,536.30 980.00,478.64 988.57,525.50 997.14,480.12 1005.71,525.50 1014.29,485.69 1022.86,525.50 1031.43,480.12 1040.00,525.50" stroke="#3658A8" stroke-width="2.6" fill="none" stroke-linejoin="round"/>
+<text x="620" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">1</text>
+<text x="697" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">10</text>
+<text x="783" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">20</text>
+<text x="869" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">30</text>
+<text x="954" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">40</text>
+<text x="1040" y="578" text-anchor="middle" font-size="13" font-weight="400" fill="#536A80">50</text>
+<text x="32" y="633" text-anchor="start" font-size="15" font-weight="400" fill="#536A80">上图仅含成功聚合。只剩两家在线的 18 次尝试均按门限停止。下图为单一种子的验证结果，横轴为更新轮次。</text>
+</g>
+</svg>

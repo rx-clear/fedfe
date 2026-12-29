@@ -77,14 +77,16 @@ def combine(shares):
 
 
 class Cohort:
-    """Fixed roster for one successful update. All submitted clients respond."""
-    def __init__(self, count):
+    """One fixed roster. The optional PF study distributes personal mask seeds only."""
+    def __init__(self, count, *, release_context=None):
         from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
         from cryptography.hazmat.primitives.ciphers.aead import ChaCha20Poly1305
 
         self.ids = range(count)
         self.tag = token_bytes(32)
+        if release_context is not None:
+            self.tag = sha256(b"PF/context/v1"+self.tag+release_context).digest()
         self.signers = [Ed25519PrivateKey.generate() for _ in self.ids]
         mask = [X25519PrivateKey.generate() for _ in self.ids]
         channel = [X25519PrivateKey.generate() for _ in self.ids]
@@ -103,7 +105,7 @@ class Cohort:
                 self.inbox[i, j] = ChaCha20Poly1305(sha256(self.tag+shared+bytes([j, i])).digest())
         self.packets = {}
         for i in self.ids:
-            secret = mask[i].private_bytes_raw()+self.noise[i]
+            secret = self.noise[i] if release_context is not None else mask[i].private_bytes_raw()+self.noise[i]
             pieces = split(secret, count-1)
             for k, j in enumerate(j for j in self.ids if j != i):
                 payload = bytes([k+1])+pieces[k]
@@ -173,13 +175,15 @@ def sample_exponent(n):
             return x
 
 
-def dcr(rows, weights, n, decentralized):
+def dcr(rows, weights, n, decentralized, *, release=None):
     """Packed unit-weight DCR sum, with either a central key issuer or distributed shares."""
     from gmpy2 import powmod_sec
 
     blocks, unpack = pack(rows, weights, n)
     count, dim = len(rows), len(blocks[0])
-    group = Cohort(count) if decentralized else None
+    check(decentralized or release is None, "Release requires the decentralized component")
+    context = release.context if release is not None else None
+    group = Cohort(count, release_context=context) if decentralized else None
     tag = group.tag if group else token_bytes(32)
     square = n*n
 
@@ -205,8 +209,12 @@ def dcr(rows, weights, n, decentralized):
         encrypted.append([((1+(x % n)*n)*powers[0 if group else j]) % square
                           for j, x in enumerate(values)])
     if group:
+        seeds = group.reveal() if release is None else release.collect(group, encrypted, parts)
+        if seeds is None:
+            return None, count*dim*512
+        check(len(seeds) == count, "Missing personal mask seeds")
         private_sum = sum(int.from_bytes(shake_256(tag+b"private"+seed).digest(660), "big")
-                          for seed in group.reveal())
+                          for seed in seeds)
         function_key = sum(parts)-private_sum
     else:
         function_key = sum(secrets)

@@ -14,7 +14,7 @@ python -m fedfe audit
 python -m fedfe audit-paper --gate --export runs/blocksys-v1
 ~~~
 
-`audit` 复核主线的 18 组结果，其中包括密文加权求和与并行配对实验。`audit-paper` 在临时目录内重算会议稿的统计和配对结果。`--gate` 重新枚举五家和六家场景的本地授权决策。`--export` 要求新目录，若只检查数据则直接运行 `python -m fedfe audit-paper`。在导出目录中运行以下命令可单独核对表格并重绘两幅图。
+`audit` 复核主线的 19 组结果，其中包括密文加权求和与并行配对实验，以及独立的[无配对可行性研究](PF_FEDFE.md)。无配对原型未用于会议稿表格。`audit-paper` 在临时目录内重算会议稿的统计和配对结果。`--gate` 重新枚举五家和六家场景的本地授权决策。`--export` 要求新目录，若只检查数据则直接运行 `python -m fedfe audit-paper`。在导出目录中运行以下命令可单独核对表格并重绘两幅图。
 
 ~~~sh
 python runs/blocksys-v1/check_results.py

@@ -4,6 +4,8 @@ import sys
 from importlib import import_module
 
 COMMANDS = {
+    "pf-fedfe": ("experiments.pf_fedfe", "Test a pairing-free candidate with public updates only"),
+    "audit-pf-fedfe": ("fedfe.analysis.pf_fedfe", "Recompute the pairing-free study and compare outputs"),
     "audit-paper": ("experiments.blocksys.audit", "Verify and optionally export BlockSys manuscript data"),
     "delivery": ("experiments.delivery", "Compare signed share directories and holder counts"),
     "audit-delivery": ("fedfe.analysis.delivery", "Verify the paired communication experiment"),

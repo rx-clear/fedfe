@@ -13,7 +13,7 @@ def main():
     argparse.ArgumentParser(description=__doc__).parse_args()
     from fedfe.analysis import (
         aggregation, analyse, analysis_compare, ciphertext, compute, convergence, directory, dropaudit, dropout_grid, fixed_updates,
-        matched, multiclient, retryaudit, scaling,
+        matched, multiclient, pf_fedfe, retryaudit, scaling,
         verification, verify, worker_grid,
     )
 
@@ -60,3 +60,5 @@ def main():
         print("PASS matched")
         ciphertext.audit()
         print("PASS ciphertext")
+        pf_fedfe.audit()
+        print("PASS pf-fedfe")
