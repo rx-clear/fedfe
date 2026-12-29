@@ -1,0 +1,21 @@
+{
+  "status": "PASS",
+  "training_runs": 270,
+  "compared_previous": true,
+  "replayed_without_fifth": true,
+  "affected_rounds": 4410,
+  "original_scale_differences": 515,
+  "new_scale_differences": 0,
+  "reencoded_rounds": 504,
+  "extra_uploads": 2016,
+  "matched_coordinates": 70560,
+  "alternate_reports": 17640,
+  "coarse_report_retries": 4410,
+  "encrypted_fixtures": 4,
+  "attempts": 7,
+  "released": 3,
+  "aborted": 1,
+  "matched_encrypted_coordinates": 48,
+  "bytes_per_ciphertext_and_proof": 15712,
+  "sealed_share_bytes": 188
+}

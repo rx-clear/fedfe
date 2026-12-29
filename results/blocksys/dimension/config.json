@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "datasets": [
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D"
+  ],
+  "dims": [
+    16,
+    32,
+    64,
+    128,
+    256
+  ],
+  "widths": [
+    8,
+    16,
+    32,
+    64
+  ],
+  "repeat": 1,
+  "workers": 9,
+  "python": "3.12.16",
+  "system": "Linux",
+  "machine": "x86_64",
+  "py_ecc": "8.0.0",
+  "cpu_count": 9,
+  "vector_sha256": "905c0bc2075a3642cbd7b01369d35bf7a73c676c36070acad7269955057055e3",
+  "block_sha256": "05b9555bb42066c71a2df70b3b360705125f8ba27a5ebc6b8b657f5c606e2f48",
+  "worker_sha256": "dc0b746aaeb56d9abe4f4b5b9b781c585364fd0f037863bdc98daa06b7fa5b3b",
+  "cpu": "AMD EPYC 9V74 80-Core Processor"
+}

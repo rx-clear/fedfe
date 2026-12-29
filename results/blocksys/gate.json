@@ -1,0 +1,34 @@
+{
+  "5": {
+    "report_vectors": 3125,
+    "first_decisions": 53248,
+    "first_abort": 45824,
+    "direct_authorizations": 6934,
+    "retries": 490,
+    "second_decisions": 7840,
+    "retry_abort": 7350,
+    "retry_authorizations": 490,
+    "insufficient_reports": 821,
+    "terminal_paths": 61419,
+    "authorized": 7424,
+    "stopped": 53995,
+    "changed_roster_still_at_least_four": 0,
+    "mismatches": 0
+  },
+  "6": {
+    "report_vectors": 15625,
+    "first_decisions": 520192,
+    "first_abort": 389376,
+    "direct_authorizations": 116470,
+    "retries": 14346,
+    "second_decisions": 256032,
+    "retry_abort": 241686,
+    "retry_authorizations": 14346,
+    "changed_roster_still_at_least_four": 8280,
+    "insufficient_reports": 1545,
+    "terminal_paths": 763423,
+    "authorized": 130816,
+    "stopped": 632607,
+    "mismatches": 0
+  }
+}

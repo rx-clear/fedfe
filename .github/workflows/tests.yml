@@ -28,4 +28,5 @@ jobs:
           python -m fedfe source
           python -m unittest discover -v
           python -m fedfe audit
+          python -m fedfe audit-paper --gate
           git diff --exit-code -- results configs

@@ -13,6 +13,7 @@ import argparse
 import hashlib
 import itertools
 import secrets
+from time import perf_counter_ns
 from dataclasses import dataclass, replace
 from py_ecc.bls.hash_to_curve import hash_to_G1
 from py_ecc.bls.point_compression import compress_G1, decompress_G1
@@ -213,16 +214,24 @@ def targets(pub, C, B):
     return tuple(out)
 
 
-def prove_block(pub, secret, values, j, indexes, _open=None):
+def prove_block(pub, secret, values, j, indexes, _open=None, *, timing=None):
     """所有随机量仅用于当前证明，示例在调用时生成，未计离线加速。"""
     g = pub.group
+    if timing is not None:
+        started = perf_counter_ns()
     U = pub.bases(indexes)
+    if timing is not None:
+        timing["bases_ns"] += perf_counter_ns() - started
     C, B, states, pairs = [], [], [], []
     witness = list(secret)
     for k, row in zip(indexes, U, strict=True):
         x = values[k]
         bitrow = bits(x)
+        if timing is not None:
+            started = perf_counter_ns()
         C.append(g.add(g.dot(row, secret), g.mul(g.generator, x)))
+        if timing is not None:
+            timing["cipher_ns"] += perf_counter_ns() - started
         bs, star = [], 0
         for bit, weight in zip(bitrow, W, strict=True):
             r, nu, ef, zf = sample(), sample(), sample(), sample()
@@ -256,17 +265,25 @@ def prove_block(pub, secret, values, j, indexes, _open=None):
         e0, e1, z0, z1 = (ef, et, zf, zt) if bit else (et, ef, zt, zf)
         entry = (e0, z0, z1) if pub.mode == "joint" else (e0, e1, z0, z1)
         out.extend(b"".join(map(scalar, entry)))
-    return b"".join(map(g.pt, C)), bytes(out)
+    if timing is not None:
+        started = perf_counter_ns()
+    ct = b"".join(map(g.pt, C))
+    if timing is not None:
+        timing["serialize_ns"] += perf_counter_ns() - started
+    return ct, bytes(out)
 
 
-def prove(pub, secret, values, _open=None):
+def prove(pub, secret, values, _open=None, *, timing=None):
     if len(values) != pub.d or len(secret) != 2:
         raise ValueError("维度错误")
     for x in values:
         bits(x)
     if not all(pub.group.eq(pub.group.dot(row, secret), k) for row, k in zip(pub.A, pub.K, strict=True)):
         raise ValueError("会话秘密与登记值不匹配")
-    chunks = [prove_block(pub, secret, values, j, ix, _open) for j, ix in enumerate(pub.blocks())]
+    if timing is not None:
+        timing.update(bases_ns=0, cipher_ns=0, serialize_ns=0)
+    chunks = [prove_block(pub, secret, values, j, ix, _open, timing=timing)
+              for j, ix in enumerate(pub.blocks())]
     return tuple(b"".join(parts) for parts in zip(*chunks, strict=True))
 
 

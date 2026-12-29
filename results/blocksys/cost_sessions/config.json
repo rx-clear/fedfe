@@ -1,0 +1,16 @@
+{
+  "part": "sessions",
+  "repeat": 1,
+  "setup_repeat": 10,
+  "protocol": "review-v1",
+  "serial": true,
+  "python": "3.12.16",
+  "system": "Linux",
+  "machine": "x86_64",
+  "cpu": "",
+  "py_ecc": "8.0.0",
+  "affinity": 9,
+  "fixtures_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a",
+  "block_sha256": "05b9555bb42066c71a2df70b3b360705125f8ba27a5ebc6b8b657f5c606e2f48",
+  "protocol_sha256": "9db9415b2de7635671b7fcc9d7261c35c9abc4641ccabf4f2c83bbf569d095c5"
+}

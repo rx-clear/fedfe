@@ -1,0 +1,21 @@
+{
+  "index": 46,
+  "trial": 1,
+  "dataset": "VesselMNIST3D",
+  "d": 32,
+  "mode": "linear",
+  "width": 64,
+  "input_sha256": "39141fd5a39b47b3fd57240b07321ea76622485975b9d85d5a2d3440ca1584c5",
+  "scale": 512,
+  "blocks": 1,
+  "ct_B": 1536,
+  "proof_B": 35936,
+  "generate_ns": 9668757929,
+  "verify_ns": 10200765542,
+  "generate_cpu_ns": 8563078096,
+  "verify_cpu_ns": 9103052519,
+  "warm_hwm_B": 31854592,
+  "after_generate_hwm_B": 31870976,
+  "peak_rss_B": 31870976,
+  "verified": 1
+}

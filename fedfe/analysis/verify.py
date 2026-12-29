@@ -6,8 +6,7 @@ import argparse,json
 import numpy as np
 import pandas as pd
 from scipy.stats import t
-from fedfe.analysis.audit_base import check,test_policy
-from fedfe.range_check.policy import PROFILES
+from fedfe.analysis.audit_base import ARCHIVED_PROFILES, check, profiles_for_config, test_policy
 from fedfe.paths import RESULTS, CONFIGS
 NEW=['MNIST','Fashion-MNIST','CIFAR-10']
 KEY=['dataset','seed','target']
@@ -19,7 +18,7 @@ def close(a,b,msg):
 def info(code):
     return json.loads((CONFIGS/'sources.json').read_text())[code]
 
-def validate_dataset(directory,ds,cfg):
+def validate_dataset(directory,ds,cfg,profiles):
     path=directory/ds
     check((path/'FINISHED.txt').is_file(),f'Incomplete {ds}')
     r=pd.read_csv(path/'rounds.csv',keep_default_na=False)
@@ -34,7 +33,7 @@ def validate_dataset(directory,ds,cfg):
           and (r.number_at_previous_profile<r.target).all(),'Quorum and previous profile')
     check((r.max_abs_accepted<=r.limit).all() and r.max_abs_q.gt(r.limit).equals(r.rejected.gt(0))
           and r.limit.le(31).all() and r.mean_abs_rounding_error.between(0,.5/r.scale+1e-13).all(),'Bounds')
-    check(all(1<=j<=6 and PROFILES[j-1]==(s,b) for j,s,b in zip(r.profile,r.scale,r.limit)),'Profile mismatch')
+    check(all(1<=j<=len(profiles) and profiles[j-1]==(s,b) for j,s,b in zip(r.profile,r.scale,r.limit)),'Profile mismatch')
     close(r.decoded_limit,r.limit/r.scale,'Decoding')
     check(f.completed_rounds.eq(rounds).all() and f.submissions.eq(5*rounds).all() and
           f.set_index(KEY).rejected.sort_index().equals(r.groupby(KEY).rejected.sum()),'Totals')
@@ -75,7 +74,9 @@ def validate_dataset(directory,ds,cfg):
             close(np.mean(2*m.diagonal()/(m.sum(1)+m.sum(0)))*100,indexed.loc[group,'macro_f1_pct'],'Confusion F1')
     elif rounds==50 and set(seeds).issubset(range(101,131)):
         old=pd.read_csv(RESULTS/'reference/prior_medical_dynamic.csv').set_index(KEY)
-        new=f.set_index(KEY)
+        # Replacing the old 8/16 caps can change the participants for target 4.
+        # Clean target 5 retains the same scales and accepts all five clients.
+        new=(f if profiles == ARCHIVED_PROFILES else f[f.target==5]).set_index(KEY)
         for m in ['accuracy_pct','macro_f1_pct']:
             close(new[m],old.loc[new.index,'val_'+m],'Prior medical score')
         check(new.rejected.equals(old.loc[new.index,'rejected']),'Prior medical rejection count')
@@ -124,13 +125,14 @@ def group_summary(ds,method,frame,active=True):
     return row
 
 def audit(directory,fixed=None):
-    combinations=test_policy()
     cfg=json.loads((directory/'config.json').read_text())
-    check(cfg['profiles_scale_limit']==[list(v) for v in PROFILES] and cfg['minimum']==4 and
+    profiles=profiles_for_config(cfg)
+    combinations=test_policy(profiles)
+    check(cfg['minimum']==4 and
           cfg['server_check'] and not cfg['client_clipping'] and cfg['scenario']=='clean','Config')
     rot=[];traces=[];paired=[];summary=[]
     for ds in cfg['datasets']:
-        f,r=validate_dataset(directory,ds,cfg)
+        f,r=validate_dataset(directory,ds,cfg,profiles)
         rot.append(f);traces.append(r)
         groups={}
         for j in sorted(cfg['targets'],reverse=True):
@@ -155,9 +157,9 @@ def audit(directory,fixed=None):
                                   ci95_low_pp=z.mean()-ci,ci95_high_pp=z.mean()+ci))
     f=pd.concat(rot,ignore_index=True)
     r=pd.concat(traces,ignore_index=True)
-    profiles=r.groupby(['dataset','target','profile','scale','limit']).size().reset_index(name='rounds')
+    profile_counts=r.groupby(['dataset','target','profile','scale','limit']).size().reset_index(name='rounds')
     table=pd.DataFrame(summary)
-    for name,d in [('summary',table),('paired',pd.DataFrame(paired)),('profiles',profiles)]:
+    for name,d in [('summary',table),('paired',pd.DataFrame(paired)),('profiles',profile_counts)]:
         d.to_csv(directory/(name+'.csv'),encoding='utf-8-sig',index=False,float_format='%.9f')
     v=table[table.dataset.isin(NEW)]
     report=dict(status='PASS',policy_combinations_tested=combinations,dynamic_runs=len(f),dynamic_rounds=len(r),

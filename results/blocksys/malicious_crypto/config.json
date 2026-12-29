@@ -1,0 +1,17 @@
+{
+  "datasets": [
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D"
+  ],
+  "seed": 101,
+  "workers": 1,
+  "cases": [
+    1,
+    2
+  ],
+  "out": "runs/malicious_crypto",
+  "range_policy": "fixed31-v1",
+  "direction_verification": false,
+  "plaintext_warmup": 1
+}
