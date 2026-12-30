@@ -1,0 +1,105 @@
+% PF-G1 manuscript insert. Requires amsmath and amssymb.
+% The optional page break is only used by the standalone preview.
+\subsection{Conditional correctness of PF-G1}
+
+\paragraph{Setting.}
+Five clients hold updates in $\mathbb R^D$. A protocol-following server may
+inspect its view. Clients may submit invalid data or stop responding.
+We assume authenticated identities, one consistent view of the model, weights,
+reports and accepted uploads, and fresh secrets per attempt. The round
+controller never rolls back. A successful round freezes a set $S$ of at
+least four clients with positive integer weights $w_i$ and $W=\sum_{i\in S}w_i$.
+Recovery requires three distinct valid responses from $S$.
+
+\paragraph{Claim 1 (weighted recovery).}
+Work in an additive group $\mathbb G$ of prime order $p$ with generator $G$.
+For each $i\in S$, let $f_i$ be a vector polynomial over $\mathbb F_p$
+of degree at most two with $s_i=f_i(0)\in\mathbb F_p^2$.
+Write $B:\mathbb F_p^2\to\mathbb G^2$ for a two-row linear map, and $U_k$ for
+the pair of public bases shared by all clients at coordinate $k$.
+For consistent shares, registration values and ciphertexts
+\[
+ K_i=Bs_i,\qquad C_{ik}=q_{ik}G+\langle U_k,s_i\rangle,\qquad
+ q_{ik}\in[-31,31]\cap\mathbb Z,
+\]
+the recovered integer is $Z_k=\sum_{i\in S}w_i q_{ik}$, provided $62W<p$
+and the authorized decoder is correct on $[-31W,31W]$.
+
+\noindent\emph{Proof.}
+A valid response at index $j$ is $F(j)$ for
+$F(X)=\sum_{i\in S}w_i f_i(X)$. Its degree is at most two, so any three
+distinct evaluations determine $d=F(0)=\sum_{i\in S}w_i s_i$ by interpolation.
+Both rows of $Bd=\sum_{i\in S}w_i K_i$ then hold. Linearity gives
+\[
+ \sum_{i\in S} w_i C_{ik}-\langle U_k,d\rangle
+ =\Big(\sum_{i\in S} w_i q_{ik}\Big)G .
+\]
+The interval has width $62W<p$, so its integers have distinct encodings.
+Only the responding indices change after a dropout. The numerator and
+denominator still include all of $S$. \hfill$\square$
+
+\paragraph{What admission establishes.}
+For potentially malformed submissions, additionally assume sound joint
+block proofs for the registered ciphertext and range relation, valid group
+elements and injectivity of $B$. The domain and codomain have equal finite
+size. Each registered coefficient pair therefore has a unique preimage
+$f_{i,\ell}$, and the common $K_i$ binds all blocks to $s_i=f_{i,0}$.
+Each accepted reply satisfies
+\[
+ Br_j=\sum_{\ell=0}^2 j^\ell\sum_{i\in S}w_i B f_{i,\ell}=BF(j).
+\]
+Injectivity gives $r_j=F(j)$, so Claim~1 applies to the admitted integers.
+It does not certify local training, truth of reports, or privacy under
+collusion. We do not address verification of the server's published output.
+
+\ifdefined\PFpreview\newpage\fi
+\subsection{Scale review and cost}
+
+\paragraph{Claim 2 (one review).}
+Let $Q_a(x)=\operatorname{round}_{\rm even}(ax)$.
+Each candidate declares a maximum feasible scale
+$a_i\in\{64,128,256,512\}$. Clients reporting no fit are excluded.
+For candidate set $C$ and first accepted
+set $S\subseteq C$ with $|S|\ge4$, define
+\[
+ a_0=\min_{i\in C}a_i,\qquad a_*=\min_{i\in S}a_i.
+\]
+If accepted clients report truthfully and encode the same cached updates
+$\Delta_i$ as prescribed, successful review yields the update obtained by
+selecting the scale directly on $S$.
+
+\noindent\emph{Proof.}
+We have $a_*\ge a_0$. At equality the accepted encodings already use $a_*$.
+A strict increase ends the first attempt before any recovery response.
+Only $S$ resubmits at $a_*$ in a fresh session. The controller aborts if
+any member fails the second admission. Hence at most one attempt enters
+recovery. By Claim~1, a successful update is
+$\widehat\Delta=\sum_{i\in S} w_i Q_{a_*}(\Delta_i)/(Wa_*)$.
+Since $a_*/a_0$ is an integer, the final grid contains the original grid.
+Nearest rounding cannot increase any accepted input's absolute coordinate
+error. The triangle inequality gives
+\[
+ \left\|\widehat\Delta-\frac{1}{W}\sum_{i\in S}w_i\Delta_i\right\|_\infty
+ \le \frac{1}{2a_*}.
+\]
+Cancellation can change, so the realized aggregate error need not decrease.
+\hfill$\square$
+
+\paragraph{Computation.}
+For $b=\lceil D/32\rceil$ blocks, a valid submission uses $32D+4b+4$
+group scalar multiplications to encrypt and prove, and $38D+6b$ to verify,
+counting calls in the joint proof backend. With fixed threshold three and
+$n$ submitters, share distribution and checking take $O(n^2)$ total work.
+Total work per attempt is $O(n^2+nD)$ before bounded output decoding.
+A retry repeats setup and submission for the surviving clients only.
+
+\paragraph{Measured payload.}
+Each coordinate contributes 48 ciphertext bytes and 928 proof bytes.
+Each block adds 96 bytes. Each ordered pair of distinct submitters adds
+a 92-byte sealed share. The resulting subtotal is
+\[
+ L(n,D)=n(976D+96b)+92n(n-1)\quad\text{bytes}.
+\]
+For $D=16$, five submissions cost 80,400 bytes. A four-client retry adds
+63,952 bytes. These counts exclude signatures, control traffic, recovery
+responses and transport framing.

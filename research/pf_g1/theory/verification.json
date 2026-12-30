@@ -1,0 +1,29 @@
+{
+  "archive": {
+    "benchmark": 48,
+    "encrypted_attempts": 94,
+    "bytes_5x16": 80400,
+    "bytes_4x16": 63952,
+    "bytes_5x160": 785040
+  },
+  "rounding": {
+    "grid_checks": 1506,
+    "ablation_retries": 504,
+    "aggregate_mae_increases": 3
+  },
+  "controller": {
+    "eligible": 2304,
+    "first_abort": 45824,
+    "first_release": 6934,
+    "first_retry": 490,
+    "second_abort": 7350,
+    "second_release": 490,
+    "insufficient": 821
+  },
+  "protocols": {
+    "threshold_stops": 126,
+    "outputs": 66,
+    "retries": 80,
+    "attempts": 272
+  }
+}

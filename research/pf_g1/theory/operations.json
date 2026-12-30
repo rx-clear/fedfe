@@ -1,0 +1,42 @@
+[
+  {
+    "dimension": 1,
+    "blocks": 1,
+    "prover_mul": 40,
+    "verifier_mul": 44,
+    "ciphertext_bytes": 48,
+    "proof_bytes": 1024
+  },
+  {
+    "dimension": 16,
+    "blocks": 1,
+    "prover_mul": 520,
+    "verifier_mul": 614,
+    "ciphertext_bytes": 768,
+    "proof_bytes": 14944
+  },
+  {
+    "dimension": 32,
+    "blocks": 1,
+    "prover_mul": 1032,
+    "verifier_mul": 1222,
+    "ciphertext_bytes": 1536,
+    "proof_bytes": 29792
+  },
+  {
+    "dimension": 33,
+    "blocks": 2,
+    "prover_mul": 1068,
+    "verifier_mul": 1266,
+    "ciphertext_bytes": 1584,
+    "proof_bytes": 30816
+  },
+  {
+    "dimension": 160,
+    "blocks": 5,
+    "prover_mul": 5144,
+    "verifier_mul": 6110,
+    "ciphertext_bytes": 7680,
+    "proof_bytes": 148960
+  }
+]
