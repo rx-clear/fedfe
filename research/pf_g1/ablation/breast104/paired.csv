@@ -1,0 +1,7 @@
+﻿dataset,comparison,metric,n,difference,lo95,hi95,lower,equal,higher
+BreastMNIST,review-fixed128,matched_mae,1,-0.0005832841082474127,,,1,0,0
+BreastMNIST,review-fixed128,accuracy_4_pct,1,0.0,,,0,1,0
+BreastMNIST,review-fixed128,macro_f1_4_pct,1,0.0,,,0,1,0
+BreastMNIST,review-initial,matched_mae,1,-0.00032307610358600647,,,1,0,0
+BreastMNIST,review-initial,accuracy_4_pct,1,0.0,,,0,1,0
+BreastMNIST,review-initial,macro_f1_4_pct,1,0.0,,,0,1,0

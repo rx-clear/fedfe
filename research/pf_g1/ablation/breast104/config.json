@@ -1,0 +1,48 @@
+{
+  "datasets": [
+    "BreastMNIST"
+  ],
+  "seeds": [
+    104
+  ],
+  "rounds": 50,
+  "mode": "encrypted",
+  "workers": 1,
+  "out": "runs/pf-breast",
+  "policy": "pf-g1-ablation-v1",
+  "scales": [
+    512,
+    256,
+    128,
+    64
+  ],
+  "fixed": 128,
+  "arms": [
+    "fixed128",
+    "initial",
+    "review"
+  ],
+  "limit": 31,
+  "minimum": 4,
+  "target": 5,
+  "split": "non_iid",
+  "alpha": 0.5,
+  "warmup": "plain",
+  "bad_client": 5,
+  "attack_start": 2,
+  "direction_verification": false,
+  "fault": "invalid_proof",
+  "evaluation": "validation clients 1-4",
+  "python": "3.12.16",
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "pyblst": "0.3.15",
+    "py-ecc": "8.0.0",
+    "cryptography": "50.0.0"
+  },
+  "input_sha256": {
+    "BreastMNIST": "3a22d2a4625e7dd8903f0f59030e81a3d0c222bece2e5e10927456cb50efdec1"
+  }
+}

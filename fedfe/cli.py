@@ -4,6 +4,8 @@ import sys
 from importlib import import_module
 
 COMMANDS = {
+    "pf-ablation": ("experiments.pf_ablation", "Compare three PF-G1 scale policies on paired medical runs"),
+    "audit-pf-ablation": ("fedfe.analysis.pf_ablation", "Check PF-G1 ablations and summarize matched comparisons"),
     "pf-fedfe": ("experiments.pf_fedfe", "Test a pairing-free candidate with public updates only"),
     "audit-pf-fedfe": ("fedfe.analysis.pf_fedfe", "Recompute the pairing-free study and compare outputs"),
     "audit-paper": ("experiments.blocksys.audit", "Verify and optionally export BlockSys manuscript data"),

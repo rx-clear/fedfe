@@ -1,0 +1,7 @@
+﻿dataset,comparison,metric,n,difference,lo95,hi95,lower,equal,higher
+PneumoniaMNIST,review-fixed128,matched_mae,1,-0.0005098598616116029,,,1,0,0
+PneumoniaMNIST,review-fixed128,accuracy_4_pct,1,-6.442577030812316,,,1,0,0
+PneumoniaMNIST,review-fixed128,macro_f1_4_pct,1,-12.75926985897405,,,1,0,0
+PneumoniaMNIST,review-initial,matched_mae,1,-0.00016561053328725958,,,1,0,0
+PneumoniaMNIST,review-initial,accuracy_4_pct,1,-1.400560224089645,,,1,0,0
+PneumoniaMNIST,review-initial,macro_f1_4_pct,1,-3.0315058388874547,,,1,0,0
