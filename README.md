@@ -14,6 +14,7 @@
 | 随机掉线下的多轮收敛 | `convergence` | [精度与载荷](results/paper/convergence.csv) · [学习曲线](results/convergence/curves.svg) · [完成率](results/convergence/completion.csv) | [四种方法对照](docs/CONVERGENCE.md) |
 | 固定成功更新 50 次，四种方法 | `fixed-updates` | [论文主表](results/fixed_updates/tables.md) · [补足更新前后](results/fixed_updates/changes.svg) · [配对区间](results/fixed_updates/paired.csv) | [公平性实验](docs/FIXED_UPDATES.md) |
 | 统一聚合计时与范围证明加速 | `matched` | [单机整数和](results/matched/summary.csv) · [配对 TLS 实测](results/matched/tls_pairs.csv) · [耗时图](results/matched/timing.svg) | [测量边界和双向验证](docs/MATCHED.md) |
+| PF-G1 验收和恢复条件 | `python -m fedfe audit-pf-checks` | [两次运行与实验表](research/pf_g1/validation/README.md) | [数学论证与安全边界](research/pf_g1/validation/claims.md) |
 | PF-G1 固定、动态与复核消融 | `python -m fedfe audit-pf-ablation` | [50 轮训练](research/pf_g1/ablation/plain/summary.csv) · [加密核对](research/pf_g1/ablation/encrypted/summary.csv) | [结果解读和本地命令](research/pf_g1/ablation/README.md) |
 | PF-G1 无配对聚合与输入验证 | `python -S research/pf_g1/audit.py` | [并行消融](research/pf_g1/parallel/results/summary.csv) · [重编码](research/pf_g1/parallel/results/checks/review.csv) | [研究方案、示例和复现](research/pf_g1/README.md) |
 | PF-FedFE 打包对照（仅公开数据） | `pf-fedfe` | [六任务耗时](results/pf_fedfe/by_dataset.csv) · [掉线与训练图](results/pf_fedfe/study.svg) · [50 轮训练](results/pf_fedfe/training/raw.csv) | [无配对可行性与缺失的验证环节](docs/PF_FEDFE.md) |

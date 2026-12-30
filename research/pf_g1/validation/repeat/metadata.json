@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "workers": 4,
+  "python": "3.12.16",
+  "packages": {
+    "pyblst": "0.3.15",
+    "cryptography": "50.0.0",
+    "py-ecc": "8.0.0",
+    "numpy": "2.3.5"
+  },
+  "sha256": {
+    "research/pf_g1/serial/pf_g1.py": "418d67a0762d161a69d2f4eed21da86688e056240e78dab5b2fa3a0df9ab5089",
+    "fedfe/crypto/protocol.py": "763880af54b6de683f259db1c428d01e100438031dc5a3c6acb4a15979ecacb8",
+    "fedfe/crypto/block_proof.py": "b7a831db74c3437652e0f224d8946786c7dd3d7800dec71720aed2a85bbab619",
+    "fedfe/crypto/native_proof.py": "bc08d9e5c077142ad9e05d85e061026c4d1e67c594f56f016f2cfd8ce24d266f",
+    "fedfe/range_check/review.py": "34fb5144ec4e9fbe81e23cb089e3948da47a1855cd816883b6085b1510b20958",
+    "research/pf_g1/validation/cases.py": "c9dbd44e15857cf4bd92722fd40510ffc7fed7fa84e14ee1d7ae770b760f9a16",
+    "experiments/pf_checks.py": "1f2b9ead00a818668baa468f722347df15bced2782ff475bd05655939e9a6776",
+    "configs/fixtures.json": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a"
+  },
+  "records_sha256": "fed62add47076ccf7739d48440be6f8bbda6644e7c55199c94651fa794ad2ad4"
+}

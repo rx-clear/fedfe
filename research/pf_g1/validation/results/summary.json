@@ -1,0 +1,85 @@
+{
+  "attempts": 1377,
+  "by_family": {
+    "dropout": {
+      "attempts": 93,
+      "cases": 93,
+      "outputs": 45,
+      "stopped": 48
+    },
+    "filtered": {
+      "attempts": 30,
+      "cases": 30,
+      "outputs": 15,
+      "stopped": 15
+    },
+    "key": {
+      "attempts": 3,
+      "cases": 3,
+      "stopped": 3
+    },
+    "mixed": {
+      "attempts": 1024,
+      "cases": 1024,
+      "outputs": 96,
+      "stopped": 928
+    },
+    "proof": {
+      "attempts": 96,
+      "cases": 96,
+      "outputs": 18,
+      "stopped": 78
+    },
+    "repair": {
+      "attempts": 6,
+      "cases": 6,
+      "outputs": 3,
+      "stopped": 3
+    },
+    "reply": {
+      "attempts": 30,
+      "cases": 30,
+      "outputs": 15,
+      "stopped": 15
+    },
+    "review": {
+      "attempts": 50,
+      "cases": 25,
+      "outputs": 5,
+      "stopped": 20
+    },
+    "share": {
+      "attempts": 45,
+      "cases": 45,
+      "outputs": 15,
+      "stopped": 30
+    }
+  },
+  "cases": 1352,
+  "checked_coordinates": 1952,
+  "no_decoder": 1165,
+  "no_output_after_grants": 354,
+  "outcomes": {
+    "abort": 20,
+    "admission_stop": 484,
+    "key_rejected": 3,
+    "ok": 212,
+    "repair_stop": 3,
+    "response_stop": 351,
+    "retry": 25,
+    "threshold_stop": 279
+  },
+  "outputs": 212,
+  "returned_session_ids": 1374,
+  "review_state_check": {
+    "first_abort": 45824,
+    "first_release": 6934,
+    "first_retry": 490,
+    "preflight_stop": 821,
+    "report_vectors": 3125,
+    "second_abort": 7350,
+    "second_release": 490,
+    "terminal_paths": 60598
+  },
+  "stopped_cases": 1140
+}

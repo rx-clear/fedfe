@@ -4,6 +4,8 @@ import sys
 from importlib import import_module
 
 COMMANDS = {
+    "pf-checks": ("experiments.pf_checks", "Run PF-G1 release and recovery conformance checks"),
+    "audit-pf-checks": ("fedfe.analysis.pf_checks", "Verify PF-G1 conformance records offline"),
     "pf-ablation": ("experiments.pf_ablation", "Compare three PF-G1 scale policies on paired medical runs"),
     "audit-pf-ablation": ("fedfe.analysis.pf_ablation", "Check PF-G1 ablations and summarize matched comparisons"),
     "pf-fedfe": ("experiments.pf_fedfe", "Test a pairing-free candidate with public updates only"),
