@@ -1,0 +1,8 @@
+fixture,dataset,seed,attempt,scale,action,roster,admitted,sent,key_rows,checked_coordinates,vector_B,proof_B,sealed_B
+breast,BreastMNIST,104,1,256,retry,1 2 3 4 5,1 2 3 4,0,0,0,3840,74720,1840
+breast,BreastMNIST,104,2,512,release,1 2 3 4,1 2 3 4,4,2,16,3072,59776,1104
+pneumonia,PneumoniaMNIST,105,1,256,retry,1 2 3 4 5,1 2 3 4,0,0,0,3840,74720,1840
+pneumonia,PneumoniaMNIST,105,2,512,release,1 2 3 4,1 2 3 4,4,2,16,3072,59776,1104
+vessel,VesselMNIST3D,101,1,512,release,1 2 3 4 5,1 2 3 4,4,2,16,3840,74720,1840
+retry_failure,BreastMNIST,104,1,256,retry,1 2 3 4 5,1 2 3 4,0,0,0,3840,74720,1840
+retry_failure,BreastMNIST,104,2,512,abort,1 2 3 4,1 2 3,0,0,0,3072,59776,1104

@@ -1,0 +1,6 @@
+# Preserve byte hashes even with core.autocrlf on Windows.
+*.csv -text whitespace=cr-at-eol
+*.json -text
+*.svg -text
+*.txt -text
+SHA256SUMS text eol=lf

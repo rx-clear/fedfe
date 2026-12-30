@@ -1,0 +1,25 @@
+dataset,case,outcome,admitted,mass,sent,valid,resends,key_rows,sum_sha256
+BreastMNIST,drop_after_freeze,ok,1 2 3 4 5,546,3,3,1,2,2f9c3a282e75b22b181cfad821cf5d96c29209e0242c982e7175a45a236b4334
+BreastMNIST,below_threshold,threshold_stop,1 2 3 4 5,546,0,0,0,0,
+BreastMNIST,reject_one_proof,ok,1 2 3 4,509,3,3,0,2,44c5a2b7cb5c2ab444092b1a60c84bdae7731f92c87a4e6c21f7b279dc06562e
+BreastMNIST,reject_two_proofs,admission_stop,1 2 3,426,0,0,0,0,
+BreastMNIST,reject_invalid_share,ok,1 2 3 4,509,4,4,0,2,44c5a2b7cb5c2ab444092b1a60c84bdae7731f92c87a4e6c21f7b279dc06562e
+BreastMNIST,reject_bad_reply_spare,ok,1 2 3 4 5,546,4,3,0,2,2f9c3a282e75b22b181cfad821cf5d96c29209e0242c982e7175a45a236b4334
+BreastMNIST,reject_bad_reply_stop,response_stop,1 2 3 4 5,546,3,2,0,0,
+BreastMNIST,invalid_delayed_share,repair_stop,1 2 3 4 5,546,0,0,1,0,
+PneumoniaMNIST,drop_after_freeze,ok,1 2 3 4 5,4708,3,3,1,2,8f893d32904866e670d79f59465585407cd4a1454081940d6f2883403b61fa01
+PneumoniaMNIST,below_threshold,threshold_stop,1 2 3 4 5,4708,0,0,0,0,
+PneumoniaMNIST,reject_one_proof,ok,1 2 3 4,3766,3,3,0,2,0d9f2bf6897c9d52ec8dbf9f877a46ec10132fa2e28d190ee28b30b9d7a42630
+PneumoniaMNIST,reject_two_proofs,admission_stop,1 2 3,3588,0,0,0,0,
+PneumoniaMNIST,reject_invalid_share,ok,1 2 3 4,3766,4,4,0,2,0d9f2bf6897c9d52ec8dbf9f877a46ec10132fa2e28d190ee28b30b9d7a42630
+PneumoniaMNIST,reject_bad_reply_spare,ok,1 2 3 4 5,4708,4,3,0,2,8f893d32904866e670d79f59465585407cd4a1454081940d6f2883403b61fa01
+PneumoniaMNIST,reject_bad_reply_stop,response_stop,1 2 3 4 5,4708,3,2,0,0,
+PneumoniaMNIST,invalid_delayed_share,repair_stop,1 2 3 4 5,4708,0,0,1,0,
+VesselMNIST3D,drop_after_freeze,ok,1 2 3 4 5,1335,3,3,1,2,c9079907a31f5fa0557ae3a62650bc9a58e75462f8cda861406cfd80783f82cc
+VesselMNIST3D,below_threshold,threshold_stop,1 2 3 4 5,1335,0,0,0,0,
+VesselMNIST3D,reject_one_proof,ok,1 2 3 4,924,3,3,0,2,9a9aff49ae351ebd99963b44434b81111c010cc2e4cf8c804da63516a9ae1448
+VesselMNIST3D,reject_two_proofs,admission_stop,1 2 3,785,0,0,0,0,
+VesselMNIST3D,reject_invalid_share,ok,1 2 3 4,924,4,4,0,2,9a9aff49ae351ebd99963b44434b81111c010cc2e4cf8c804da63516a9ae1448
+VesselMNIST3D,reject_bad_reply_spare,ok,1 2 3 4 5,1335,4,3,0,2,c9079907a31f5fa0557ae3a62650bc9a58e75462f8cda861406cfd80783f82cc
+VesselMNIST3D,reject_bad_reply_stop,response_stop,1 2 3 4 5,1335,3,2,0,0,
+VesselMNIST3D,invalid_delayed_share,repair_stop,1 2 3 4 5,1335,0,0,1,0,

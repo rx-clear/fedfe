@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "rounds": 48,
+  "coordinates": 4224,
+  "paired_inputs": 12,
+  "unique_sessions": 50,
+  "startup_ms": 8191.793067999981,
+  "checkpoints": 150,
+  "training_coordinates": 2400,
+  "faults": 24,
+  "fault_outputs": 12,
+  "review_attempts": 7,
+  "review_releases": 3,
+  "cross_checked": 10,
+  "cross_valid": 8,
+  "cross_invalid": 2
+}

@@ -1,0 +1,17 @@
+{
+  "arm": "candidate",
+  "clients": 5,
+  "seed": 101,
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "versions": {
+    "cryptography": "50.0.0",
+    "numpy": "2.3.5",
+    "gmpy2": "2.2.1",
+    "pycryptodome": "3.23.0",
+    "phe": "1.5.0"
+  },
+  "fixture_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a",
+  "workers": 3,
+  "transport": "in_process"
+}

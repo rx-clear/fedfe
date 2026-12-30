@@ -1,0 +1,18 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "proof_backend": "pyblst",
+  "versions": {
+    "numpy": "2.3.5",
+    "cryptography": "50.0.0",
+    "py-ecc": "8.0.0",
+    "pyblst": "0.3.15",
+    "scipy": "1.17.0"
+  },
+  "input_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a",
+  "jobs": 3,
+  "pairing_guard": true,
+  "transport": "in_process",
+  "rows": 18,
+  "sha256": "73ea17436c6d5d34980b1d95749386fdcf9c1a5c83f4d75933ebdd25a7d67ecb"
+}

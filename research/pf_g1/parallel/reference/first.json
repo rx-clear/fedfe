@@ -1,0 +1,32 @@
+{
+  "BreastMNIST": {
+    "dim": 16,
+    "mass": 546,
+    "sum_sha256": "2f9c3a282e75b22b181cfad821cf5d96c29209e0242c982e7175a45a236b4334"
+  },
+  "CIFAR-10": {
+    "dim": 160,
+    "mass": 50000,
+    "sum_sha256": "367ba53c7a768a69b673d927ce9ff9c9d383a9f3a9a4085646fd087601f71aa7"
+  },
+  "Fashion-MNIST": {
+    "dim": 160,
+    "mass": 60000,
+    "sum_sha256": "898d89db898c3f8bc5a24c35ed516f0f8e3fa4015397346a60e75ea3422c6375"
+  },
+  "MNIST": {
+    "dim": 160,
+    "mass": 60000,
+    "sum_sha256": "92cc8056fb9388c9793edb6f68f1e103f968f5f4412cbe54c7dfbb04c3c55e7a"
+  },
+  "PneumoniaMNIST": {
+    "dim": 16,
+    "mass": 4708,
+    "sum_sha256": "8f893d32904866e670d79f59465585407cd4a1454081940d6f2883403b61fa01"
+  },
+  "VesselMNIST3D": {
+    "dim": 16,
+    "mass": 1335,
+    "sum_sha256": "c9079907a31f5fa0557ae3a62650bc9a58e75462f8cda861406cfd80783f82cc"
+  }
+}

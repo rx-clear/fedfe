@@ -1,0 +1,21 @@
+{
+  "python": "3.12.16",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpus": 9,
+  "versions": {
+    "pyblst": "0.3.15",
+    "py-ecc": "8.0.0",
+    "cryptography": "50.0.0",
+    "numpy": "2.3.5"
+  },
+  "startup_ms": 8191.793067999981,
+  "worker_processes": 10,
+  "per_role": 5,
+  "fixture_sha256": "a0457241fd5dd5740ce7ad9f89af50a4e6578bf6138790c3af9220a1d961063a",
+  "file_sha256": {
+    "pf_parallel.py": "2c748a8f5ce6ed4887d85711a757c17c93f9d1681378a9ec26976eda38e7f3bb",
+    "pf_workers.py": "e271fa0333185610df37afa4a8cc86f86c67d4daa246fc9e7c649b12d400b9ce",
+    "bench_parallel.py": "7adb5df5e2689a211de49128f1b41dcdbfdd33726f0f9ba22a4beb2bbf649edf",
+    "fedfe/crypto/block_proof.py": "b7a831db74c3437652e0f224d8946786c7dd3d7800dec71720aed2a85bbab619"
+  }
+}

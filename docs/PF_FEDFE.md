@@ -1,5 +1,7 @@
 # PF-FedFE 无配对聚合可行性研究
 
+> 本页记录 DCR 打包对照。带密文范围证明、验收后重编码和双行验钥的版本见 [PF-G1 研究方案与实验](../research/pf_g1/README.md)。两者的验证范围不同。
+
 [结果总表](../results/pf_fedfe/summary.csv) · [六任务明细](../results/pf_fedfe/by_dataset.csv) · [50 轮记录](../results/pf_fedfe/training/raw.csv) · [审计摘要](../results/pf_fedfe/audit.json)
 
 **研究结论**　对于公开、已按规则编码的更新，五家加权求和、名单冻结后掉线恢复和连续模型训练均可在不调用双线性配对的条件下运行。16 维与 160 维全在线聚合耗时中位数分别为 **465.82 ms** 和 **460.33 ms**。本次研究支持继续开发无配对方案。密文范围证明及功能密钥一致性验证仍是主要缺口，当前不能宣称与 FedFE 安全等价或给出等安全条件下的加速比。
