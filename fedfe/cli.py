@@ -4,6 +4,8 @@ import sys
 from importlib import import_module
 
 COMMANDS = {
+    "client-trials": ("experiments.client_trials", "Compare client faults on MNIST, CIFAR-10 and MedMNIST"),
+    "audit-client-trials": ("fedfe.analysis.client_trials", "Verify client trials and compare the six conditions"),
     "pf-checks": ("experiments.pf_checks", "Run PF-G1 release and recovery conformance checks"),
     "audit-pf-checks": ("fedfe.analysis.pf_checks", "Verify PF-G1 conformance records offline"),
     "pf-ablation": ("experiments.pf_ablation", "Compare three PF-G1 scale policies on paired medical runs"),

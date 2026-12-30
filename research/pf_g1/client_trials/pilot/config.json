@@ -1,0 +1,52 @@
+{
+  "seeds": [
+    101,
+    102,
+    103
+  ],
+  "rounds": 50,
+  "client": 5,
+  "workers": 3,
+  "pf_check": true,
+  "cases": [
+    "clean",
+    "overflow_1",
+    "unchecked_1",
+    "overflow_2",
+    "within_flip",
+    "label_shift"
+  ],
+  "attack_start": 2,
+  "alpha": 0.5,
+  "clients": 5,
+  "minimum": 4,
+  "limit": 31,
+  "clipping": false,
+  "direction_verification": false,
+  "numpy": "2.3.5",
+  "batches": [
+    [
+      "MNIST",
+      "BreastMNIST",
+      "PneumoniaMNIST",
+      "VesselMNIST3D"
+    ],
+    [
+      "CIFAR-10"
+    ]
+  ],
+  "datasets": [
+    "MNIST",
+    "CIFAR-10",
+    "BreastMNIST",
+    "PneumoniaMNIST",
+    "VesselMNIST3D"
+  ],
+  "input_sha256": {
+    "MNIST": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+    "BreastMNIST": "3a22d2a4625e7dd8903f0f59030e81a3d0c222bece2e5e10927456cb50efdec1",
+    "PneumoniaMNIST": "e1792d3f03751cb101e99f19a63b3c1941436c988665f47853417b05be250cd8",
+    "VesselMNIST3D": "cc00c6b0869bf1f68cf7c13e52e8585eb2f38991acab5ad7abe1af1814a83206",
+    "CIFAR-10": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd"
+  }
+}
