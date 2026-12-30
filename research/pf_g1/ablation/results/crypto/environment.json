@@ -1,0 +1,13 @@
+{
+  "python": "3.12.16",
+  "cpus": 9,
+  "workers": 10,
+  "startup_s": 7.359657224999978,
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "pyblst": "0.3.15",
+    "py-ecc": "8.0.0",
+    "cryptography": "50.0.0"
+  }
+}
