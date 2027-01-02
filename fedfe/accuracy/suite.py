@@ -121,7 +121,9 @@ def jobs():
         "faults": [
             batch("main", CORE[:1], "review pf-g1", common, "all"),
         ],
-        "encrypted-test": [batch("test", CORE[1:3], "review pf-g1", "--split test")],
+        "encrypted-test": [
+            batch("test", CORE[1:3], "review pf-g1", "--split test", "clean overflow_1")
+        ],
         "crypto": [
             batch("main", CORE[:1], "review pf-g1", common, "overflow_coarse"),
             batch("smoke", CORE[:3], "review pf-g1", "--seeds 101", budget=3),

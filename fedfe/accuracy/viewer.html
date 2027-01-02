@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>PF-G1 · 联邦学习实验结果</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f7f8;color:#132d41;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main,header>div{width:min(1180px,94%);margin:auto}
+header{background:#102f45;color:white;padding:28px 0 25px}header small{color:#a9e1da;letter-spacing:2px;font-weight:bold}h1{margin:5px 0 8px;font-size:clamp(24px,4vw,34px);letter-spacing:1px}header p{color:#d2e2ef;margin:0}section{border:1px solid #dce6ea;border-radius:13px;padding:19px 22px;background:white;margin:18px 0;box-shadow:0 3px 10px #18394c05}
+.controls{display:grid;grid-template-columns:1.45fr 1fr .7fr 1fr;gap:14px}label{display:block;color:#456277;font-size:13px}select{font:inherit;font-size:15px;background:#fff;border:1px solid #c2d4dc;border-radius:7px;display:block;margin:5px 0 0;padding:8px;width:100%;color:#123c55}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}
+.card{border-radius:9px;padding:14px;background:#ecf6f4;color:#1a584f}.card b{font-size:23px;display:block;font-weight:650;letter-spacing:-.3px}.card span,small{font-size:13px}
+h2{font-size:19px;margin:0 0 2px}p{margin:8px 0}#note,.muted{color:#526b7c;font-size:14px}.scroll{overflow:auto;margin:14px 0 0;max-height:550px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px;font-variant-numeric:tabular-nums}th,td{text-align:right;padding:9px;border-bottom:1px solid #e4ebee}th{font-weight:600;background:#eaf0f4;color:#244862;position:sticky;top:0;z-index:1}th:first-child,td:first-child{text-align:left}tr.chosen{background:#e6f6f3}tr:hover{background:#f3faf9}button{font:inherit;text-align:left;border:none;background:none;color:#006e71;font-weight:bold;cursor:pointer;text-decoration:underline;text-underline-offset:3px}button:hover{color:#10283a}
+.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.badge{display:inline-block;color:#266375;background:#e7f1f6;border-radius:5px;padding:2px 7px;font-size:12px}.encrypted{background:#d8f2eb;color:#085747}.simulation{background:#fff1de;color:#855018}.component{background:#f1e8fb;color:#62488c}.score{min-width:142px;background:linear-gradient(90deg,#daefeb var(--n),transparent var(--n)) left bottom/100% 4px no-repeat}footer{color:#527080;font-size:13px;padding:0 0 30px}#hint{border-left:3px solid #e5903c;padding-left:12px;font-size:14px}kbd{font:13px monospace;color:#135875}details{margin:10px 0}summary{cursor:pointer;font-weight:600}
+@media(max-width:760px){.controls,.cards{grid-template-columns:repeat(2,minmax(0,1fr))}section{padding:14px}.card{padding:10px}.card b{font-size:19px}select{font-size:13px}}
+@media print{.scroll{overflow:visible;max-height:none}section{break-inside:avoid}body{font-size:10pt}}
+</style>
+<header><div><small>PF-G1　/　PUBLIC BENCHMARKS</small><h1>联邦学习准确率与验证结果</h1><p id="subtitle"></p></div></header>
+<main>
+<section>
+<div class="controls">
+<label>实验组<select id="group"></select></label>
+<label>数据集<select id="ds"></select></label>
+<label>划分<select id="alpha"></select></label>
+<label>实验场景<select id="scenario"></select></label>
+</div>
+<div class="cards" id="stats"></div>
+<p id="note"></p><p id="hint"></p>
+</section>
+<section>
+<div class="flex"><h2>方法对比</h2><label>按指标排列<select id="metric"><option value="accuracy">固定评价方准确率</option><option value="all_accuracy">全体准确率</option><option value="macro_f1">Macro-F1</option><option value="auroc">AUROC</option><option value="auprc">AUPRC</option></select></label></div>
+<p class="muted">点击方案名称查看配对差值和每家结果。均值与样本标准差用 ± 表示，空缺显示为 —。完整表保留全部种子。</p>
+<div class="scroll" id="compare"></div>
+</section>
+<section>
+<h2 id="contrast"></h2><p id="check" class="muted"></p>
+<div class="scroll" id="intervals"></div>
+<p class="muted">当前方法减参照方法，单位为百分点。仅纳入两边都完成的同种子、同划分结果。95% 配对 t 区间含零时，数据不足以确认差异方向。未校正多重比较。</p>
+</section>
+<section>
+<h2 id="sites"></h2><div class="scroll" id="seeds"></div>
+<p class="muted">每格为该客户端的准确率和评价样本量。目标客户端单列展示。中止轨迹无末轮准确率。</p>
+</section>
+<section>
+<h2>使用说明</h2>
+<details open><summary>四类验证怎么看</summary><p>提交证明或秘密份额错误时，检查名单能否排除违规方。无效恢复响应应被拒收。冻结后掉线可以保留贡献。聚合密钥验证失败时，该轮不得输出。每轮明细见 <kbd>rounds.csv</kbd>。</p></details>
+<details><summary>执行类型与限制</summary><p>真实加密由单进程调用串行后端。规则模拟在明文中执行验收逻辑。组件组仅测试相应聚合路径。通过范围检查的更新仍可能损害模型。本实验未启用方向验证。</p></details>
+<details><summary>哪一列适合写进论文</summary><p>报告独立测试集上的末轮 accuracy、Macro-F1、AUROC 和对应样本数，注明评价方。验证集可用于分析趋势。对比不同种子数的组时，应优先报告配对差值与交集数量。明文模型载荷、加密组件载荷与完整网络流量的计量边界不同。</p></details>
+</section>
+<footer>文件内嵌汇总、逐种子、配对和一致性表。页面离线运行，无需联网。原始分数与轮次日志请查复核包。</footer>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/;
+const $=id=>document.getElementById(id);
+const labels={ac_main:"轻量模型 · 验证集",ac_test:"轻量模型 · 测试集",ac_smoke:"加密与组件 · 3 轮",ac_cnn:"CNN · 验证集",ac_deep:"ResNet-18 · 试跑",ac_vol:"3D CNN · 试跑",ac_100:"100 轮 · 验证集",ac_200:"200 轮 · 验证集",ac_quick:"快速检查 · 3 轮"};
+const cases={clean:"全部正常",overflow_1:"单方越界",overflow_2:"双方越界",overflow_coarse:"粗尺度压力测试",within_flip:"范围内取反",label_shift:"训练标签错置",invalid_proof:"无效提交证明",bad_share:"错误秘密份额",bad_reply:"无效恢复响应",dropout:"冻结后掉线",bad_key:"聚合密钥失败"};
+const mode={encrypted:"真实加密",simulation:"规则模拟",component:"求和组件",plaintext:"明文"};
+const notes={clean:"检查同结构的浮点、量化模拟和真实加密结果。改变共享层或本地训练方式也会影响准确率。",overflow_1:"明文把第一个整数改为 32。真实加密用无效证明触发对应排除，二者的故障输入不同。",overflow_2:"两份无效提交被拒后只剩三名贡献者，少于要求的四名。关闭检查的模拟仍可能有分数。",overflow_coarse:"人为设置较粗的起始尺度，单独检验重编码效果。该压力条件不代表自然发生频率。",bad_reply:"一份恢复响应无效，保留原贡献。检查有效响应是否仍然达到门限。",bad_key:"聚合密钥校验失败时停止。完成率与准确率需要分开解释。",dropout:"保持原名单和权重，检查剩余响应能否支持发布。",bad_share:"错误秘密份额应在冻结前被排除。",invalid_proof:"无效提交证明应在冻结前被排除。"};
+const unique=a=>[...new Set(a)], book=()=>data[$("group").value];
+const fmt=(v,k=2)=>v===undefined||v===""||!Number.isFinite(+v)?"—":(+v).toFixed(k);
+const score=(r,k)=>fmt(r[k])+(r[k+"_sd"]===undefined?"":" ± "+fmt(r[k+"_sd"]));
+const filtered=(a,n=3)=>a.filter(r=>r.dataset===$("ds").value && (n<2||r.alpha===$("alpha").value) && (n<3||r.case===$("scenario").value));
+function set(id,values,map,want){
+ const x=$(id),prev=want||x.value;x.replaceChildren();
+ for(const v of values)x.add(new Option(map[v]||v,v));
+ if(values.includes(prev))x.value=prev;
+}
+function table(id,names,rows){
+ const el=$(id);el.replaceChildren();
+ if(!rows.length){el.textContent="当前条件没有可用记录。";return;}
+ const t=document.createElement("table"),h=t.createTHead().insertRow(),b=t.createTBody();
+ for(const name of names){const th=document.createElement("th");th.textContent=name;h.append(th)}
+ for(const row of rows){
+   const tr=b.insertRow();
+   for(const v of row){const td=tr.insertCell();
+     if(v instanceof Node){td.append(v);if(v.dataset.active)tr.className="chosen"}
+     else td.textContent=v===undefined?"—":v;
+   }
+ }
+ el.append(t);
+}
+let method="pf-g1";
+function draw(){
+ const b=book(),g=filtered(b.summary),k=$("metric").value;
+ if(!g.length)return;
+ g.sort((a,b)=>+(b[k]??-1)-+(a[k]??-1));
+ const r=g.find(t=>t.method===method)||g.find(t=>t.method==="review")||g[0];method=r.method;
+ const tr=filtered(b.per_seed).filter(t=>t.method===method);
+ const agreements=filtered(b.agreement).filter(t=>t.method===method&&t.matched==="True");
+ const stats=[[method+" · "+mode[r.execution]+" · 准确率",fmt(r.accuracy)+"%"],["完整训练 / 计划",r.complete+" / "+r.n],["违规接纳率",fmt(r.invalid_accepted_pct)+"%"],["有效提交误拒率",fmt(r.valid_rejected_pct)+"%"]];
+ $("stats").replaceChildren();
+ for(const [name,value] of stats){
+   const card=document.createElement("div");card.className="card";
+   for(const [tag,s] of [["span",name],["b",value.replace("—%","—")]]){const t=document.createElement(tag);t.textContent=s;card.append(t)}
+   $("stats").append(card)
+ }
+ $("note").textContent=r.rounds+" 轮 · 目标为第 "+r.target+" 家 · 固定评价其余四家，按样本合并。"+(r.task==="multi"?"多标签准确率按标签计算，建议同时查看 AUPRC。":"")+" 聚合成功率 "+fmt(r.aggregation_success_pct)+"%（含正常预热轮），重新编码 "+r.retries+" 轮。";
+ if(r.post_warmup_rounds)$("note").textContent+=" 去掉预热轮后，成功 "+r.post_warmup_commits+" / "+r.post_warmup_rounds+" 轮，拒绝无效恢复响应 "+r.response_rejections+" 次，密钥验证中止 "+r.bad_key_stops+" 次。";
+ $("hint").textContent=notes[r.case]||"范围内的违规训练可能通过验收，需单独解释模型效用。";
+ table("compare",["方法","执行方式","完成 / 计划","准确率 (%)","全体 (%)","Macro-F1 (%)","平衡准确率 (%)","AUROC","AUPRC","验证 (ms)"],g.map(t=>{
+   const btn=document.createElement("button");btn.textContent=t.method;
+   if(method===t.method)btn.dataset.active="yes";
+   btn.onclick=()=>{method=t.method;draw()};
+   const badge=document.createElement("span");badge.className="badge "+t.execution;badge.textContent=mode[t.execution];
+   return [btn,badge,t.complete+"/"+t.n,score(t,"accuracy"),fmt(t.all_accuracy),fmt(t.macro_f1),fmt(t.balanced_accuracy),fmt(t.auroc,3),fmt(t.auprc,3),fmt(t.verify_ms)]
+ }));
+ $("contrast").textContent=method+" · 配对差值";
+ $("check").textContent=agreements.length?agreements.length+" 条轨迹通过逐轮核对，合计 "+agreements.reduce((s,t)=>s+(+t.outputs),0)+" 次成功输出（含预热轮）。参照场景为 "+unique(agreements.map(t=>cases[t.review_case]||t.review_case)).join("、")+"。":"当前方法与场景未提供逐轮后端一致性对照。";
+ const alt=filtered(b.paired).filter(t=>t.method===method&&t.metric==="accuracy");
+ table("intervals",["参照方法","参照条件","配对数","差值 (pp)","95% 下限","95% 上限"],alt.map(t=>[t.reference,cases[t.ref_case],t.n,fmt(t.delta_pp),fmt(t.lo95_pp),fmt(t.hi95_pp)]));
+ $("sites").textContent=method+" · 各客户端结果";
+ table("seeds",["种子","完成轮数","准确率 (%)",...[1,2,3,4,5].map(i=>"第 "+i+" 家"+(+r.target===i?"（目标）":"")),"状态"],tr.map(t=>[t.seed,t.commits,fmt(t.accuracy),...[1,2,3,4,5].map(i=>t["site"+i+"_n"]?fmt(t["site"+i+"_acc"])+" / "+t["site"+i+"_n"]:"—"),t.status]));
+}
+function refresh(level){
+ const a=book().summary;
+ if(level<=0)set("ds",unique(a.map(t=>t.dataset)),{},"BreastMNIST");
+ if(level<=1)set("alpha",unique(filtered(a,1).map(t=>t.alpha)),{"0":"IID","0.5":"α = 0.5","0.1":"α = 0.1","1":"α = 1.0"},"0.5");
+ if(level<=2)set("scenario",unique(filtered(a,2).map(t=>t.case)),cases,"clean");
+ method="pf-g1";draw();
+}
+set("group",Object.keys(data),labels);
+$("subtitle").textContent=unique(Object.values(data).flatMap(d=>d.summary.map(t=>t.dataset))).length+" 个数据集　·　"+Object.values(data).reduce((n,d)=>n+d.per_seed.length,0)+" 条训练记录　·　5 个模拟客户端";
+["group","ds","alpha","scenario"].forEach((id,i)=>$(id).onchange=()=>refresh(i));
+$("metric").onchange=draw;
+refresh(0);
+</script>
+</html>

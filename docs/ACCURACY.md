@@ -41,7 +41,7 @@ python -m fedfe.accuracy.suite test test-methods --download
 | architecture | ac_vol、ac_deep | VesselMNIST3D 的 3D CNN、CIFAR-10 的 ResNet-18，1 个种子、3 轮，仅验证运行 |
 | test、test-methods | ac_test | 前三套官方测试集，轻量模型，锁定预算，末轮评估。含明文普通越界配对 |
 | crypto | ac_smoke、ac_main、ac_test | 原 PF-G1 串行后端。三套短跑、BreastMNIST 故障与 50 轮正常、越界、粗尺度组。粗尺度只在验证集 |
-| encrypted-test | ac_test | 补 MNIST、CIFAR-10 正常组真实 PF-G1 50 轮 |
+| encrypted-test | ac_test | 补 MNIST、CIFAR-10 正常和单方排除组真实 PF-G1 50 轮 |
 | components | ac_smoke | 三套数据各 3 轮，真实执行可选求和组件，依赖缺失明确列 NA |
 
 ## 二、加密执行和单独复核
@@ -151,6 +151,8 @@ python -m fedfe.accuracy.suite components --download
 ```
 
 ## 六、怎么看论文结果
+
+运行 `python -m fedfe.accuracy.dashboard --root runs/accuracy_v1` 生成本地 PF-G1-results.html，用浏览器打开即可选择数据集、场景和方案，查看各家的成绩和样本量。页面只读取已经生成的表格。每次追加实验后重新生成。
 
 先查 jobs.csv 和日志排除失败或缺项，再看下表。加密和模拟的正常得分可能完全相同，模型一致性应当通过逐轮核对来证实。不要把近似相同的训练轨迹重复计为独立样本。
 

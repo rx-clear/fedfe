@@ -217,3 +217,26 @@ class AccuracyTest(TestCase):
             self.assertEqual(r["scale"], 512 if attempts == 2 else 128)
             self.assertEqual(r["weight"], 42)
         self.assertTrue((d == 0.0031).all())
+
+
+class ViewerTests(TestCase):
+    def test_offline_summary(self):
+        from fedfe.accuracy.dashboard import write
+
+        with TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            target = root / "results.html"
+            with self.assertRaises(ValueError):
+                write(root, target)
+            report = root / "ac_main" / "report"
+            report.mkdir(parents=True)
+            for name in ("summary", "per_seed", "paired", "agreement"):
+                (report / (name + ".csv")).write_text(
+                    "dataset,accuracy,model_digest\n</script>,0,private\n", encoding="utf-8"
+                )
+            write(root, target)
+            text = target.read_text(encoding="utf-8")
+            self.assertNotIn("/*DATA*/", text)
+            self.assertEqual(text.count("</script>"), 1)
+            self.assertNotIn("private", text)
+            self.assertIn('"accuracy":"0"', text)
