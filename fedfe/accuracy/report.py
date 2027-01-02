@@ -283,7 +283,15 @@ def read(out):
     for (ds, a, s, m, case), r in records.items():
         if m not in ("pf-g1", *COMPONENTS):
             continue
-        ref = records.get((ds, a, s, "review", case))
+        # Match equal accepted sets and training state. A bad reply or post-freeze
+        # dropout leaves the contributing set intact. A proof/share failure excludes the target.
+        ref_case = {
+            "bad_reply": "clean",
+            "dropout": "clean",
+            "invalid_proof": "overflow_1",
+            "bad_share": "overflow_1",
+        }.get(case, case)
+        ref = records.get((ds, a, s, "review", ref_case))
         if ref is None:
             continue
         same = ref.get("model_digest") == r.get("model_digest") and ref["status"] == r["status"]
@@ -299,6 +307,7 @@ def read(out):
                 "seed": s,
                 "case": case,
                 "method": m,
+                "review_case": ref_case,
                 "checked_steps": len(r["rows"]),
                 "outputs": sum(x["committed"] for x in r["rows"]),
                 "status": r["status"],
@@ -317,6 +326,7 @@ def read(out):
                 "seed",
                 "case",
                 "method",
+                "review_case",
                 "checked_steps",
                 "outputs",
                 "status",

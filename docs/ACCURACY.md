@@ -20,7 +20,7 @@ Import-Csv .\runs\accuracy_v1\ac_quick\report\summary.csv | Format-Table dataset
 
 ```powershell
 python -m fedfe.accuracy.suite core methods stress --download
-python -m fedfe.accuracy.suite wide scale --download
+python -m fedfe.accuracy.suite wide scale repeats --download
 python -m fedfe.accuracy.suite cnn architecture --download
 python -m fedfe.accuracy.suite test test-methods --download
 ```
@@ -35,6 +35,8 @@ python -m fedfe.accuracy.suite test test-methods --download
 | stress | ac_main | 前三套，单独标注的人为粗尺度试验 |
 | wide | ac_main | 余下 23 套的 FedAvg、FloatHead、review 正常组 |
 | scale | ac_main、ac_100、ac_200 | BreastMNIST 正常组，3 扩至 10、30 个种子。FedAvg 和 review 另做 IID、α=0.1、1.0 及 α=0.5 的 100、200 轮 |
+| repeats | ac_main | 前三套数据的验证集，正常组 5 种方法、单越界 3 种策略，从 3 个种子扩至 10、30 个 |
+| faults | ac_main | BreastMNIST 验证集，三个种子各执行 50 轮真实 PF-G1 或按协议中止，覆盖全部故障 |
 | cnn | ac_cnn | 前三套，各 6 种方法，含 FedBN，50 轮，每步最多 64 例 |
 | architecture | ac_vol、ac_deep | VesselMNIST3D 的 3D CNN、CIFAR-10 的 ResNet-18，1 个种子、3 轮，仅验证运行 |
 | test、test-methods | ac_test | 前三套官方测试集，轻量模型，锁定预算，末轮评估。含明文普通越界配对 |
@@ -47,7 +49,7 @@ python -m fedfe.accuracy.suite test test-methods --download
 ```powershell
 python -m pip install -r requirements-matched.txt
 python -c "import pyblst, py_ecc; print('PF-G1 ready')"
-python -m fedfe.accuracy.suite crypto encrypted-test --download
+python -m fedfe.accuracy.suite crypto faults encrypted-test --download
 python -m fedfe pf-checks --out runs/accuracy_conformance --workers 3
 python -m fedfe audit-pf-checks --run runs/accuracy_conformance
 python -m fedfe accuracy audit --out runs/accuracy_v1/ac_test
@@ -157,7 +159,7 @@ python -m fedfe.accuracy.suite components --download
 | summary.csv、core_seeds.csv | 按方法、执行类型、场景、划分分组的均值和样本标准差。前者用全部种子，后者仅用 101–103。先看 n 和 complete。缺少有效分母或没有完成训练时保留空值 |
 | per_seed.csv | 每条轨迹的样本身份摘要、目标权重、各家样本量、末轮分数、平均量化误差和重试次数。原始索引位于 splits，真实标签和预测位于 raw 的 predictions.npz |
 | paired.csv | 同数据、划分摘要、种子配对，delta_pp 为当前组减参照组。drop_pp 为同算法正常减故障。列出样本交集 n、计划并集、配对 t 的 95% 区间。小样本探索性结果不宜主张统计优势，多重比较未校正 |
-| agreement.csv | 对应的加密或组件与 review 的比对。只有两边都存在时才有行。中止轨迹只核对已有轮次与终点 |
+| agreement.csv | 对应的加密或组件与 review 的比对。只有两边都存在时才有行。review_case 表明参照场景。响应错误和入选后掉线对照全员正常更新，证明或份额失败对照同一客户端被排除后的更新。中止轨迹只核对已有轮次与终点 |
 | rounds.csv | 每轮最终验收名单、违规提交、有效响应、权重、尺度和整数和摘要。核对四类验证、违规接纳率和误拒率时的原始记录 |
 | table.tex | 英文全表，导言区加载 longtable。投稿正文按同一任务及口径选列，完整表可作补充材料 |
 | accuracy、impact、convergence、ablation、recode、verification 开头的 PDF 和 PNG | 分别为固定评价方的准确率热力图、异常与正常差、收敛曲线、越界对照、粗尺度压力测试和四类协议验证。仅有符合条件的数据时出图，测试集只测末轮，不画收敛图。热图不混入多标签任务 |

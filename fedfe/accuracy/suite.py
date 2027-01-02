@@ -108,6 +108,19 @@ def jobs():
             ),
         ],
         "stress": [batch("main", CORE[:3], "initial review unchecked", common, "overflow_coarse")],
+        "repeats": [
+            batch(
+                "main",
+                CORE[:3],
+                "FedAvg FloatHead initial review unchecked",
+                "--seeds " + " ".join(map(str, range(101, n + 1))),
+                "clean overflow_1",
+            )
+            for n in (110, 130)
+        ],
+        "faults": [
+            batch("main", CORE[:1], "review pf-g1", common, "all"),
+        ],
         "encrypted-test": [batch("test", CORE[1:3], "review pf-g1", "--split test")],
         "crypto": [
             batch("main", CORE[:1], "review pf-g1", common, "overflow_coarse"),
