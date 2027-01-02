@@ -9,6 +9,7 @@ from fedfe.range_check import fixed31
 from fedfe.range_check.review import ScaleReview
 
 from .components import COMPONENTS, forward
+from .gaussian import COMBINED, GAUSSIAN, disturb
 
 ALL = (1, 2, 3, 4, 5)
 
@@ -21,15 +22,15 @@ def ids(s):
     return " ".join(str(i) for i in s)
 
 
-def aggregate(delta, w, mode, case, target, step, head, signers=None):
+def aggregate(delta, w, mode, case, target, step, head, signers=None, *, seed=0):
     """Compute an independent reference first. In pf-g1 mode only the decoded Z updates the model."""
     if step == 1:
         case = "clean"
     delta = np.asarray(delta, dtype=np.float64)
     w = np.asarray(w, dtype=np.int64)
-    if mode not in QUANT or target not in ALL or case not in CASES:
+    if mode not in QUANT or target not in ALL or case not in (*CASES, *GAUSSIAN):
         raise ValueError("protocol configuration")
-    if case in FAULT and mode != "pf-g1":
+    if case in (*FAULT, *COMBINED) and mode != "pf-g1":
         raise ValueError("requires real PF-G1")
     info = {
         "committed": 0,
@@ -60,7 +61,15 @@ def aggregate(delta, w, mode, case, target, step, head, signers=None):
     if case == "overflow_coarse":
         delta = delta.copy()
         delta[target - 1, 0] = 0.2
-    reports = [fixed31.first_fit(x) for x in delta]
+    original = delta
+    delta, attack = disturb(delta, case, seed, step, target)
+    info.update(attack)
+    gaussian_case = case in GAUSSIAN
+    if case in COMBINED:
+        case = COMBINED[case]
+    # Main comparison replaces the upload AFTER an otherwise honest fit report.
+    report_input = delta if case == "gauss_fit" else original
+    reports = [fixed31.first_fit(x) for x in report_input]
     if fixed31.NO_FIT in reports:
         return stop("preflight_no_fit")
     scale = 128 if mode == "fixed128" else fixed31.SCALES[max(reports) - 1]
@@ -77,6 +86,19 @@ def aggregate(delta, w, mode, case, target, step, head, signers=None):
         submitted[np.array(bad) - 1, 0] = 32
     if mode == "fixed128" and (abs(q) > 31).any():
         bad = tuple(sorted(set(bad) | set((np.flatnonzero((abs(q) > 31).any(1)) + 1).tolist())))
+    outside = ()
+    if gaussian_case:
+        outside = tuple(int(j) + 1 for j in np.flatnonzero((abs(q) > 31).any(1)))
+        bad = tuple(sorted(set(bad) | set(outside)))
+        rows_attacked = [int(i) - 1 for i in attack["attacked"].split()]
+        info.update(
+            outside=ids(outside),
+            attack_max_q=int(np.abs(q[rows_attacked]).max()),
+            out_coordinates=int((np.abs(q[rows_attacked]) > 31).sum()),
+            proxy_submissions=len(outside) if mode == "pf-g1" else 0,
+        )
+        if case == "gauss_add":
+            info["pre_noise"] = original[target - 1].tolist()
     t0 = time.perf_counter()
     eligible = tuple(i for i in ALL if i not in bad)
     admitted = (
@@ -105,13 +127,16 @@ def aggregate(delta, w, mode, case, target, step, head, signers=None):
         if scale > info["first_scale"]:
             submitted = fixed31.encode(delta, scale)
             info["attempts"] = 2
+            if gaussian_case and (np.abs(submitted[np.array(admitted) - 1]) > 31).any():
+                # A non-encodable repeat is never used as a valid output.
+                raise ValueError("Second Gaussian submission does not fit the improved scale")
     info["scale"] = scale
     use = np.asarray(admitted, dtype=int) - 1
     mass = int(sum(w[use]))
     ref = w[use] @ submitted[use]
     z = ref
     if mode in COMPONENTS:
-        if case != "clean":
+        if case not in ("clean", "gauss_bound"):
             raise ValueError("Only complete, honest rosters")
         z, details = forward(mode, q, w, head, step, scale)
         info.update(details)
@@ -125,6 +150,10 @@ def aggregate(delta, w, mode, case, target, step, head, signers=None):
         evidence = []
         for attempt in range(1, 3):
             rows = fixed31.encode(delta, rule.scale)
+            if attempt == 1 and outside:
+                # The honest prover cannot encode an out-of-range witness. Exercise its
+                # invalid-proof fixture on a zero placeholder and count each proxy explicitly.
+                rows[np.array(outside) - 1] = 0
             fx = {
                 "q": [rows[i - 1].tolist() if i in rule.members else [0] * delta.shape[1] for i in ALL],
                 "w": w.tolist(),

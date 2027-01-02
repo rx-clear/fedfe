@@ -7,7 +7,10 @@ import pandas as pd
 from scipy.stats import t
 from sklearn.metrics import average_precision_score, cohen_kappa_score, roc_auc_score
 
+from fedfe.range_check import fixed31
+
 from .components import COMPONENTS
+from .gaussian import COMBINED, GAUSSIAN, attackers, disturb
 from .protocol import ALL, QUANT
 from .runner import sha
 
@@ -32,6 +35,7 @@ METRICS = [
     "auprc",
     "worst_acc",
     "mean_site_acc",
+    "peer3_accuracy",
     "all_accuracy",
     "ordinal_mae",
     "kappa",
@@ -92,7 +96,7 @@ def scores(y, p, task):
     return fields
 
 
-def probabilities(path, cfg, rec):
+def probabilities(path, cfg, rec, *, gaussian=False):
     f = path.parent / "predictions.npz"
     require(sha(f) == rec["prediction_sha256"], str(f))
     with np.load(f, allow_pickle=False) as f:
@@ -107,6 +111,12 @@ def probabilities(path, cfg, rec):
     pred = p.argmax(1) if y.ndim == 1 else p >= 0.5
     keep = s != cfg["target"]
     metrics = scores(y[keep], p[keep], cfg["task"])
+    if gaussian:
+        # Fixed population that excludes both possible disruptors, also on clean trajectories.
+        other = np.array([i not in attackers("gauss_two", cfg["target"]) for i in ALL])
+        keep3 = other[s.astype(int) - 1]
+        metrics["peer3_accuracy"] = 100 * (pred[keep3] == y[keep3]).mean()
+        metrics["peer3_n"] = int(keep3.sum())
     site_acc = [(pred[s == i] == y[s == i]).mean() * 100 for i in ALL if i != cfg["target"]]
     for i in ALL:
         metrics[f"site{i}_n"] = int(sum(s == i))
@@ -120,6 +130,50 @@ def probabilities(path, cfg, rec):
     require(abs(metrics["accuracy"] - rec["rows"][-1]["peer_acc"]) < 1e-7, "final score differs")
     require(abs(metrics["all_accuracy"] - rec["rows"][-1]["all_acc"]) < 1e-7, "full score differs")
     return metrics
+
+
+def check_gaussian(c, row):
+    """Replay the noise tape. Recompute quantization on attacked rows before admission."""
+    case, step, target = c["case"], row["step"], c["target"]
+    if step == 1 or case not in GAUSSIAN:
+        require("noise_sha256" not in row, "noise on clean round")
+        return set()
+    ids = attackers(case, target)
+    if c["method"] not in QUANT:
+        # A full ResNet upload can exceed ten million parameters. Rebuild one vector at a time.
+        import hashlib
+
+        from .gaussian import STRENGTH, draw
+
+        h = hashlib.sha256()
+        for i in ids:
+            h.update(draw(case, c["seed"], step, i, row["attack_dim"]).astype(">f8").tobytes())
+        require(
+            row["attacked"] == " ".join(map(str, ids))
+            and row["sigma"] == STRENGTH[case]
+            and row["noise_sha256"] == h.hexdigest(),
+            "Gaussian floating-point tape",
+        )
+        return set()
+    values = np.zeros((5, row["attack_dim"]), dtype=np.float64)
+    if case == "gauss_add" and "first_scale" in row:
+        values[target - 1] = row["pre_noise"]
+    values, expected = disturb(values, case, c["seed"], step, target)
+    require(all(row.get(k) == v for k, v in expected.items()), "Gaussian tape")
+    if "first_scale" not in row:
+        return set()
+    submitted = fixed31.encode(values[np.array(ids) - 1], row["first_scale"])
+    outside = {i for i, v in zip(ids, submitted) if (abs(v) > 31).any()}
+    observed = set(map(int, row["outside"].split()))
+    require(outside == observed.intersection(ids), "Gaussian outside")
+    require(c["method"] == "fixed128" or observed == outside, "honest adaptive submission")
+    require(
+        row["attack_max_q"] == int(abs(submitted).max())
+        and row["out_coordinates"] == int((abs(submitted) > 31).sum()),
+        "Gaussian coordinates",
+    )
+    require(row["proxy_submissions"] == (len(observed) if c["method"] == "pf-g1" else 0), "proxy count")
+    return observed
 
 
 def check_rows(c, r, seen):
@@ -137,13 +191,15 @@ def check_rows(c, r, seen):
         "bad endpoint",
     )
     for row in rows:
+        outside = check_gaussian(c, row)
         if c["method"] not in QUANT or row["status"] == "preflight_no_fit":
             continue
         admitted = list(map(int, row["admitted"].split()))
         invalid = set(map(int, row["invalid"].split()))
         require(len(admitted) == len(set(admitted)) and set(admitted) <= set(ALL), "roster")
         case = "clean" if row["step"] == 1 else c["case"]
-        if c["method"] != "fixed128":
+        case = COMBINED.get(case, case)
+        if c["method"] != "fixed128" or c["case"] in GAUSSIAN and row["step"] > 1:
             bad = (
                 {c["target"]}
                 if case.startswith("overflow") or case in ("bad_share", "invalid_proof")
@@ -151,6 +207,7 @@ def check_rows(c, r, seen):
             )
             if case == "overflow_2":
                 bad.add(max(set(ALL) - bad))
+            bad.update(outside)
             expect = set(ALL) if c["method"] == "unchecked" else set(ALL) - bad
             require(invalid == bad and admitted == sorted(expect), "scenario decision")
             expected = (
@@ -209,11 +266,17 @@ def read(out):
     rounds = []
     checks = []
     seen = set()
+    gaussian = any((out / "raw").glob("*/*/*/*/gauss*/record.json"))
     records = {}
     cohorts = {}
     for path in sorted((out / "raw").rglob("record.json")):
         r = json.loads(path.read_text())
         c = r["config"]
+        require(
+            path.parent.relative_to(out / "raw").parts
+            == (c["dataset"], str(c["alpha"]), str(c["seed"]), c["method"], c["case"]),
+            "run path not consistent with configuration",
+        )
         key = (c["dataset"], c["alpha"], c["seed"])
         require(all(c[k] == v for k, v in config.items()), "mixed training settings")
         require(c["signature"] == cohorts.setdefault(key, c["signature"]), "mixed partitions")
@@ -248,6 +311,26 @@ def read(out):
         ]:
             v = [x[field] for x in steps if x.get(field) is not None]
             item[field if field != "mae" else "mean_mae"] = np.mean(v) if v else None
+        if c["case"] in GAUSSIAN:
+            active = [x for x in steps if x["step"] > 1]
+            if active:
+                item["attack_dim"] = active[0]["attack_dim"]
+                item["sigma"] = active[0]["sigma"]
+                item["attacked_submissions"] = sum(len(x["attacked"].split()) for x in active)
+            if c["method"] in QUANT:
+                checked = [x for x in active if "outside" in x]
+
+                def count(field, checked=checked):
+                    return sum(len(set(x[field].split()) & set(x["attacked"].split())) for x in checked)
+
+                item.update(
+                    checked_targets=count("attacked"),
+                    outside_submissions=count("outside"),
+                    attacker_admitted=count("admitted"),
+                    proxy_submissions=sum(x["proxy_submissions"] for x in checked),
+                    scale512_rounds=sum(x["first_scale"] == 512 for x in checked),
+                    scale_rounds=len(checked),
+                )
         if c["method"] in QUANT and c["method"] not in COMPONENTS:
             for field in ("wrong_accept", "wrong_reject", "invalid_submissions", "valid_submissions"):
                 item[field] = sum(x[field] for x in steps)
@@ -264,7 +347,7 @@ def read(out):
             )
             item["post_warmup_rounds"] = len(active)
         if good:
-            item.update(probabilities(path, c, r))
+            item.update(probabilities(path, c, r, gaussian=gaussian))
             curve = [(x["step"], x["peer_acc"]) for x in steps if "peer_acc" in x]
             if len(curve) > 1:
                 x, y = map(np.asarray, zip(*curve))
@@ -286,6 +369,10 @@ def read(out):
         # Match equal accepted sets and training state. A bad reply or post-freeze
         # dropout leaves the contributing set intact. A proof/share failure excludes the target.
         ref_case = {
+            "gauss_reply": "gauss_bound",
+            "gauss_dropout": "gauss_bound",
+            "gauss_share": "overflow_1",
+            "gauss_proof": "overflow_1",
             "bad_reply": "clean",
             "dropout": "clean",
             "invalid_proof": "overflow_1",
@@ -351,6 +438,13 @@ def summarize(runs):
             committed_pct=100 * frame.commits.sum() / frame.rounds.sum(),
         )
         for field in [
+            "attacked_submissions",
+            "checked_targets",
+            "outside_submissions",
+            "attacker_admitted",
+            "proxy_submissions",
+            "scale_rounds",
+            "scale512_rounds",
             "post_warmup_rounds",
             "post_warmup_commits",
             "key_checks_ok",
@@ -359,6 +453,10 @@ def summarize(runs):
         ]:
             if field in frame and frame[field].notna().any():
                 row[field] = int(frame[field].sum())
+        for name in ["sigma", "attack_dim"]:
+            if name in frame and frame[name].notna().any():
+                require(frame[name].nunique() == 1, "Gaussian setting not constant")
+                row[name] = frame[name].dropna().iloc[0]
         for k in METRICS:
             if k in frame:
                 v = frame[k].dropna().astype(float)
@@ -366,6 +464,9 @@ def summarize(runs):
                     row[k] = v.mean()
                     row[k + "_sd"] = v.std(ddof=1)
         for top, base, field in [
+            ("attacker_admitted", "checked_targets", "attack_accepted_pct"),
+            ("outside_submissions", "checked_targets", "outside_pct"),
+            ("scale512_rounds", "scale_rounds", "scale512_pct"),
             ("wrong_accept", "invalid_submissions", "invalid_accepted_pct"),
             ("wrong_reject", "valid_submissions", "valid_rejected_pct"),
         ]:
@@ -387,7 +488,9 @@ def pairs(r):
             comparisons = []
             if c != "clean":
                 comparisons.append((m, "clean"))
-            if m == "unchecked" and c == "clean":
+            if c in ("gauss_bound", "gauss_fit", "gauss_low", "gauss_high", "gauss_add", "gauss_two"):
+                comparisons.append((m, "gauss"))
+            if m == "unchecked" and (c == "clean" or c in GAUSSIAN):
                 comparisons.append(("FloatHead", c))
             if m == "initial":
                 comparisons.append(("unchecked", c))
@@ -403,7 +506,7 @@ def pairs(r):
                 if (b, scenario) not in blocks:
                     continue
                 other = blocks[b, scenario]
-                for metric in ["accuracy", "macro_f1"]:
+                for metric in ["accuracy", "macro_f1", "peer3_accuracy"]:
                     if metric not in g:
                         continue
                     delta = (x[metric] - other[metric]).dropna().astype(float)

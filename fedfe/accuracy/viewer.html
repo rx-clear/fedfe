@@ -54,9 +54,9 @@ h2{font-size:19px;margin:0 0 2px}p{margin:8px 0}#note,.muted{color:#526b7c;font-
 const data=/*DATA*/;
 const $=id=>document.getElementById(id);
 const labels={ac_main:"轻量模型 · 验证集",ac_test:"轻量模型 · 测试集",ac_smoke:"加密与组件 · 3 轮",ac_cnn:"CNN · 验证集",ac_deep:"ResNet-18 · 试跑",ac_vol:"3D CNN · 试跑",ac_100:"100 轮 · 验证集",ac_200:"200 轮 · 验证集",ac_quick:"快速检查 · 3 轮"};
-const cases={clean:"全部正常",overflow_1:"单方越界",overflow_2:"双方越界",overflow_coarse:"粗尺度压力测试",within_flip:"范围内取反",label_shift:"训练标签错置",invalid_proof:"无效提交证明",bad_share:"错误秘密份额",bad_reply:"无效恢复响应",dropout:"冻结后掉线",bad_key:"聚合密钥失败"};
+const cases={gauss:"高斯替换",gauss_low:"低强度替换",gauss_high:"高强度替换",gauss_bound:"范围内截断高斯",gauss_add:"叠加噪声",gauss_fit:"先替换再选尺度",gauss_two:"双方高斯替换",gauss_proof:"截断高斯 + 无效证明",gauss_share:"截断高斯 + 错误份额",gauss_reply:"截断高斯 + 错误响应",gauss_dropout:"截断高斯 + 冻结后掉线",gauss_key:"截断高斯 + 密钥错误",clean:"全部正常",overflow_1:"单方越界",overflow_2:"双方越界",overflow_coarse:"粗尺度压力测试",within_flip:"范围内取反",label_shift:"训练标签错置",invalid_proof:"无效提交证明",bad_share:"错误秘密份额",bad_reply:"无效恢复响应",dropout:"冻结后掉线",bad_key:"聚合密钥失败"};
 const mode={encrypted:"真实加密",simulation:"规则模拟",component:"求和组件",plaintext:"明文"};
-const notes={clean:"检查同结构的浮点、量化模拟和真实加密结果。改变共享层或本地训练方式也会影响准确率。",overflow_1:"明文把第一个整数改为 32。真实加密用无效证明触发对应排除，二者的故障输入不同。",overflow_2:"两份无效提交被拒后只剩三名贡献者，少于要求的四名。关闭检查的模拟仍可能有分数。",overflow_coarse:"人为设置较粗的起始尺度，单独检验重编码效果。该压力条件不代表自然发生频率。",bad_reply:"一份恢复响应无效，保留原贡献。检查有效响应是否仍然达到门限。",bad_key:"聚合密钥校验失败时停止。完成率与准确率需要分开解释。",dropout:"保持原名单和权重，检查剩余响应能否支持发布。",bad_share:"错误秘密份额应在冻结前被排除。",invalid_proof:"无效提交证明应在冻结前被排除。"};
+const notes={gauss:"先按正常更新选定尺度，再以高斯向量替换上传更新。发生越界时，PF-G1 用零占位和无效证明测试排除路径。",gauss_fit:"先替换再报告尺度。观察尺度变粗对越界率和准确率的影响。",gauss_bound:"逐坐标拒绝采样，每个值均在 ±31/512 内。范围合规不代表训练诚实。",gauss_add:"保留原更新，再加高斯噪声。",gauss_two:"默认第 4、5 家同时替换。固定四家中包含第 4 家，勿称四家全都诚实。少于四份合格更新时提前中止。",clean:"检查同结构的浮点、量化模拟和真实加密结果。改变共享层或本地训练方式也会影响准确率。",overflow_1:"明文把第一个整数改为 32。真实加密用无效证明触发对应排除，二者的故障输入不同。",overflow_2:"两份无效提交被拒后只剩三名贡献者，少于要求的四名。关闭检查的模拟仍可能有分数。",overflow_coarse:"人为设置较粗的起始尺度，单独检验重编码效果。该压力条件不代表自然发生频率。",bad_reply:"一份恢复响应无效，保留原贡献。检查有效响应是否仍然达到门限。",bad_key:"聚合密钥校验失败时停止。完成率与准确率需要分开解释。",dropout:"保持原名单和权重，检查剩余响应能否支持发布。",bad_share:"错误秘密份额应在冻结前被排除。",invalid_proof:"无效提交证明应在冻结前被排除。"};
 const unique=a=>[...new Set(a)], book=()=>data[$("group").value];
 const fmt=(v,k=2)=>v===undefined||v===""||!Number.isFinite(+v)?"—":(+v).toFixed(k);
 const score=(r,k)=>fmt(r[k])+(r[k+"_sd"]===undefined?"":" ± "+fmt(r[k+"_sd"]));
@@ -89,6 +89,7 @@ function draw(){
  const tr=filtered(b.per_seed).filter(t=>t.method===method);
  const agreements=filtered(b.agreement).filter(t=>t.method===method&&t.matched==="True");
  const stats=[[method+" · "+mode[r.execution]+" · 准确率",fmt(r.accuracy)+"%"],["完整训练 / 计划",r.complete+" / "+r.n],["违规接纳率",fmt(r.invalid_accepted_pct)+"%"],["有效提交误拒率",fmt(r.valid_rejected_pct)+"%"]];
+ if(r.checked_targets)stats.push(["被扰动提交越界率",fmt(r.outside_pct)+"%"],["被扰动提交接纳率",fmt(r.attack_accepted_pct)+"%"],["越界数 / 被测数",r.outside_submissions+" / "+r.checked_targets],["替代证明次数",r.proxy_submissions]);
  $("stats").replaceChildren();
  for(const [name,value] of stats){
    const card=document.createElement("div");card.className="card";
@@ -98,6 +99,9 @@ function draw(){
  $("note").textContent=r.rounds+" 轮 · 目标为第 "+r.target+" 家 · 固定评价其余四家，按样本合并。"+(r.task==="multi"?"多标签准确率按标签计算，建议同时查看 AUPRC。":"")+" 聚合成功率 "+fmt(r.aggregation_success_pct)+"%（含正常预热轮），重新编码 "+r.retries+" 轮。";
  if(r.post_warmup_rounds)$("note").textContent+=" 去掉预热轮后，成功 "+r.post_warmup_commits+" / "+r.post_warmup_rounds+" 轮，拒绝无效恢复响应 "+r.response_rejections+" 次，密钥验证中止 "+r.bad_key_stops+" 次。";
  $("hint").textContent=notes[r.case]||"范围内的违规训练可能通过验收，需单独解释模型效用。";
+ if(r.case==="gauss_two"&&r.peer3_accuracy)$("note").textContent+=" 固定去掉两名受扰方后三家准确率 "+fmt(r.peer3_accuracy)+"%。";
+ if(r.sigma)$("hint").textContent+=" 第 2 轮起注入，原始 σ = "+r.sigma+"，共享参数维数 "+r.attack_dim+"。";
+ if(+r.proxy_submissions)$("hint").textContent+=" 越界只测无效证明的处理路径。";
  table("compare",["方法","执行方式","完成 / 计划","准确率 (%)","全体 (%)","Macro-F1 (%)","平衡准确率 (%)","AUROC","AUPRC","验证 (ms)"],g.map(t=>{
    const btn=document.createElement("button");btn.textContent=t.method;
    if(method===t.method)btn.dataset.active="yes";
@@ -116,8 +120,11 @@ function refresh(level){
  const a=book().summary;
  if(level<=0)set("ds",unique(a.map(t=>t.dataset)),{},"BreastMNIST");
  if(level<=1)set("alpha",unique(filtered(a,1).map(t=>t.alpha)),{"0":"IID","0.5":"α = 0.5","0.1":"α = 0.1","1":"α = 1.0"},"0.5");
- if(level<=2)set("scenario",unique(filtered(a,2).map(t=>t.case)),cases,"clean");
+ if(level<=2)set("scenario",unique(filtered(a,2).map(t=>t.case)),cases,filtered(a,2).some(t=>t.case==="gauss")?"gauss":"clean");
  method="pf-g1";draw();
+}
+if(Object.values(data).some(b=>b.summary.some(r=>r.case.startsWith("gauss")))){
+ document.title=document.querySelector("h1").textContent="高斯扰动下的准确率与验证";
 }
 set("group",Object.keys(data),labels);
 $("subtitle").textContent=unique(Object.values(data).flatMap(d=>d.summary.map(t=>t.dataset))).length+" 个数据集　·　"+Object.values(data).reduce((n,d)=>n+d.per_seed.length,0)+" 条训练记录　·　5 个模拟客户端";

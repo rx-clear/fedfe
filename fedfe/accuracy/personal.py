@@ -70,13 +70,14 @@ def class_avg(m, tasks, lr, server):
                 p.add_(p.grad, alpha=-lr)
 
 
-def personalized(e, tasks, step):
+def personalized(e, tasks, step, case="clean"):
     method, clients, server = e.method, e.clients, e.server
     lr = e.args.lr
     w = e.data.weights / e.data.weights.sum()
     keys = list(server.state_dict())
     num = e.data.classes
     upload = 0
+    attack = {}
 
     def send(state, mods):
         for m in mods:
@@ -84,7 +85,20 @@ def personalized(e, tasks, step):
 
     def mean(ms, targets, group):
         floating = [k for k in group if server.state_dict()[k].is_floating_point()]
-        mix = combine([m.state_dict() for m in ms], w, floating)
+        from .gaussian import GAUSSIAN, apply_float
+        from .learner import flat, unflat
+
+        payloads = [m.state_dict() for m in ms]
+        if case in GAUSSIAN and step > 1:
+            # Only the averaged parameter message is changed. Auxiliary statistics
+            # and the client's private model are untouched.
+            params = [k for k in floating if k in e.keys]
+            start = flat(server.state_dict(), params)
+            diffs = torch.stack([flat(d, params) - start for d in payloads])
+            attack.update(apply_float(diffs, case, e.seed, step, e.args.target))
+            for i in map(int, attack["attacked"].split()):
+                payloads[i - 1].update(unflat(start + diffs[i - 1], server.state_dict(), params))
+        mix = combine(payloads, w, floating)
         send(mix, targets)
         return 5 * sum(x.numel() * x.element_size() for x in mix.values())
 
@@ -153,7 +167,7 @@ def personalized(e, tasks, step):
         upload += 5 * 4 * (2 * num * 16 + num + 1 + sum(p.numel() for p in server.head.parameters()))
     else:
         raise ValueError(method)
-    return {"status": "ok", "committed": 1, "upload_B": upload}
+    return {"status": "ok", "committed": 1, "upload_B": upload, **attack}
 
 
 def train_steps_head(server, x, y, lr):

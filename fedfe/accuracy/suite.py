@@ -137,11 +137,11 @@ def jobs():
     }
 
 
-def main():
-    tasks = jobs()
+def main(tasks=None, default_root="runs/accuracy_v1"):
+    tasks = jobs() if tasks is None else tasks
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("groups", nargs="+", choices=tasks)
-    p.add_argument("--root", type=Path, default=Path("runs/accuracy_v1"))
+    p.add_argument("--root", type=Path, default=Path(default_root))
     p.add_argument("--device", choices=("cpu", "cuda", "auto"), default="auto")
     p.add_argument("--download", action="store_true")
     p.add_argument("--dry-run", action="store_true")

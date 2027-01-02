@@ -2,6 +2,8 @@
 
 本仓库收录联邦学习的动态范围检查、基线比较、客户端掉线和加密聚合实验。训练与复核分开运行。已有结果随仓库提供，离线复核无需下载原始图片。
 
+**高斯扰动实验**　见[运行命令、验证口径和读表说明](docs/GAUSSIAN.md)。先运行 `python -m fedfe.accuracy.gaussian_suite smoke --download`。
+
 **PF-G1 准确率与验证实验**　从[本地运行和读表指南](docs/ACCURACY.md)开始。安装依赖后运行 `python -m fedfe.accuracy.suite smoke --download`。新增流程按执行方式区分明文、规则模拟、组件和实际加密，输出到 `runs/accuracy_v1`，历史论文表格保持原样。
 
 **会议稿复核**　运行 `python -m fedfe audit-paper` 核对 BlockSys 论文。原主线继续使用 `python -m fedfe audit`。见[统一版使用说明](docs/BLOCKSYS.md)，包括表格导出、四档量化、加密重试与历史主线的区别。

@@ -89,7 +89,15 @@ def plot(folder, tables):
         verified = rr[(rr.alpha == alpha) & (rr.method == "pf-g1") & (rr.step > 1)]
         for ds, records in verified.groupby("dataset"):
             if not set(records.case).intersection(
-                {"bad_reply", "invalid_proof", "bad_share", "bad_key", "dropout"}
+                {
+                    "bad_reply",
+                    "invalid_proof",
+                    "bad_share",
+                    "bad_key",
+                    "dropout",
+                    "gauss_key",
+                    "gauss_reply",
+                }
             ):
                 continue
             columns = ["Contributors", "Valid replies", "Key rows", "Committed"]
@@ -135,6 +143,8 @@ def plot(folder, tables):
                 fontsize=8,
             )
             finish(fig, "verification_" + ds + suffix)
+        if "gauss" in set(g.case):
+            attack_curves(rr[rr.alpha == alpha], scope, finish, suffix)
         rr = rr[(rr.alpha == alpha) & (rr.case == "clean") & rr.dataset.isin(clean.dataset)]
         if "peer_acc" in rr and rr.step.nunique() > 1 and rr.peer_acc.notna().any():
             rr = rr[rr.peer_acc.notna()]
@@ -191,6 +201,8 @@ def plot(folder, tables):
                 & (pp.method == "review")
                 & pp.dataset.isin(clean.dataset)
             ]
+            if len(d[d.case == "gauss"]):
+                attack_map(d, scope, finish, suffix)
             for kind, sub in [
                 (
                     "impact",
@@ -198,6 +210,15 @@ def plot(folder, tables):
                         (d.reference == "review")
                         & (d.ref_case == "clean")
                         & (d.case != "overflow_coarse")
+                        & (~d.case.str.startswith("gauss") | d.case.isin(["gauss", "gauss_bound"]))
+                    ],
+                ),
+                (
+                    "gaussian_ablation",
+                    d[
+                        (d.case == "gauss")
+                        & (d.ref_case == "gauss")
+                        & d.reference.isin(["unchecked", "initial", "fixed128"])
                     ],
                 ),
                 (
@@ -229,7 +250,7 @@ def plot(folder, tables):
                         fmt="o",
                         capsize=2,
                         label=name.replace("_", " "),
-                        color=PALETTE[i],
+                        color=PALETTE[i % len(PALETTE)],
                         ms=4,
                     )
                 ax.set_yticks(np.arange(len(tasks)), tasks)
@@ -240,6 +261,8 @@ def plot(folder, tables):
                     if kind == "impact"
                     else "Review minus comparator under one overflow"
                 )
+                if kind == "gaussian_ablation":
+                    title = "Gaussian replacement, review minus comparator"
                 if kind == "recode":
                     title = "Controlled coarse scale: review minus comparator"
                 ax.set_title(title + "  /  " + scope, loc="left", pad=10)
@@ -283,3 +306,84 @@ def plot(folder, tables):
     (folder / "table.tex").write_text(
         "\n".join(lines + [r"\end{longtable}\endgroup"]) + "\n", encoding="utf8"
     )
+
+
+def attack_curves(rr, scope, finish, suffix):
+    if "peer_acc" not in rr:
+        return
+    z = rr[rr.peer_acc.notna() & rr.method.isin(("review", "unchecked"))]
+    ds = [d for d in CORE[:3] if d in set(z.dataset)] or sorted(set(z.dataset))[:3]
+    if not ds or z.step.nunique() < 2:
+        return
+    fig, axes = plt.subplots(1, len(ds), figsize=(max(5, 3.6 * len(ds)), 3.75), squeeze=False)
+    handles = {}
+    for dataset, ax in zip(ds, axes.flat):
+        frame = z[z.dataset == dataset]
+        for method, case, name, col, ls in [
+            ("review", "clean", "Clean review", "#244668", "-"),
+            ("unchecked", "gauss", "Unchecked Gaussian", "#b44825", "-"),
+            ("review", "gauss", "Reviewed Gaussian", "#048870", "--"),
+            ("review", "gauss_bound", "Reviewed truncated", "#7e4f99", ":"),
+        ]:
+            line = (
+                frame[(frame["case"] == case) & (frame.method == method)]
+                .groupby("step")
+                .peer_acc.mean()
+            )
+            if len(line) > 1:
+                handles[name] = ax.plot(line.index, line, color=col, ls=ls, lw=1.8)[0]
+        ax.set(title=dataset, xlabel="Round", ylabel="Peer accuracy (%)")
+        ax.grid(alpha=0.2)
+    if handles:
+        fig.legend(
+            handles.values(),
+            handles.keys(),
+            loc="upper center",
+            bbox_to_anchor=(0.5, 0),
+            ncol=2,
+            frameon=False,
+        )
+    fig.suptitle("Simulated admission policies  /  " + scope)
+    finish(fig, "gaussian_curves" + suffix)
+
+
+def attack_map(d, scope, finish, suffix):
+    only = d[
+        (d.reference == "review")
+        & (d.ref_case == "clean")
+        & d.case.isin(["gauss", "gauss_bound", "gauss_add", "gauss_low", "gauss_high", "gauss_fit"])
+    ]
+    if not len(only):
+        return
+    names = {
+        "gauss": "Gaussian",
+        "gauss_bound": "Truncated",
+        "gauss_add": "Additive",
+        "gauss_low": "Low",
+        "gauss_high": "High",
+        "gauss_fit": "Before fit",
+    }
+    table = only.pivot(index="dataset", columns="case", values="delta_pp")
+    table = table[[k for k in names if k in table]].dropna(how="all")
+    if not len(table):
+        return
+    limit = max(1, float(np.nanmax(abs(table.values))))
+    fig, ax = plt.subplots(figsize=(max(6, 1.1 * len(table.columns) + 2), 2.0 + len(table) * 0.34))
+    colors = LinearSegmentedColormap.from_list("change", ["#ac462a", "#fcfafa", "#006c71"])
+    colors.set_bad("#edf0f4")
+    ax.imshow(table.values, cmap=colors, vmin=-limit, vmax=limit, aspect="auto")
+    ax.set_yticks(np.arange(len(table)), table.index)
+    ax.set_xticks(np.arange(len(table.columns)), [names[c] for c in table.columns])
+    for i, j in np.ndindex(table.shape):
+        v = table.iat[i, j]
+        ax.text(
+            j,
+            i,
+            "–" if pd.isna(v) else f"{v:+.2f}",
+            ha="center",
+            va="center",
+            color="white" if abs(v) > limit * 0.65 else "#21364e",
+        )
+    ax.tick_params(length=0, pad=5)
+    ax.set_title("Review simulation minus matched clean (pp)\n" + scope, loc="left", pad=10)
+    finish(fig, "gaussian_changes" + suffix)

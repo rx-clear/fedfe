@@ -9,6 +9,7 @@ from torch import nn
 from torch.nn import functional as F
 
 from .components import COMPONENTS
+from .gaussian import apply_float
 from .protocol import ALL, QUANT, aggregate
 
 HEAD = ("FloatHead", *QUANT)
@@ -248,7 +249,7 @@ class Engine:
         if name in EXTRA:
             from .personal import personalized
 
-            return personalized(self, tasks, step)
+            return personalized(self, tasks, step, case)
         candidates = []
         ctrls = []
         for i, m in enumerate(self.clients):
@@ -286,6 +287,7 @@ class Engine:
                     step,
                     head.cpu().numpy(),
                     self.signers,
+                    seed=self.seed,
                 )
                 if change is None:
                     return info
@@ -299,8 +301,9 @@ class Engine:
                         * (5 + (int(info["attempts"]) - 1) * len(info["admitted"].split()))
                     )
             else:
+                attack = apply_float(delta, case, self.seed, step, args.target)
                 change = torch.as_tensor(w, dtype=head.dtype, device=head.device) @ delta
-                info = {"status": "ok", "committed": 1, "upload_B": head.numel() * 20}
+                info = {"status": "ok", "committed": 1, "upload_B": head.numel() * 20, **attack}
             head.add_(change.view_as(head))
             for m in self.clients:
                 m.load_state_dict({key: head}, strict=False)
@@ -320,6 +323,7 @@ class Engine:
         diffs = torch.stack([flat(m, keys) - start for m in candidates])
         if case == "within_flip" and step > 1:
             diffs[args.target - 1].neg_()
+        attack = apply_float(diffs, case, self.seed, step, args.target)
         if name in ROBUST:
             change = robust(diffs, name)
         else:
@@ -359,6 +363,7 @@ class Engine:
         return {
             "status": "ok",
             "committed": 1,
+            **attack,
             "upload_B": 5
             * sum(t.numel() * t.element_size() for t in shared.values())
             * (2 if name == "SCAFFOLD" else 1),

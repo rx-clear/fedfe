@@ -16,6 +16,7 @@ import torch
 
 from .components import COMPONENTS
 from .data import ALL, CORE, Data, digest, load
+from .gaussian import COMBINED, GAUSSIAN
 from .learner import EXTRA, HEAD, METHODS, Engine
 from .protocol import CASES, FAULT, QUANT
 
@@ -39,8 +40,8 @@ def save(p, obj):
 
 
 def skip(data, method, case, opt):
-    if method in COMPONENTS and (case != "clean" or data.outputs not in (1, 10)):
-        return "component needs clean 16 or 160 dimensions"
+    if method in COMPONENTS and (case not in ("clean", "gauss_bound") or data.outputs not in (1, 10)):
+        return "component needs admissible roster and 16 or 160 dimensions"
     if method in (*COMPONENTS, "pf-g1"):
         import shutil
         from importlib.util import find_spec
@@ -69,7 +70,11 @@ def skip(data, method, case, opt):
             return "GoFE binary not built"
     if case != "clean" and opt.rounds < 2:
         return "requires a clean warm-up"
-    if case in FAULT and method != "pf-g1":
+    if case in GAUSSIAN and method in ("FedGH", "Local"):
+        return "no matched single model upload"
+    if case == "gauss_fit" and method not in QUANT:
+        return "requires a scale report"
+    if case in (*FAULT, *COMBINED) and method != "pf-g1":
         return "requires PF-G1"
     if case.startswith("overflow") and method not in QUANT:
         return "not an integer submission"
@@ -314,7 +319,7 @@ def main():
     parser.add_argument("--datasets", nargs="+", choices=(*ALL, "all"), default=list(CORE[:3]))
     parser.add_argument("--seeds", nargs="+", type=int, default=[101, 102, 103])
     parser.add_argument("--methods", nargs="+", choices=(*METHODS, "all"), default=DEFAULT)
-    parser.add_argument("--cases", nargs="+", choices=(*CASES, "all"), default=["clean"])
+    parser.add_argument("--cases", nargs="+", choices=(*CASES, *GAUSSIAN, "all"), default=["clean"])
     parser.add_argument("--alpha", type=float, nargs="+", default=[0.5], help="0 means IID")
     parser.add_argument("--model", choices=["light", "cnn", "cnn3d", "resnet18"], default="light")
     parser.add_argument("--split", choices=["val", "test"], default="val")
@@ -334,7 +339,7 @@ def main():
     parser.add_argument("--fail-fast", action="store_true")
     a = parser.parse_args()
     if a.action == "list":
-        print("Datasets:", *ALL, "\nMethods:", *METHODS, "\nCases:", *CASES)
+        print("Datasets:", *ALL, "\nMethods:", *METHODS, "\nCases:", *CASES, *GAUSSIAN)
         return
     if a.action != "run":
         from .report import build
