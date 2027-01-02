@@ -124,9 +124,10 @@ python -m fedfe accuracy audit --out runs/ten
 | Chotard DMCFE | [GoFE](https://github.com/fentec-project/gofe) 的 fullysec.DMCFEClient 对每维加密、加权和解密，每轮独立创建客户端。GoFE-DMCFE 是组件复现 |
 | RiseFL-L2 | [作者接口](https://github.com/nusdbsystem/risefl)实跑五阶段 L2 验收，输入预加权，使用二次幂公共界限。没有把 L2 验收视为逐坐标范围验证 |
 | SecAgg-honest、Masking | [SecAgg](https://research.google/pubs/practical-secure-aggregation-for-privacy-preserving-machine-learning/) 的诚实全员双掩码求和与三份自掩码恢复，另有仅成对掩码的旧组件。双掩码实验使用 X25519、HKDF、AES-GCM、Shamir，未实现掉线私钥恢复或完整主动安全协议 |
-| BatchCrypt-packed、Lepcat-packed、DCR-MCFE-reference | 已有打包或求和组件，参数和载荷边界见[加权求和实验](AGGREGATION.md) |
+| BatchCrypt-packed、DCR-MCFE-reference | 已有打包或求和组件，参数和载荷边界见[加权求和实验](AGGREGATION.md) |
+| [Qian 等的 DMCFE-FL](https://doi.org/10.1109/TDSC.2024.3386357) 与 Lepcat-packed | 按仓库的[论文和组件映射](PROTOCOLS.md)归在同一项。执行打包、掩码、份额聚合和解包，限诚实全员在线。没有复现完整掉线协议或原论文训练条件，不重复计算为两个对照 |
 | HybridAlpha | 历史路径只核对编码输出，运行 `python -m fedfe audit-aggregation` 复核。未加入准确率排行 |
-| [Nguyen](https://opencryptology.org/2023/268)、[Qian](https://scholars.cityu.edu.hk/en/publications/decentralized-multi-client-functional-encryption-for-inner-produc/)、[Cai 的 VFEFL](https://www.sciencedirect.com/science/article/pii/S2214212626000451)、[Zhang](https://arxiv.org/abs/2510.15367)、[Wu](https://dblp.org/rec/journals/iotj/WuZLHJ26.html)、[ACORN](https://www.usenix.org/conference/usenixsecurity23/presentation/bell)、[RoFL](https://www.research-collection.ethz.ch/entities/publication/b944242b-7f4b-47ec-9d76-2ffb62ea9e3d) | 本次没有通过相同输入输出复核的独立实现。仅作相关工作，不给出替代分数。引用论文原始数字时另列数据集、威胁模型与原始出处 |
+| [Nguyen](https://opencryptology.org/2023/268)、[Cai 的 VFEFL](https://www.sciencedirect.com/science/article/pii/S2214212626000451)、[Zhang](https://arxiv.org/abs/2510.15367)、[Wu](https://dblp.org/rec/journals/iotj/WuZLHJ26.html)、[ACORN](https://www.usenix.org/conference/usenixsecurity23/presentation/bell)、[RoFL](https://www.research-collection.ethz.ch/entities/publication/b944242b-7f4b-47ec-9d76-2ffb62ea9e3d) | 本次没有通过相同输入输出复核的独立实现。仅作相关工作，不给出替代分数。引用论文原始数字时另列数据集、威胁模型与原始出处 |
 
 可选的 GoFE 组件使用 Go 1.22 或兼容工具链。另有部分打包组件需在 PATH 上提供 openssl。RiseFL 需单独编译。任何组件缺失时先查 jobs.csv 和终端提示。
 
